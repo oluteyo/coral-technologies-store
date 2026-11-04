@@ -46,6 +46,32 @@ npm run lint
 npm run build
 ```
 
+## Database
+
+Neon project `coral-technologies-store` (AWS Frankfurt, `eu-central-1`), database `coral_store`.
+
+Two Postgres roles, on the principle of least privilege:
+
+| Role          | Used by                        | Can do                                   |
+| ------------- | ------------------------------ | ---------------------------------------- |
+| `coral_owner` | migrations only (`DATABASE_URL_UNPOOLED`, local machine) | create/alter tables |
+| `coral_app`   | the running app (`DATABASE_URL`, local + Vercel) | read/write rows; no schema changes, no access to migration history |
+
+Only `coral_app` credentials are stored in Vercel.
+
+Changing the schema:
+
+```bash
+# 1. edit files in src/lib/db/schema/
+npm run db:generate -- --name short_description   # writes SQL to drizzle/migrations/
+# 2. read the generated SQL, then apply it
+npm run db:migrate
+```
+
+Migration files are committed; never edit one that has already been applied.
+
+`GET /api/health` returns `{"status":"ok","database":"ok"}` when the deployed app can reach the database.
+
 ## Branches
 
 - `main` – production; every push deploys to the live site.

@@ -1,0 +1,54 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * One row of shop-wide settings that the admin can edit without touching code
+ * (contact details, announcement bar text, low-stock threshold).
+ *
+ * The `singleton` column is always TRUE and UNIQUE, so the database itself
+ * refuses a second row.
+ */
+export const storeSettings = pgTable(
+  "store_settings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    singleton: boolean("singleton").notNull().default(true).unique(),
+    storeName: text("store_name").notNull(),
+    tagline: text("tagline"),
+    phoneDisplay: text("phone_display").notNull(),
+    phoneE164: text("phone_e164").notNull(),
+    whatsappNumber: text("whatsapp_number").notNull(),
+    email: text("email"),
+    addressBuilding: text("address_building"),
+    addressFloor: text("address_floor"),
+    addressShop: text("address_shop"),
+    announcement: text("announcement"),
+    lowStockThreshold: integer("low_stock_threshold").notNull().default(3),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    check("store_settings_singleton_true", sql`${table.singleton}`),
+    check(
+      "store_settings_whatsapp_digits",
+      sql`${table.whatsappNumber} ~ '^[0-9]{10,15}$'`,
+    ),
+    check(
+      "store_settings_low_stock_non_negative",
+      sql`${table.lowStockThreshold} >= 0`,
+    ),
+  ],
+);

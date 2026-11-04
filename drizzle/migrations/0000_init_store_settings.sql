@@ -1,0 +1,21 @@
+CREATE TABLE "store_settings" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"singleton" boolean DEFAULT true NOT NULL,
+	"store_name" text NOT NULL,
+	"tagline" text,
+	"phone_display" text NOT NULL,
+	"phone_e164" text NOT NULL,
+	"whatsapp_number" text NOT NULL,
+	"email" text,
+	"address_building" text,
+	"address_floor" text,
+	"address_shop" text,
+	"announcement" text,
+	"low_stock_threshold" integer DEFAULT 3 NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "store_settings_singleton_unique" UNIQUE("singleton"),
+	CONSTRAINT "store_settings_singleton_true" CHECK ("store_settings"."singleton"),
+	CONSTRAINT "store_settings_whatsapp_digits" CHECK ("store_settings"."whatsapp_number" ~ '^[0-9]{10,15}$'),
+	CONSTRAINT "store_settings_low_stock_non_negative" CHECK ("store_settings"."low_stock_threshold" >= 0)
+);
