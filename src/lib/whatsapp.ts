@@ -12,3 +12,8 @@ export function buildWhatsAppUrl(phoneDigits: string, message?: string): string 
   const base = `https://wa.me/${digits}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+/** Link that opens Google Maps searching for the shop's address. */
+export function googleMapsUrl(query: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}

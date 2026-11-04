@@ -1,53 +1,44 @@
-import Image from "next/image";
-import { siteConfig } from "@/config/site";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { CatalogueEmpty } from "@/components/catalog/catalogue-empty";
+import { Hero } from "@/components/home/hero";
+import { RepairsPromo } from "@/components/home/repairs-promo";
+import { ReviewsInvite } from "@/components/home/reviews-invite";
+import { ShopByCategory } from "@/components/home/shop-by-category";
+import { VisitUs } from "@/components/home/visit-us";
+import { WhyCoral } from "@/components/home/why-coral";
+import { Container } from "@/components/ui/container";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { getStoreSettings } from "@/server/store-settings";
 
-/**
- * Stage 1 holding page. It is replaced by the real storefront in Stage 2.
- * Every control here works: the call and WhatsApp links go to the shop.
- */
-export default function HomePage() {
-  const whatsappUrl = buildWhatsAppUrl(
-    siteConfig.whatsappNumber,
-    "Hello Coral Technologies, I'd like to ask about a laptop.",
-  );
+export default async function HomePage() {
+  const settings = await getStoreSettings();
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-surface-muted px-4 py-16">
-      <div className="w-full max-w-xl rounded-2xl border border-line bg-surface p-8 text-center shadow-sm sm:p-10">
-        <Image
-          src="/brand/coral-logo-512.webp"
-          alt="Coral Technologies logo"
-          width={160}
-          height={160}
-          priority
-          className="mx-auto"
-        />
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-brand-navy sm:text-3xl">
-          Our online store is on the way
-        </h1>
-        <p className="mt-3 text-ink-muted">
-          {siteConfig.tagline}. Visit us at {siteConfig.location.building},{" "}
-          {siteConfig.location.floor}, {siteConfig.location.shop}, or reach us
-          directly.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg bg-brand-blue px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-navy"
-          >
-            Chat on WhatsApp
-          </a>
-          <a
-            href={`tel:${siteConfig.phone.tel}`}
-            className="rounded-lg border border-brand-red px-5 py-3 font-semibold text-brand-red transition-colors hover:bg-brand-red hover:text-white"
-          >
-            Call {siteConfig.phone.display}
-          </a>
-        </div>
-      </div>
-    </main>
+    <>
+      <Hero settings={settings} />
+      <ShopByCategory />
+
+      {/*
+        Featured, latest, best sellers and offers. Stage 3 replaces this block
+        with product rows read from the database; each row hides itself when
+        it has no products.
+      */}
+      <section aria-labelledby="products-heading" className="pb-14 sm:pb-20">
+        <Container>
+          <SectionHeading
+            id="products-heading"
+            title="Featured laptops and offers"
+            description="New arrivals, best sellers and price drops will appear here as stock is listed."
+          />
+          <div className="mt-8">
+            <CatalogueEmpty whatsappNumber={settings.whatsappNumber} />
+          </div>
+        </Container>
+      </section>
+
+      <RepairsPromo whatsappNumber={settings.whatsappNumber} />
+      <WhyCoral />
+      <ReviewsInvite whatsappNumber={settings.whatsappNumber} />
+      <VisitUs settings={settings} />
+    </>
   );
 }

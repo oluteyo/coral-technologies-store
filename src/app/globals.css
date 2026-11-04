@@ -1,29 +1,74 @@
 @import "tailwindcss";
 
 /*
- * Coral Technologies brand tokens, sampled from the supplied logo.
- * Components use these names (bg-brand-blue, text-brand-navy, ...) so the
- * palette can be adjusted in one place.
+ * Coral Technologies design tokens.
+ *
+ * Colour roles (keep them consistent so colour carries meaning):
+ *   navy  – structure: header band, headings, footer
+ *   blue  – actions: primary buttons, links, focus
+ *   red   – deals only: discounts, price drops, "offer" badges
+ *   mist  – quiet section backgrounds
  */
 @theme {
-  --color-brand-blue: #06389b;
   --color-brand-navy: #0a1f4d;
+  --color-brand-navy-deep: #06142f;
+  --color-brand-blue: #06389b;
+  --color-brand-blue-hover: #0a2f7a;
+  --color-brand-blue-soft: #e6edfa;
   --color-brand-red: #bd0908;
-  --color-brand-red-bright: #e3191c;
+  --color-brand-red-soft: #fdecec;
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f6fa;
+  --color-mist: #eef2f8;
   --color-ink: #0f172a;
   --color-ink-muted: #475569;
-  --color-line: #e2e8f0;
+  --color-ink-subtle: #64748b;
+  --color-line: #dbe2ec;
+  --color-whatsapp: #128c4a;
+  --color-whatsapp-hover: #0e7a3f;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --breakpoint-xs: 26rem;
+}
+
+/* Wide-set headings echo the broad capitals of the Coral logo. */
+@utility font-wide {
+  font-stretch: 118%;
+  letter-spacing: -0.01em;
+}
+
+@utility font-wider {
+  font-stretch: 125%;
+  letter-spacing: -0.015em;
 }
 
 html {
   color-scheme: light;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--color-surface);
   color: var(--color-ink);
+  font-feature-settings: "tnum" 0;
+}
+
+/* Prices and specs line up when set in tabular figures. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
