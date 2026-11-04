@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Menu, Phone, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { companyNav, legalNav, shopNav } from "./nav-links";
@@ -21,12 +20,8 @@ export function MobileMenu({
   whatsappUrl: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
-
-  // Close the menu after navigating to a new page.
-  useEffect(() => {
-    dialogRef.current?.close();
-  }, [pathname]);
+  // Tapping any link in the menu closes it as the new page opens.
+  const close = () => dialogRef.current?.close();
 
   return (
     <>
@@ -68,6 +63,7 @@ export function MobileMenu({
                 <li key={l.href}>
                   <Link
                     href={l.href}
+                    onClick={close}
                     className="block rounded-md px-3 py-2.5 font-medium text-brand-navy hover:bg-mist"
                   >
                     {l.label}
@@ -83,6 +79,7 @@ export function MobileMenu({
                 <li key={l.href}>
                   <Link
                     href={l.href}
+                    onClick={close}
                     className="block rounded-md px-3 py-2.5 font-medium text-brand-navy hover:bg-mist"
                   >
                     {l.label}

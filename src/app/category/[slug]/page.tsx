@@ -1,43 +1,62 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CatalogueEmpty } from "@/components/catalog/catalogue-empty";
+import { Suspense } from "react";
+import { CatalogListing } from "@/components/catalog/catalog-listing";
+import { ListingSkeleton } from "@/components/catalog/listing-skeleton";
 import { PageHeader } from "@/components/layout/page-header";
 import { Container } from "@/components/ui/container";
 import { categories, findCategory } from "@/config/catalog";
-import { getStoreSettings } from "@/server/store-settings";
+import { getCategoryBySlug } from "@/server/catalog";
 
 export function generateStaticParams() {
   return categories.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/category/[slug]">): Promise<Metadata> {
-  const category = findCategory((await params).slug);
+/**
+ * Category name and description come from the database (admin-editable).
+ * If the database can't be reached, the built-in names are used.
+ */
+async function loadCategory(slug: string) {
+  const fromDb = await getCategoryBySlug(slug);
+  if (fromDb === null) return null; // hidden or removed by the admin
+  if (fromDb) return { slug: fromDb.slug, name: fromDb.name, description: fromDb.description };
+  const fallback = findCategory(slug); // database unreachable
+  return fallback ? { slug: fallback.slug, name: fallback.name, description: fallback.blurb } : null;
+}
+
+export async function generateMetadata({ params }: PageProps<"/category/[slug]">): Promise<Metadata> {
+  const category = await loadCategory((await params).slug);
   if (!category) return {};
   return {
     title: category.name,
-    description: `${category.name} at Coral Technologies, Mithoo Mall. ${category.blurb}.`,
+    description: `${category.name} at Coral Technologies, Mithoo Mall.${category.description ? ` ${category.description}.` : ""}`,
+    alternates: { canonical: `/category/${category.slug}` },
   };
 }
 
-export default async function CategoryPage({ params }: PageProps<"/category/[slug]">) {
-  const category = findCategory((await params).slug);
+export default async function CategoryPage({ params, searchParams }: PageProps<"/category/[slug]">) {
+  const category = await loadCategory((await params).slug);
   if (!category) notFound();
-  const settings = await getStoreSettings();
 
   return (
     <>
       <PageHeader
         title={category.name}
-        description={category.blurb}
+        description={category.description ?? undefined}
         crumbs={[
           { href: "/shop", label: "Shop" },
           { href: `/category/${category.slug}`, label: category.name },
         ]}
       />
-      <Container className="py-10 sm:py-14">
-        <CatalogueEmpty whatsappNumber={settings.whatsappNumber} subject={category.name} />
+      <Container className="py-8 sm:py-12">
+        <Suspense fallback={<ListingSkeleton />}>
+          <CatalogListing
+            searchParams={searchParams}
+            path={`/category/${category.slug}`}
+            scope={{ categorySlug: category.slug }}
+            subject={category.name}
+          />
+        </Suspense>
       </Container>
     </>
   );

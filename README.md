@@ -59,6 +59,22 @@ Two Postgres roles, on the principle of least privilege:
 
 Only `coral_app` credentials are stored in Vercel.
 
+Two Neon branches (separate copies of the database):
+
+| Neon branch | Used by | Contents |
+| ----------- | ------- | -------- |
+| `main` | production site (`main` git branch) | real shop data only |
+| `preview` | Vercel preview deployments (all other git branches) | real schema + clearly labelled sample products |
+
+`drizzle/seed/preview-sample-products.sql` loads the sample products. **Run it only on the `preview` branch.** Every sample row has `is_sample = true`; the storefront labels them "Sample listing" and never shows them in production, even if one reached the live database by mistake.
+
+### Catalogue rules enforced by the database
+
+- Prices are whole Kenya shillings (`integer`); a "was" price must be higher than the current price.
+- Stock is never edited directly: adding a row to `inventory_movements` updates `products.stock_quantity` (trigger), and stock can never go below zero.
+- `inventory_movements` is append-only; mistakes are corrected with an `adjustment` movement.
+- Product search uses a generated `tsvector` column with a GIN index.
+
 Changing the schema:
 
 ```bash
@@ -79,9 +95,9 @@ Migration files are committed; never edit one that has already been applied.
 
 ## Build stages
 
-1. Project infrastructure and structure ← current
-2. Design system, navigation, homepage
-3. Database, catalogue, search and product pages
+1. Project infrastructure and structure ✓
+2. Design system, navigation, homepage ✓
+3. Database, catalogue, search and product pages ← in review
 4. Cart, checkout, WhatsApp handoff, order storage
 5. Admin authentication, dashboard, inventory, orders
 6. Security review, testing, performance, launch
