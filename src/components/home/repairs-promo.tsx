@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Wrench } from "lucide-react";
+import { BadgeCheck, Wrench } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
-import { repairServices } from "@/config/services";
+import { repairQuotePromise, repairServices } from "@/config/services";
 
 export function RepairsPromo({ whatsappNumber }: { whatsappNumber: string }) {
   return (
@@ -24,6 +24,10 @@ export function RepairsPromo({ whatsappNumber }: { whatsappNumber: string }) {
             We repair and service laptops of all the brands we sell, and handle
             warranty claims for machines bought from us. Describe the problem on
             WhatsApp and we&apos;ll tell you what to expect before you come.
+          </p>
+          <p className="mt-4 flex items-center gap-2 font-semibold text-brand-navy">
+            <BadgeCheck className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
+            {repairQuotePromise}
           </p>
           <div className="mt-6 flex flex-col gap-3 xs:flex-row">
             <a

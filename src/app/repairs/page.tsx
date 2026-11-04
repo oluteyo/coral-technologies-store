@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ShieldCheck, Wrench } from "lucide-react";
+import { BadgeCheck, ShieldCheck, Wrench } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
-import { repairServices } from "@/config/services";
+import { repairQuotePromise, repairServices } from "@/config/services";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { getStoreSettings } from "@/server/store-settings";
 
@@ -21,7 +21,7 @@ const steps = [
   },
   {
     title: "Bring it to the shop",
-    body: "We examine the laptop and tell you the cost before any work starts.",
+    body: `We examine the laptop and explain the fault. ${repairQuotePromise}`,
   },
   {
     title: "Collect it when it's ready",
@@ -46,6 +46,10 @@ export default async function RepairsPage() {
 
       <Container className="grid gap-12 py-10 sm:py-14 lg:grid-cols-[1.4fr_1fr]">
         <div>
+          <p className="mb-10 flex items-start gap-3 rounded-xl border border-brand-blue/25 bg-brand-blue-soft p-4 text-brand-navy sm:items-center sm:p-5">
+            <BadgeCheck className="size-6 shrink-0 text-brand-blue" aria-hidden="true" />
+            <span className="font-wide text-lg font-bold">{repairQuotePromise}</span>
+          </p>
           <h2 className="font-wide text-2xl font-extrabold text-brand-navy">What we fix</h2>
           <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
             {repairServices.map((r) => (

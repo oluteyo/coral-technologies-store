@@ -68,7 +68,7 @@ export default async function TermsPage() {
 
           <h2>Repairs</h2>
           <p>
-            For repairs we explain the work and cost before starting. See{" "}
+            We tell you the cost of a repair before any work starts. See{" "}
             <Link href="/repairs">repairs and services</Link>.
           </p>
 
