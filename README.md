@@ -1,0 +1,61 @@
+# Coral Technologies Store
+
+Official Coral Technologies e-commerce platform – online laptop, computer and electronics store.
+
+Coral Technologies · Mithoo Mall, 2nd Floor, Shop 5 · 0714 596 891
+
+## Stack
+
+| Concern        | Choice                                   |
+| -------------- | ---------------------------------------- |
+| App            | Next.js (App Router), React, TypeScript  |
+| Styling        | Tailwind CSS                             |
+| Database       | Neon PostgreSQL via Drizzle ORM          |
+| Admin auth     | Better Auth (admins only; customers check out as guests) |
+| Product images | Cloudinary (signed uploads from the server) |
+| Hosting        | Vercel, deploying from this repository   |
+| Checkout       | WhatsApp first; M-Pesa Daraja prepared but disabled |
+
+## Architecture rules
+
+- All database access happens in server code (`src/server/**`, server actions, route handlers). No database credentials or service secrets ever reach the browser.
+- Each external provider sits behind one module so it can be swapped later:
+  - `src/lib/db` – database client
+  - `src/lib/auth` – authentication
+  - `src/lib/storage` – image storage
+  - `src/lib/payments` – payment providers
+  - `src/lib/whatsapp.ts` – WhatsApp links
+- Prices and stock are always re-read from the database on the server before an order is created. Client-submitted prices are ignored.
+- Opening WhatsApp never marks an order as sent or paid.
+
+## Local development
+
+Requires Node.js 20.9 or newer.
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                   # http://localhost:3000
+```
+
+Quality checks run before every commit to `main`:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+## Branches
+
+- `main` – production; every push deploys to the live site.
+- `feature/*` – work in progress; each push gets a Vercel preview URL.
+
+## Build stages
+
+1. Project infrastructure and structure ← current
+2. Design system, navigation, homepage
+3. Database, catalogue, search and product pages
+4. Cart, checkout, WhatsApp handoff, order storage
+5. Admin authentication, dashboard, inventory, orders
+6. Security review, testing, performance, launch

@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/*
+ * Coral Technologies brand tokens, sampled from the supplied logo.
+ * Components use these names (bg-brand-blue, text-brand-navy, ...) so the
+ * palette can be adjusted in one place.
+ */
+@theme {
+  --color-brand-blue: #06389b;
+  --color-brand-navy: #0a1f4d;
+  --color-brand-red: #bd0908;
+  --color-brand-red-bright: #e3191c;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f6fa;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-line: #e2e8f0;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
