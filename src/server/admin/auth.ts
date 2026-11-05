@@ -1,6 +1,7 @@
 import "server-only";
 
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth/server";
 import { can, isRole, type Permission, type Role } from "@/lib/auth/permissions";
@@ -13,6 +14,11 @@ import { can, isRole, type Permission, type Role } from "@/lib/auth/permissions"
 export type AdminUser = { id: string; name: string; email: string; role: Role };
 
 export async function getAdminUser(): Promise<AdminUser | null> {
+  // Wait for a real request before touching the database. Without this, the
+  // session lookup can start during Next.js's quick prerender pass and be cut
+  // off when that pass ends (logged as "fetch() rejects when the prerender is
+  // complete"). In a server action, connection() returns straight away.
+  await connection();
   const session = await getAuth()
     .api.getSession({ headers: await headers() })
     .catch(() => null);
