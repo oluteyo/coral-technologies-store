@@ -182,6 +182,7 @@ export const inventoryReason = pgEnum("inventory_reason", [
   "customer_return",
   "adjustment",
   "damaged",
+  "order_cancelled", // stock returned when a confirmed order is cancelled
 ]);
 
 export const inventoryMovements = pgTable(
@@ -202,5 +203,29 @@ export const inventoryMovements = pgTable(
   (t) => [
     check("inventory_movements_nonzero", sql`${t.quantityChange} <> 0`),
     index("inventory_movements_product_idx").on(t.productId, t.createdAt),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Promotions – homepage banners the admin can schedule.
+// ---------------------------------------------------------------------------
+export const promotions = pgTable(
+  "promotions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    message: text("message"),
+    /** Internal path such as /shop?sort=price_asc or /product/... */
+    linkUrl: text("link_url"),
+    linkLabel: text("link_label"),
+    isActive: boolean("is_active").notNull().default(true),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    check("promotions_dates_order", sql`${t.startsAt} IS NULL OR ${t.endsAt} IS NULL OR ${t.endsAt} > ${t.startsAt}`),
+    check("promotions_internal_link", sql`${t.linkUrl} IS NULL OR ${t.linkUrl} ~ '^/[^/]'`),
   ],
 );

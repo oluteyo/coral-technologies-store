@@ -189,3 +189,26 @@ export const payments = pgTable(
     index("payments_order_idx").on(t.orderId),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Order history – every status and payment change, who made it and when.
+// ---------------------------------------------------------------------------
+export const orderEvents = pgTable(
+  "order_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    /** e.g. "status", "payment", "note". */
+    kind: text("kind").notNull(),
+    fromValue: text("from_value"),
+    toValue: text("to_value"),
+    note: text("note"),
+    /** Staff user id (text so history survives if an account is removed). */
+    actorId: text("actor_id"),
+    actorName: text("actor_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
+);

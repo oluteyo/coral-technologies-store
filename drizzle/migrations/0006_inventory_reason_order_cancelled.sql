@@ -1,0 +1,1 @@
+ALTER TYPE "public"."inventory_reason" ADD VALUE 'order_cancelled';

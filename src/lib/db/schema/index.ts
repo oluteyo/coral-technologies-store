@@ -2,4 +2,5 @@
 export * from "./store-settings";
 export * from "./catalog";
 export * from "./orders";
+export * from "./auth";
 export * from "./relations";

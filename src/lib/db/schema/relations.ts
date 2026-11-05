@@ -6,7 +6,8 @@ import {
   productSpecifications,
   products,
 } from "./catalog";
-import { customers, orderItems, orders, payments } from "./orders";
+import { customers, orderEvents, orderItems, orders, payments } from "./orders";
+import { accounts, sessions, users } from "./auth";
 
 // Relations let Drizzle load a product together with its images, specs and
 // category in one query (db.query.products.findFirst({ with: { ... } })).
@@ -54,6 +55,24 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   customer: one(customers, { fields: [orders.customerId], references: [customers.id] }),
   items: many(orderItems),
   payments: many(payments),
+  events: many(orderEvents),
+}));
+
+export const orderEventsRelations = relations(orderEvents, ({ one }) => ({
+  order: one(orders, { fields: [orderEvents.orderId], references: [orders.id] }),
+}));
+
+export const usersRelations = relations(users, ({ many }) => ({
+  sessions: many(sessions),
+  accounts: many(accounts),
+}));
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, { fields: [sessions.userId], references: [users.id] }),
+}));
+
+export const accountsRelations = relations(accounts, ({ one }) => ({
+  user: one(users, { fields: [accounts.userId], references: [users.id] }),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({
