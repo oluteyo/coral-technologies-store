@@ -1,4 +1,5 @@
 import { PackageOpen, SearchX } from "lucide-react";
+import { withArticle } from "@/config/catalog";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { buttonClasses } from "@/components/ui/button";
@@ -29,10 +30,9 @@ export function CatalogueEmpty({
   brand?: string;
 }) {
   const brandRequest = Boolean(brand) && !noMatches && !query;
-  // "an Apple", "an HP", "an MSI" but "a Dell", "a Huawei".
-  const article = brand && /^([aeiou]|hp\b|msi\b)/i.test(brand) ? "an" : "a";
+  const aBrand = brand ? withArticle(brand) : "";
   const asking = brandRequest
-    ? `Can you get me ${article} ${brand} laptop? This is the model / specs I'm looking for:`
+    ? `Can you get me ${aBrand} laptop? This is the model / specs I'm looking for:`
     : query
     ? `Do you have "${query}" in stock?`
     : subject
@@ -71,7 +71,7 @@ export function CatalogueEmpty({
         className={buttonClasses("whatsapp", "md", "shrink-0")}
       >
         <WhatsAppIcon className="size-4" />
-        {brandRequest ? `Ask for ${article} ${brand} laptop` : <>Ask what&apos;s in stock</>}
+        {brandRequest ? `Ask for ${aBrand} laptop` : <>Ask what&apos;s in stock</>}
       </a>
     </div>
   );

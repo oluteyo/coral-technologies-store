@@ -63,6 +63,11 @@ export const majorBrands: BrandDef[] = [
   { slug: "huawei", name: "Huawei", match: "huawei" },
 ];
 
+/** "an Apple", "an HP", "an MSI", but "a Dell", "a Huawei". */
+export function withArticle(brand: string): string {
+  return `${/^([aeiou]|hp\b|msi\b)/i.test(brand) ? "an" : "a"} ${brand}`;
+}
+
 /** Turns a product's brand into a web-address slug, e.g. "Dynabook" → "dynabook". */
 export function brandSlug(brand: string): string {
   return brand.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");

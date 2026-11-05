@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogListing } from "@/components/catalog/catalog-listing";
-import { ListingSkeleton } from "@/components/catalog/listing-skeleton";
+import { CollectionSkeleton, ListingSkeleton } from "@/components/catalog/listing-skeleton";
 import { PageHeader } from "@/components/layout/page-header";
 import { Container } from "@/components/ui/container";
 import { categories, findCategory } from "@/config/catalog";
@@ -34,7 +34,16 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   };
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps<"/category/[slug]">) {
+/** The category is read inside <Suspense>; see the brand page for why. */
+export default function CategoryPage({ params, searchParams }: PageProps<"/category/[slug]">) {
+  return (
+    <Suspense fallback={<CollectionSkeleton />}>
+      <CategoryContent params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function CategoryContent({ params, searchParams }: Pick<PageProps<"/category/[slug]">, "params" | "searchParams">) {
   const category = await loadCategory((await params).slug);
   if (!category) notFound();
 
