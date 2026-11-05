@@ -18,16 +18,27 @@ import {
 } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
-import { categories, productImages, products, promotions } from "@/lib/db/schema";
+import { categories, productImages, products, productSpecifications, promotions } from "@/lib/db/schema";
 import { brandSlug, categories as fallbackCategories, majorBrands, type BrandDef } from "@/config/catalog";
 import {
   PAGE_SIZE,
+  RAM_OPTIONS,
+  STORAGE_OPTIONS,
+  features,
+  generationPatterns,
+  generationsOf,
+  inFamily,
+  ordinal,
+  priceRanges,
   processorFamilies,
+  storageTypes,
   toTsQuery,
   type CatalogFilters,
+  type FeatureKey,
   type ProcessorFamily,
+  type StorageTypeKey,
 } from "@/lib/catalog/filters";
-import type { Condition } from "@/lib/catalog/format";
+import { conditionLabels, formatStorage, type Condition } from "@/lib/catalog/format";
 import { toImageRef, type ImageRef } from "@/lib/storage/cloudinary";
 
 /** Cache tag the admin dashboard revalidates after any product change. */
@@ -102,6 +113,18 @@ async function withImages(rows: CardRow[]): Promise<ProductCardData[]> {
   });
 }
 
+/**
+ * Features come from the product's specifications (Admin → Products →
+ * Specifications), e.g. "Touchscreen: Yes" or "Design: 360° convertible".
+ */
+const specMatches = (label: string, valuePattern: string) =>
+  sql`exists (select 1 from ${productSpecifications} where ${productSpecifications.productId} = ${products.id} and lower(${productSpecifications.label}) = ${label} and ${productSpecifications.value} ~* ${valuePattern})`;
+
+const featureSql: Record<FeatureKey, SQL> = {
+  touch: specMatches("touchscreen", "^(yes|y|true)"),
+  convertible: specMatches("design", "360|convertible|2-in-1|tablet"),
+};
+
 function filterConditions(f: CatalogFilters, scope: CatalogScope): SQL[] {
   const c = visibleConditions();
 
@@ -120,13 +143,20 @@ function filterConditions(f: CatalogFilters, scope: CatalogScope): SQL[] {
   if (f.inStock) c.push(gt(products.stockQuantity, 0));
 
   if (f.processor.length) {
-    const any = or(
-      ...f.processor.map(
-        (p) => sql`${products.processor} ILIKE ${processorFamilies[p].pattern}`,
-      ),
-    );
+    const words = f.processor.flatMap((p) => processorFamilies[p].words);
+    const any = or(...words.map((w) => sql`${products.processor} ILIKE ${`%${w}%`}`));
     if (any) c.push(any);
   }
+
+  // Generation: 8 matches "(8th Gen)", "(6th/8th Gen)" and "i5-8365U", but not "18th".
+  if (f.gen.length) {
+    const any = or(...f.gen.flatMap(generationPatterns).map((re) => sql`${products.processor} ~* ${re}`));
+    if (any) c.push(any);
+  }
+
+  if (f.storageType.length) c.push(inArray(products.storageType, f.storageType.map((t) => storageTypes[t])));
+
+  for (const feature of f.feature) c.push(featureSql[feature]);
 
   const tsq = toTsQuery(f.q);
   if (tsq) c.push(sql`${products.searchVector} @@ to_tsquery('simple', ${tsq})`);
@@ -194,17 +224,28 @@ export async function listProducts(
   return { items: await withImages(rows), total, pageCount };
 }
 
+export type FacetOption<T> = { value: T; label: string; count: number };
+
 export type FacetOptions = {
-  brands: string[];
-  conditions: Condition[];
-  processors: ProcessorFamily[];
-  ram: number[];
-  storage: number[];
+  brands: FacetOption<string>[];
+  conditions: FacetOption<Condition>[];
+  processors: FacetOption<ProcessorFamily>[];
+  generations: FacetOption<number>[];
+  ram: FacetOption<number>[];
+  storage: FacetOption<number>[];
+  storageTypes: FacetOption<StorageTypeKey>[];
+  features: FacetOption<FeatureKey>[];
+  priceRanges: { label: string; min?: number; max?: number; count: number }[];
   priceMin: number | null;
   priceMax: number | null;
 };
 
-/** Filter choices that actually exist in the current scope, so no filter leads to nothing. */
+/**
+ * Filter choices for the current section (whole shop, a brand or a category),
+ * each with how many products match it. Common sizes are always offered so
+ * customers see the full range; a choice with 0 still works and leads to a
+ * "nothing matches, ask us on WhatsApp" message.
+ */
 export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOptions> {
   "use cache";
   cacheTag(CATALOG_TAG);
@@ -214,35 +255,89 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
   if (scope.brand) c.push(sql`lower(${products.brand}) = ${scope.brand}`);
   if (scope.categorySlug) c.push(eq(categories.slug, scope.categorySlug));
 
-  const rows = await getDb()
-    .select({
-      brand: products.brand,
-      condition: products.condition,
-      processor: products.processor,
-      ramGb: products.ramGb,
-      storageGb: products.storageGb,
-      priceKes: products.priceKes,
-    })
-    .from(products)
-    .innerJoin(categories, eq(products.categoryId, categories.id))
-    .where(and(...c));
-
-  const uniq = <T,>(xs: (T | null)[]) => [...new Set(xs.filter((x): x is T => x !== null))];
-  const procs = new Set<ProcessorFamily>();
-  for (const r of rows) {
-    const text = r.processor?.toLowerCase() ?? "";
-    for (const [key, fam] of Object.entries(processorFamilies)) {
-      if (text.includes(fam.pattern.replaceAll("%", ""))) procs.add(key as ProcessorFamily);
-    }
+  let rows: {
+    brand: string;
+    condition: Condition | null;
+    processor: string | null;
+    ramGb: number | null;
+    storageGb: number | null;
+    storageType: string | null;
+    priceKes: number;
+    touch: boolean;
+    convertible: boolean;
+  }[] = [];
+  try {
+    rows = await getDb()
+      .select({
+        brand: products.brand,
+        condition: products.condition,
+        processor: products.processor,
+        ramGb: products.ramGb,
+        storageGb: products.storageGb,
+        storageType: products.storageType,
+        priceKes: products.priceKes,
+        touch: sql<boolean>`${featureSql.touch}`,
+        convertible: sql<boolean>`${featureSql.convertible}`,
+      })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .where(and(...c));
+  } catch (error) {
+    console.error("[catalog] filter options unavailable", error instanceof Error ? error.name : "");
   }
+
+  const countBy = <K,>(keyOf: (r: (typeof rows)[number]) => K | K[] | null | undefined) => {
+    const m = new Map<K, number>();
+    for (const r of rows) {
+      const k = keyOf(r);
+      for (const v of Array.isArray(k) ? [...new Set(k)] : k == null ? [] : [k]) m.set(v, (m.get(v) ?? 0) + 1);
+    }
+    return m;
+  };
+
+  // Brands: every major brand plus any other brand in stock; stocked ones first.
+  const brandCounts = countBy((r) => r.brand.trim().toLowerCase());
+  const brandNames = new Map(rows.map((r) => [r.brand.trim().toLowerCase(), r.brand.trim()]));
+  for (const b of majorBrands) if (!brandNames.has(b.match)) brandNames.set(b.match, b.name);
+  const brands = [...brandNames.entries()]
+    .map(([value, label]) => ({ value, label: majorBrands.find((b) => b.match === value)?.name ?? label, count: brandCounts.get(value) ?? 0 }))
+    .sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.label.localeCompare(b.label));
+
+  const conditionCounts = countBy((r) => r.condition);
+  const procCounts = countBy((r) => (Object.keys(processorFamilies) as ProcessorFamily[]).filter((f) => inFamily(r.processor, f)));
+  const genCounts = countBy((r) => generationsOf(r.processor));
+  const ramCounts = countBy((r) => r.ramGb);
+  const storageCounts = countBy((r) => r.storageGb);
+  const typeCounts = countBy((r) => r.storageType);
+  const sizes = (standard: readonly number[], counts: Map<number, number>) =>
+    [...new Set([...standard, ...counts.keys()])].sort((a, b) => a - b);
   const prices = rows.map((r) => r.priceKes);
 
   return {
-    brands: uniq(rows.map((r) => r.brand)).sort(),
-    conditions: uniq(rows.map((r) => r.condition)),
-    processors: (Object.keys(processorFamilies) as ProcessorFamily[]).filter((k) => procs.has(k)),
-    ram: uniq(rows.map((r) => r.ramGb)).sort((a, b) => a - b),
-    storage: uniq(rows.map((r) => r.storageGb)).sort((a, b) => a - b),
+    brands,
+    conditions: [...conditionCounts.entries()].map(([value, count]) => ({ value, label: conditionLabels[value], count })),
+    processors: (Object.keys(processorFamilies) as ProcessorFamily[]).map((value) => ({
+      value,
+      label: processorFamilies[value].label,
+      count: procCounts.get(value) ?? 0,
+    })),
+    generations: [...genCounts.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .map(([value, count]) => ({ value, label: `${ordinal(value)} Gen`, count })),
+    ram: sizes(RAM_OPTIONS, ramCounts).map((value) => ({ value, label: `${value} GB`, count: ramCounts.get(value) ?? 0 })),
+    storage: sizes(STORAGE_OPTIONS, storageCounts).map((value) => ({ value, label: formatStorage(value), count: storageCounts.get(value) ?? 0 })),
+    storageTypes: (Object.entries(storageTypes) as [StorageTypeKey, string][])
+      .map(([value, label]) => ({ value, label, count: typeCounts.get(label) ?? 0 }))
+      .filter((t) => t.count > 0 || t.value === "ssd" || t.value === "hdd"),
+    features: (Object.entries(features) as [FeatureKey, string][]).map(([value, label]) => ({
+      value,
+      label,
+      count: rows.filter((r) => (value === "touch" ? r.touch : r.convertible)).length,
+    })),
+    priceRanges: priceRanges.map((p) => ({
+      ...p,
+      count: prices.filter((x) => (!("min" in p) || x >= p.min) && (!("max" in p) || x <= p.max)).length,
+    })),
     priceMin: prices.length ? Math.min(...prices) : null,
     priceMax: prices.length ? Math.max(...prices) : null,
   };

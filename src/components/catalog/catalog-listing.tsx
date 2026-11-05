@@ -3,9 +3,13 @@ import { X } from "lucide-react";
 import {
   filtersToQuery,
   parseFilters,
+  features,
+  ordinal,
   processorFamilies,
+  storageTypes,
   type CatalogFilters,
 } from "@/lib/catalog/filters";
+import { majorBrands } from "@/config/catalog";
 import { conditionLabels, formatKes, formatStorage } from "@/lib/catalog/format";
 import { getFacetOptions, listProducts, type CatalogScope } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
@@ -145,7 +149,7 @@ function activeChips(f: CatalogFilters) {
   if (f.q) chips.push({ key: "q", label: `"${f.q}"`, without: drop("q", undefined) });
   if (f.inStock) chips.push({ key: "stock", label: "In stock", without: drop("inStock", false) });
   for (const b of f.brand)
-    chips.push({ key: `b-${b}`, label: b.toUpperCase() === "HP" ? "HP" : b[0].toUpperCase() + b.slice(1), without: drop("brand", f.brand.filter((x) => x !== b)) });
+    chips.push({ key: `b-${b}`, label: majorBrands.find((m) => m.match === b)?.name ?? b[0].toUpperCase() + b.slice(1), without: drop("brand", f.brand.filter((x) => x !== b)) });
   for (const c of f.category)
     chips.push({ key: `cat-${c}`, label: c.replaceAll("-", " "), without: drop("category", f.category.filter((x) => x !== c)) });
   for (const c of f.condition)
@@ -156,6 +160,12 @@ function activeChips(f: CatalogFilters) {
     chips.push({ key: `r-${r}`, label: `${r} GB RAM`, without: drop("ram", f.ram.filter((x) => x !== r)) });
   for (const s of f.storage)
     chips.push({ key: `s-${s}`, label: `${formatStorage(s)} storage`, without: drop("storage", f.storage.filter((x) => x !== s)) });
+  for (const g of f.gen)
+    chips.push({ key: `g-${g}`, label: `${ordinal(g)} Gen`, without: drop("gen", f.gen.filter((x) => x !== g)) });
+  for (const t of f.storageType)
+    chips.push({ key: `t-${t}`, label: storageTypes[t], without: drop("storageType", f.storageType.filter((x) => x !== t)) });
+  for (const x of f.feature)
+    chips.push({ key: `f-${x}`, label: features[x], without: drop("feature", f.feature.filter((y) => y !== x)) });
   if (f.min !== undefined) chips.push({ key: "min", label: `From ${formatKes(f.min)}`, without: drop("min", undefined) });
   if (f.max !== undefined) chips.push({ key: "max", label: `Up to ${formatKes(f.max)}`, without: drop("max", undefined) });
   return chips;

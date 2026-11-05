@@ -16,20 +16,84 @@ export const sortOptions = {
 } as const;
 export type SortKey = keyof typeof sortOptions;
 
-/** Processor families customers filter by, matched against the processor text. */
+/**
+ * Processor families customers filter by, matched (case-insensitively)
+ * against the product's processor text. A product matches a family if its
+ * processor text contains any of the family's words.
+ */
 export const processorFamilies = {
-  "core-i3": { label: "Intel Core i3", pattern: "%core i3%" },
-  "core-i5": { label: "Intel Core i5", pattern: "%core i5%" },
-  "core-i7": { label: "Intel Core i7", pattern: "%core i7%" },
-  "core-i9": { label: "Intel Core i9", pattern: "%core i9%" },
-  "core-ultra": { label: "Intel Core Ultra", pattern: "%core ultra%" },
-  "ryzen-3": { label: "AMD Ryzen 3", pattern: "%ryzen 3%" },
-  "ryzen-5": { label: "AMD Ryzen 5", pattern: "%ryzen 5%" },
-  "ryzen-7": { label: "AMD Ryzen 7", pattern: "%ryzen 7%" },
-  "ryzen-9": { label: "AMD Ryzen 9", pattern: "%ryzen 9%" },
-  celeron: { label: "Intel Celeron / Pentium", pattern: "%celeron%" },
-} as const;
+  "core-i3": { label: "Intel Core i3", words: ["core i3"] },
+  "core-i5": { label: "Intel Core i5", words: ["core i5"] },
+  "core-i7": { label: "Intel Core i7", words: ["core i7"] },
+  "core-i9": { label: "Intel Core i9", words: ["core i9"] },
+  "core-ultra": { label: "Intel Core Ultra", words: ["core ultra"] },
+  "core-m": { label: "Intel Core m3 / m5 / m7", words: ["core m3", "core m5", "core m7"] },
+  celeron: { label: "Intel Celeron / Pentium", words: ["celeron", "pentium"] },
+  "ryzen-3": { label: "AMD Ryzen 3", words: ["ryzen 3"] },
+  "ryzen-5": { label: "AMD Ryzen 5", words: ["ryzen 5"] },
+  "ryzen-7": { label: "AMD Ryzen 7", words: ["ryzen 7"] },
+  "ryzen-9": { label: "AMD Ryzen 9", words: ["ryzen 9"] },
+  "apple-m": { label: "Apple M-series", words: ["apple m"] },
+} as const satisfies Record<string, { label: string; words: readonly string[] }>;
 export type ProcessorFamily = keyof typeof processorFamilies;
+
+/** Does this processor text belong to the family? (Same rule as the database filter.) */
+export function inFamily(processor: string | null | undefined, family: ProcessorFamily): boolean {
+  const text = processor?.toLowerCase() ?? "";
+  return processorFamilies[family].words.some((w) => text.includes(w));
+}
+
+/**
+ * Intel generations in the processor text. Understands both ways shops write it:
+ *   "Intel Core i5 (6th/7th Gen)" → [6, 7]
+ *   "Intel Core i5-8365U" → [8], "i7-1165G7" → [11], "i5-12450H" → [12]
+ * (a model number starting with 1 uses two digits for the generation).
+ */
+export function generationsOf(processor: string | null | undefined): number[] {
+  const text = processor ?? "";
+  const named = [...text.matchAll(/(?:^|[^0-9])(\d{1,2})(?:st|nd|rd|th)\b/gi)].map((m) => Number(m[1]));
+  const models = [...text.matchAll(/\bi[3579][- ]?(\d{4,5})(?!\d)/gi)].map((m) =>
+    Number(m[1][0] === "1" ? m[1].slice(0, 2) : m[1][0]),
+  );
+  return [...new Set([...named, ...models])].filter((n) => n >= 1 && n <= 20);
+}
+
+/** The same rule as generationsOf, as PostgreSQL regular expressions (case-insensitive). */
+export function generationPatterns(n: number): string[] {
+  const named = `(^|[^0-9])${n}(st|nd|rd|th)([^a-z]|$)`;
+  if (n < 2) return [named];
+  const rest = n < 10 ? "[0-9]{3}" : "[0-9]{2,3}";
+  return [named, `(^|[^a-z])i[3579][- ]?${n}${rest}([^0-9]|$)`];
+}
+
+export function ordinal(n: number): string {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+  return `${n}${s}`;
+}
+
+/** Sizes always offered, so customers see the full range (plus any other size in stock). */
+export const RAM_OPTIONS = [4, 8, 16, 32, 64] as const;
+export const STORAGE_OPTIONS = [128, 256, 512, 1024, 2048] as const;
+
+/** Storage types: URL value → the value stored on products. */
+export const storageTypes = { ssd: "SSD", hdd: "HDD", "ssd-hdd": "SSD + HDD", emmc: "eMMC" } as const;
+export type StorageTypeKey = keyof typeof storageTypes;
+
+/** Features read from a product's specifications (see server/catalog featureSql). */
+export const features = {
+  touch: "Touchscreen",
+  convertible: "2-in-1 / 360° convertible",
+} as const;
+export type FeatureKey = keyof typeof features;
+
+/** One-tap price ranges (KES). */
+export const priceRanges = [
+  { label: "Under 25,000", max: 24_999 },
+  { label: "25,000 – 35,000", min: 25_000, max: 34_999 },
+  { label: "35,000 – 45,000", min: 35_000, max: 44_999 },
+  { label: "45,000 – 60,000", min: 45_000, max: 59_999 },
+  { label: "Over 60,000", min: 60_000 },
+] as const satisfies readonly { label: string; min?: number; max?: number }[];
 
 export const conditionValues = ["brand_new", "ex_uk", "refurbished"] as const;
 
@@ -70,6 +134,9 @@ const filterSchema = z.object({
   ),
   ram: list(z.coerce.number().int().positive().max(512)),
   storage: list(z.coerce.number().int().positive().max(16384)),
+  gen: list(z.coerce.number().int().min(1).max(20)),
+  storageType: list(z.string().refine((v): v is StorageTypeKey => v in storageTypes)),
+  feature: list(z.string().refine((v): v is FeatureKey => v in features)),
   min: kesAmount.catch(undefined),
   max: kesAmount.catch(undefined),
   inStock: z.preprocess((v) => first(v) === "1", z.boolean()),
@@ -92,6 +159,9 @@ export type CatalogFilters = {
   processor: ProcessorFamily[];
   ram: number[];
   storage: number[];
+  gen: number[];
+  storageType: StorageTypeKey[];
+  feature: FeatureKey[];
   min?: number;
   max?: number;
   inStock: boolean;
@@ -103,7 +173,7 @@ export function parseFilters(params: Record<string, string | string[] | undefine
   const parsed = filterSchema.safeParse(params);
   const f = parsed.success
     ? (parsed.data as CatalogFilters)
-    : ({ brand: [], category: [], condition: [], processor: [], ram: [], storage: [], inStock: false, sort: "featured", page: 1 } as CatalogFilters);
+    : ({ brand: [], category: [], condition: [], processor: [], ram: [], storage: [], gen: [], storageType: [], feature: [], inStock: false, sort: "featured", page: 1 } as CatalogFilters);
   // A minimum above the maximum is almost certainly swapped.
   if (f.min !== undefined && f.max !== undefined && f.min > f.max) {
     [f.min, f.max] = [f.max, f.min];
@@ -122,6 +192,9 @@ export function filtersToQuery(f: Partial<CatalogFilters>): string {
   f.processor?.forEach((v) => p.append("processor", v));
   f.ram?.forEach((v) => p.append("ram", String(v)));
   f.storage?.forEach((v) => p.append("storage", String(v)));
+  f.gen?.forEach((v) => p.append("gen", String(v)));
+  f.storageType?.forEach((v) => p.append("storageType", v));
+  f.feature?.forEach((v) => p.append("feature", v));
   if (f.min !== undefined) p.set("min", String(f.min));
   if (f.max !== undefined) p.set("max", String(f.max));
   if (f.inStock) p.set("inStock", "1");
