@@ -32,6 +32,8 @@ export const storeSettings = pgTable(
     addressShop: text("address_shop"),
     announcement: text("announcement"),
     lowStockThreshold: integer("low_stock_threshold").notNull().default(3),
+    /** Flat delivery charge in whole KES. Collection from the shop is free. */
+    deliveryFeeKes: integer("delivery_fee_kes").notNull().default(550),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -49,6 +51,10 @@ export const storeSettings = pgTable(
     check(
       "store_settings_low_stock_non_negative",
       sql`${table.lowStockThreshold} >= 0`,
+    ),
+    check(
+      "store_settings_delivery_fee_non_negative",
+      sql`${table.deliveryFeeKes} >= 0`,
     ),
   ],
 );

@@ -119,6 +119,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           <div className="mt-6">
             <BuyPanel
+              productId={product.id}
+              slug={product.slug}
               whatsappNumber={settings.whatsappNumber}
               name={product.name}
               priceKes={product.priceKes}

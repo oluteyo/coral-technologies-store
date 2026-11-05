@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { MapPin, Phone, ShoppingBag } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { getStoreSettings } from "@/server/store-settings";
+import { CartLink } from "@/components/cart/cart-link";
 import { Container } from "@/components/ui/container";
 import { CategoryNav } from "./category-nav";
 import { Logo } from "./logo";
@@ -52,13 +52,7 @@ export async function SiteHeader() {
           >
             Chat on WhatsApp
           </a>
-          <Link
-            href="/cart"
-            className="flex size-11 items-center justify-center rounded-lg text-brand-navy hover:bg-mist"
-            aria-label="Cart"
-          >
-            <ShoppingBag className="size-6" aria-hidden="true" />
-          </Link>
+          <CartLink />
           <MobileMenu
             phoneDisplay={settings.phoneDisplay}
             phoneE164={settings.phoneE164}

@@ -1,33 +1,43 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { cart, useCart } from "@/lib/cart/store";
 import { formatKes } from "@/lib/catalog/format";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 
 /**
- * Quantity selector and "Order on WhatsApp". The message carries the
- * product, quantity, listed price and a link back to the page. The shop
- * confirms the real price and stock in the chat; nothing is reserved or paid
- * by opening WhatsApp. The cart and checkout arrive in Stage 4.
+ * Quantity, "Add to cart" and a direct WhatsApp option. The quantity can
+ * never exceed the stock shown, counting what is already in the cart.
+ * The server checks stock again when the order is placed.
  */
 export function BuyPanel({
+  productId,
+  slug,
   whatsappNumber,
   name,
   priceKes,
   stock,
   productUrl,
 }: {
+  productId: string;
+  slug: string;
   whatsappNumber: string;
   name: string;
   priceKes: number;
   stock: number;
   productUrl: string;
 }) {
-  const max = Math.max(1, Math.min(stock, 10));
+  const lines = useCart();
+  const inCart = lines.find((l) => l.productId === productId)?.quantity ?? 0;
+  const maxPerOrder = Math.min(stock, 10);
+  const canAdd = Math.max(0, maxPerOrder - inCart);
   const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
   const soldOut = stock <= 0;
+  const effectiveQty = Math.max(1, Math.min(qty, canAdd || 1));
 
   const message = soldOut
     ? [
@@ -37,17 +47,17 @@ export function BuyPanel({
         "Will it be available again, or do you have something similar?",
       ].join("\n")
     : [
-        "Hello Coral Technologies, I'd like to order:",
-        `${name}`,
-        `Quantity: ${qty}`,
-        `Listed price: ${formatKes(priceKes)} each (${formatKes(priceKes * qty)} total)`,
+        "Hello Coral Technologies, I'm interested in:",
+        name,
+        `Quantity: ${effectiveQty}`,
+        `Listed price: ${formatKes(priceKes)} each`,
         productUrl,
-        "Please confirm availability.",
+        "Is it available?",
       ].join("\n");
 
   return (
     <div className="rounded-2xl border border-line bg-mist p-4 sm:p-5">
-      {!soldOut ? (
+      {!soldOut && canAdd > 0 ? (
         <div className="flex items-center justify-between gap-4">
           <span id="qty-label" className="text-sm font-medium text-ink">
             Quantity
@@ -56,19 +66,19 @@ export function BuyPanel({
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
-              disabled={qty <= 1}
+              disabled={effectiveQty <= 1}
               aria-label="Decrease quantity"
               className="flex size-11 items-center justify-center text-brand-navy disabled:opacity-40"
             >
               <Minus className="size-4" aria-hidden="true" />
             </button>
             <output aria-live="polite" className="tabular w-10 text-center font-semibold">
-              {qty}
+              {effectiveQty}
             </output>
             <button
               type="button"
-              onClick={() => setQty((q) => Math.min(max, q + 1))}
-              disabled={qty >= max}
+              onClick={() => setQty((q) => Math.min(canAdd, q + 1))}
+              disabled={effectiveQty >= canAdd}
               aria-label="Increase quantity"
               className="flex size-11 items-center justify-center text-brand-navy disabled:opacity-40"
             >
@@ -78,18 +88,52 @@ export function BuyPanel({
         </div>
       ) : null}
 
+      {!soldOut ? (
+        canAdd > 0 ? (
+          <button
+            type="button"
+            onClick={() => {
+              cart.add({ productId, slug }, effectiveQty, maxPerOrder);
+              setAdded(true);
+              setQty(1);
+            }}
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-colors hover:bg-brand-blue-hover"
+          >
+            <ShoppingBag className="size-5" aria-hidden="true" />
+            Add to cart
+          </button>
+        ) : (
+          <p className="rounded-lg bg-surface px-3 py-2.5 text-sm text-ink-muted">
+            Your cart already has all {maxPerOrder} available.
+          </p>
+        )
+      ) : null}
+
+      {added || inCart > 0 ? (
+        <p role="status" className="mt-3 flex items-center justify-between gap-2 text-sm">
+          <span className="flex items-center gap-1.5 font-medium text-whatsapp">
+            <Check className="size-4" aria-hidden="true" />
+            {inCart} in your cart
+          </span>
+          <Link href="/cart" className="font-semibold text-brand-blue hover:underline">
+            View cart
+          </Link>
+        </p>
+      ) : null}
+
       <a
         href={buildWhatsAppUrl(whatsappNumber, message)}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp font-semibold text-white transition-colors hover:bg-whatsapp-hover first:mt-0"
+        className={`mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg font-semibold transition-colors ${
+          soldOut
+            ? "bg-whatsapp text-white hover:bg-whatsapp-hover"
+            : "border border-line bg-surface text-whatsapp hover:border-whatsapp"
+        }`}
       >
         <WhatsAppIcon />
-        {soldOut ? "Ask when it's back" : "Order on WhatsApp"}
+        {soldOut ? "Ask when it's back" : "Ask about it on WhatsApp"}
       </a>
-      <p className="mt-2 text-center text-xs text-ink-muted">
-        We confirm price and availability with you before anything is final.
-      </p>
     </div>
   );
 }

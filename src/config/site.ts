@@ -21,6 +21,8 @@ export const siteConfig = {
   },
   /** International format, digits only, as required by wa.me links. */
   whatsappNumber: "254714596891",
+  /** Default only; the live value is store_settings.delivery_fee_kes. */
+  deliveryFeeKes: 550,
   brands: ["Dell", "HP", "Lenovo"] as const,
   services: [
     "Laptop sales",

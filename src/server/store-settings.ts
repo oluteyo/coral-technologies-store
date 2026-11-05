@@ -13,6 +13,8 @@ export type StoreSettings = {
   email: string | null;
   addressLine: string;
   announcement: string | null;
+  /** Flat delivery charge; collection is free. */
+  deliveryFeeKes: number;
 };
 
 /** Cache tag the admin dashboard will revalidate after editing settings. */
@@ -27,6 +29,7 @@ const fallback: StoreSettings = {
   email: null,
   addressLine: `${siteConfig.location.building}, ${siteConfig.location.floor}, ${siteConfig.location.shop}`,
   announcement: null,
+  deliveryFeeKes: siteConfig.deliveryFeeKes,
 };
 
 /**
@@ -58,6 +61,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
       email: row.email,
       addressLine: address || fallback.addressLine,
       announcement: row.announcement,
+      deliveryFeeKes: row.deliveryFeeKes,
     };
   } catch (error) {
     console.error("[store-settings] falling back to defaults", error);

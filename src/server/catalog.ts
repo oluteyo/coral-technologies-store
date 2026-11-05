@@ -365,3 +365,21 @@ export async function getCategoryBySlug(slug: string) {
     return undefined;
   }
 }
+
+export type CartProduct = ProductCardData & { model: string | null };
+
+/**
+ * Current details for the products in a cart. Not cached: the cart and
+ * checkout must always show live prices and stock. Products that are no
+ * longer on sale are simply absent from the result.
+ */
+export async function getProductsForCart(productIds: string[]): Promise<CartProduct[]> {
+  if (productIds.length === 0) return [];
+  const rows = await getDb()
+    .select({ ...cardColumns, model: products.model })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(...visibleConditions(), inArray(products.id, productIds)));
+  const withImgs = await withImages(rows);
+  return withImgs.map((p, i) => ({ ...p, model: rows[i].model }));
+}

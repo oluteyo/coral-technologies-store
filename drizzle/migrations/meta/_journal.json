@@ -22,6 +22,20 @@
       "when": 1793820264984,
       "tag": "0002_inventory_rules_and_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793850923211,
+      "tag": "0003_orders_customers_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793850987088,
+      "tag": "0004_create_order_function",
+      "breakpoints": true
     }
   ]
 }

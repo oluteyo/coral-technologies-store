@@ -75,6 +75,20 @@ Two Neon branches (separate copies of the database):
 - `inventory_movements` is append-only; mistakes are corrected with an `adjustment` movement.
 - Product search uses a generated `tsvector` column with a GIN index.
 
+### Orders (WhatsApp checkout)
+
+- The cart lives in the browser (`localStorage`) and holds only product IDs and quantities. Prices and stock are always fetched live.
+- Orders are created only by the database function `create_order` (migration 0004). It reads real prices, stock and the delivery fee itself; the browser never sends prices. Customer, order and items are written in one transaction.
+- The function refuses: unknown or unpublished products, more than in stock, quantities outside 1–10, delivery without a location, a total the customer didn't see (`price_changed`), and more than 5 orders per phone or 20 per network in 15 minutes.
+- Delivery is a flat fee from `store_settings.delivery_fee_kes` (KES 550); collection is free.
+- Placing an order does **not** reduce stock. Stock drops when staff confirm the order (Stage 5), so unsent WhatsApp orders never hide stock.
+- New orders are `pending` and `unpaid`. Opening WhatsApp is never treated as confirmation or payment.
+- Customers see their order at `/order/<private token>`. Only a SHA-256 hash of the token is stored; the order reference alone can't open an order.
+
+### Payments
+
+Online payment is **off**. `src/lib/payments` defines the provider interface and the `payments` table is ready for M-Pesa Daraja (STK Push, callbacks, reconciliation). Nothing is processed until real credentials are configured and `MPESA_ENABLED=true`; see `src/lib/payments/index.ts`.
+
 Changing the schema:
 
 ```bash
@@ -97,7 +111,7 @@ Migration files are committed; never edit one that has already been applied.
 
 1. Project infrastructure and structure ✓
 2. Design system, navigation, homepage ✓
-3. Database, catalogue, search and product pages ← in review
-4. Cart, checkout, WhatsApp handoff, order storage
+3. Database, catalogue, search and product pages ✓
+4. Cart, checkout, WhatsApp handoff, order storage ← in review
 5. Admin authentication, dashboard, inventory, orders
 6. Security review, testing, performance, launch
