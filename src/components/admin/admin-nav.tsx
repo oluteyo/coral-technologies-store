@@ -12,11 +12,9 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import type { Permission } from "@/lib/auth/permissions";
+import type { NavIcon, NavItem } from "./nav-items";
 
-export type NavItem = { href: string; label: string; icon: keyof typeof icons; permission: Permission };
-
-const icons = {
+const icons: Record<NavIcon, LucideIcon> = {
   overview: LayoutDashboard,
   orders: ReceiptText,
   products: Package,
@@ -24,17 +22,7 @@ const icons = {
   categories: FolderTree,
   website: Globe,
   staff: Users,
-} satisfies Record<string, LucideIcon>;
-
-export const NAV_ITEMS: NavItem[] = [
-  { href: "/admin", label: "Overview", icon: "overview", permission: "orders:read" },
-  { href: "/admin/orders", label: "Orders", icon: "orders", permission: "orders:read" },
-  { href: "/admin/products", label: "Products", icon: "products", permission: "products:read" },
-  { href: "/admin/inventory", label: "Inventory", icon: "inventory", permission: "inventory:read" },
-  { href: "/admin/categories", label: "Categories", icon: "categories", permission: "products:write" },
-  { href: "/admin/website", label: "Website", icon: "website", permission: "settings:write" },
-  { href: "/admin/staff", label: "Staff", icon: "staff", permission: "staff:manage" },
-];
+};
 
 /** Sidebar links; only those the signed-in role may open are passed in. */
 export function AdminNavLinks({ items }: { items: NavItem[] }) {

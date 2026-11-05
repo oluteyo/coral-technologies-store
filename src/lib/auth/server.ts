@@ -82,6 +82,9 @@ function createAuth() {
         pendingLinks.set(user.id, token);
       },
     },
+    // Password-link tokens are stored as SHA-256 hashes, so a copy of the
+    // database can't be used to take over an account.
+    verification: { storeIdentifier: "hashed" },
     session: {
       expiresIn: 60 * 60 * 12,
       updateAge: 60 * 60,
@@ -89,7 +92,6 @@ function createAuth() {
     rateLimit: {
       enabled: true,
       storage: "database",
-      modelName: "rateLimits",
       window: 60,
       max: 60,
       customRules: {

@@ -58,7 +58,7 @@ BEGIN
       END IF;
       SELECT stock_quantity INTO v_stock FROM products WHERE id = v_item.product_id FOR UPDATE;
       IF v_stock < v_item.quantity THEN
-        RAISE EXCEPTION 'coral:insufficient_stock:%:%', v_item.product_name, v_stock;
+        RAISE EXCEPTION 'coral:insufficient_stock:%:%', v_stock, v_item.product_name;  -- name last: it may contain spaces or colons
       END IF;
       INSERT INTO inventory_movements (product_id, quantity_change, reason, note, created_by)
       VALUES (v_item.product_id, -v_item.quantity, 'sale', 'Order ' || v_order.reference, p_actor_id);

@@ -9,7 +9,7 @@ import { formatKes } from "@/lib/catalog/format";
 import { normalizeKenyanPhone } from "@/lib/orders/phone";
 import { ActionError, adminAction, optionalText } from "@/server/admin/action";
 import { CATALOG_TAG } from "@/server/catalog";
-import { coralCode, violates } from "@/server/db-errors";
+import { coralCode, rest, violates } from "@/server/db-errors";
 
 const orderId = z.uuid();
 const statusSchema = z.enum(["confirmed", "processing", "shipped", "completed", "cancelled"]);
@@ -36,13 +36,14 @@ export async function changeOrderStatus(input: unknown) {
       } catch (error) {
         const code = coralCode(error);
         if (code?.kind === "insufficient_stock") {
-          const [name, available] = code.args;
+          const available = code.args[0];
+          const name = rest(code.args, 1);
           throw new ActionError(
             `Can't confirm: only ${available} of "${name}" in stock. Adjust stock in Inventory, or contact the customer.`,
           );
         }
         if (code?.kind === "product_removed") {
-          throw new ActionError(`Can't confirm: "${code.args[0]}" has been deleted from the catalogue.`);
+          throw new ActionError(`Can't confirm: "${rest(code.args, 0)}" has been deleted from the catalogue.`);
         }
         if (code?.kind === "invalid_transition") {
           throw new ActionError(`This order is already ${code.args[0]}; it can't be ${statusWords[to] ?? to} from there.`);
