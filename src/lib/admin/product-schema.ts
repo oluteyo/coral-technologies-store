@@ -26,6 +26,24 @@ export const BRAND_SUGGESTIONS = [
   "Tecno", "Infinix", "Itel", "Xiaomi", "Oppo", "Vivo", "Realme", "Honor", "Nokia", "Google", "OnePlus",
 ] as const;
 
+/**
+ * Phone details asked for on the form when the category is Phones. They are
+ * saved as ordinary specifications (label + value), so the shop's spec table
+ * shows them and the owner can still edit them as extra specifications.
+ */
+export const PHONE_DETAILS = [
+  { label: "Battery", placeholder: "e.g. 5000 mAh" },
+  { label: "Main camera", placeholder: "e.g. 50 MP + 12 MP + 5 MP" },
+  { label: "Front camera", placeholder: "e.g. 32 MP" },
+  { label: "Network", options: ["5G", "4G"] },
+  { label: "SIM", options: ["Dual SIM", "Single SIM", "Dual SIM + eSIM", "eSIM only"] },
+  { label: "Colour", placeholder: "e.g. Awesome Navy" },
+] as const;
+
+export const PHONE_BRAND_SUGGESTIONS = [
+  "Samsung", "Apple", "Tecno", "Infinix", "Itel", "Xiaomi", "Oppo", "Vivo", "Realme", "Huawei", "Honor", "Nokia", "Google", "OnePlus",
+] as const;
+
 export const productFormSchema = z
   .object({
     name: text(120).min(3, "Enter the product name"),
@@ -71,6 +89,8 @@ export const productFormSchema = z
     const labels = new Set<string>();
     v.specs.forEach((s, i) => {
       if (!s.label && !s.value) return;
+      // A phone detail left empty (e.g. "Colour") is simply not shown.
+      if (!s.value && PHONE_DETAILS.some((d) => d.label.toLowerCase() === s.label.trim().toLowerCase())) return;
       if (!s.label) ctx.addIssue({ code: "custom", path: ["specs", i, "label"], message: "Add a label" });
       if (!s.value) ctx.addIssue({ code: "custom", path: ["specs", i, "value"], message: "Add a value" });
       const key = s.label.toLowerCase();
