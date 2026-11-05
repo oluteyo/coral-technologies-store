@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   if (!category) return {};
   return {
     title: category.name,
-    description: `${category.name} at Coral Technologies, Mithoo Mall.${category.description ? ` ${category.description}.` : ""}`,
+    description: `${category.name} at Coral Technologies, Mithoo Business Centre.${category.description ? ` ${category.description}.` : ""}`,
     alternates: { canonical: `/category/${category.slug}` },
   };
 }

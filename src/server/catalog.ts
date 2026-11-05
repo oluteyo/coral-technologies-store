@@ -38,7 +38,7 @@ export type ProductCardData = {
   slug: string;
   name: string;
   brand: string;
-  condition: Condition;
+  condition: Condition | null;
   priceKes: number;
   compareAtPriceKes: number | null;
   stockQuantity: number;

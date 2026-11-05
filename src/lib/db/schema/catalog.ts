@@ -66,7 +66,8 @@ export const products = pgTable(
       .notNull()
       .references(() => categories.id, { onDelete: "restrict" }),
     description: text("description"),
-    condition: productCondition("condition").notNull(),
+    /** Optional: when empty, the shop doesn't show a condition at all. */
+    condition: productCondition("condition"),
     /** Customer-facing warranty, e.g. "6 months shop warranty". */
     warranty: text("warranty"),
 

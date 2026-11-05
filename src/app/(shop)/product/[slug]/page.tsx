@@ -10,7 +10,7 @@ import {
   availabilityLabels,
   availabilityOf,
   conditionHelp,
-  conditionLabels,
+  conditionLabel,
   discountPercent,
   formatKes,
   formatStorage,
@@ -26,9 +26,10 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   const summary = [product.processor, product.ramGb && `${product.ramGb}GB RAM`, product.storageGb && `${formatStorage(product.storageGb)} ${product.storageType ?? ""}`.trim()]
     .filter(Boolean)
     .join(", ");
-  const description = `${product.name}, ${conditionLabels[product.condition]}${summary ? `, ${summary}` : ""}. ${formatKes(product.priceKes)} at Coral Technologies, Mithoo Mall.`;
+  const condition = conditionLabel(product.condition);
+  const description = `${product.name}${condition ? `, ${condition}` : ""}${summary ? `, ${summary}` : ""}. ${formatKes(product.priceKes)} at Coral Technologies, Mithoo Business Centre.`;
   return {
-    title: `${product.name} (${conditionLabels[product.condition]})`,
+    title: condition ? `${product.name} (${condition})` : product.name,
     description,
     alternates: { canonical: `/product/${product.slug}` },
     robots: product.isSample ? { index: false } : undefined,
@@ -99,11 +100,13 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
 
           <dl className="mt-6 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
-            <div className="bg-surface p-4">
-              <dt className="text-xs font-medium text-ink-subtle">Condition</dt>
-              <dd className="mt-0.5 font-semibold text-brand-navy">{conditionLabels[product.condition]}</dd>
-              <dd className="mt-1 text-xs text-ink-muted">{conditionHelp[product.condition]}</dd>
-            </div>
+            {product.condition ? (
+              <div className="bg-surface p-4">
+                <dt className="text-xs font-medium text-ink-subtle">Condition</dt>
+                <dd className="mt-0.5 font-semibold text-brand-navy">{conditionLabel(product.condition)}</dd>
+                <dd className="mt-1 text-xs text-ink-muted">{conditionHelp[product.condition]}</dd>
+              </div>
+            ) : null}
             <div className="bg-surface p-4">
               <dt className="text-xs font-medium text-ink-subtle">Availability</dt>
               <dd
@@ -196,7 +199,7 @@ function SpecTable({ product }: { product: ProductDetail }) {
     ["Graphics", product.graphics],
     ["Display", product.display],
     ["Operating system", product.operatingSystem],
-    ["Condition", conditionLabels[product.condition]],
+    ["Condition", conditionLabel(product.condition)],
   ];
   const rows = [
     ...core.filter((r): r is [string, string] => Boolean(r[1])),
@@ -224,12 +227,15 @@ function SpecTable({ product }: { product: ProductDetail }) {
  * Not emitted for sample listings.
  */
 function ProductJsonLd({ product, url }: { product: ProductDetail; url: string }) {
+  // Only stated when the shop has set a condition for this product.
   const conditionUrl =
     product.condition === "brand_new"
       ? "https://schema.org/NewCondition"
       : product.condition === "refurbished"
         ? "https://schema.org/RefurbishedCondition"
-        : "https://schema.org/UsedCondition";
+        : product.condition === "ex_uk"
+          ? "https://schema.org/UsedCondition"
+          : undefined;
   const data = {
     "@context": "https://schema.org",
     "@type": "Product",

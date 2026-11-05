@@ -107,6 +107,7 @@ export function ProductForm({
           <div>
             <label htmlFor="condition" className={labelClass}>Condition</label>
             <select id="condition" {...register("condition")} className={`${inputClass} mt-1`}>
+              <option value="">Not shown</option>
               <option value="brand_new">Brand new</option>
               <option value="ex_uk">Ex-UK</option>
               <option value="refurbished">Refurbished</option>

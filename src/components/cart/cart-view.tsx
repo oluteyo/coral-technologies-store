@@ -6,7 +6,7 @@ import { ProductImage } from "@/components/catalog/product-image";
 import { buttonClasses } from "@/components/ui/button";
 import { cart } from "@/lib/cart/store";
 import { useCartDetails, type CartRow } from "@/lib/cart/use-cart-details";
-import { conditionLabels, formatKes } from "@/lib/catalog/format";
+import { conditionLabel, formatKes } from "@/lib/catalog/format";
 
 export function CartView() {
   const view = useCartDetails();
@@ -129,7 +129,7 @@ function CartItem({ row }: { row: CartRow }) {
             {product ? (
               <>
                 <p className="text-xs text-ink-subtle">
-                  {product.brand} · {conditionLabels[product.condition]}
+                  {product.brand}{conditionLabel(product.condition) ? ` · ${conditionLabel(product.condition)}` : ""}
                   {product.isSample ? " · Sample listing" : ""}
                 </p>
                 <Link href={`/product/${product.slug}`} className="font-semibold text-brand-navy hover:underline">

@@ -5,7 +5,7 @@ import { Plus, Search } from "lucide-react";
 import { Badge, EmptyState, formatDate, inputClass, PageTitle, Skeleton } from "@/components/admin/ui";
 import { buttonClasses } from "@/components/ui/button";
 import { can } from "@/lib/auth/permissions";
-import { conditionLabels, formatKes } from "@/lib/catalog/format";
+import { conditionLabel, formatKes } from "@/lib/catalog/format";
 import { requireAdmin } from "@/server/admin/auth";
 import { listCategoriesForAdmin, listProductsForAdmin } from "@/server/admin/queries";
 
@@ -88,7 +88,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
                       <span className="font-semibold text-ink">{p.name}</span>
                     )}
                     <span className="block text-xs text-ink-subtle">
-                      {p.brand} · {conditionLabels[p.condition]} · {p.imageCount} photo{p.imageCount === 1 ? "" : "s"}
+                      {p.brand}{conditionLabel(p.condition) ? ` · ${conditionLabel(p.condition)}` : ""} · {p.imageCount} photo{p.imageCount === 1 ? "" : "s"}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-ink-muted">{p.categoryName}</td>

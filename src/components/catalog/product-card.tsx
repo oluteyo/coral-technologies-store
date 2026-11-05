@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   availabilityLabels,
   availabilityOf,
-  conditionLabels,
+  conditionLabel,
   discountPercent,
   formatKes,
   formatStorage,
@@ -48,7 +48,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
 
       <div className="flex flex-1 flex-col border-t border-line p-3 sm:p-4">
         <p className="text-xs font-medium text-ink-subtle">
-          {product.brand} · {conditionLabels[product.condition]}
+          {product.brand}{conditionLabel(product.condition) ? ` · ${conditionLabel(product.condition)}` : ""}
         </p>
         <h3 className="mt-1 font-semibold leading-snug text-brand-navy">
           {/* The link covers the whole card, so the entire card is tappable. */}

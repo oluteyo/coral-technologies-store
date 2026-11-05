@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/brand/[slug]">): 
   if (!brand) return {};
   return {
     title: `${brand.name} laptops`,
-    description: `${brand.name} laptops in brand new, Ex-UK and refurbished condition at Coral Technologies, Mithoo Mall.`,
+    description: `${brand.name} laptops at Coral Technologies, Mithoo Business Centre. Compare processors, RAM, storage and prices.`,
     alternates: { canonical: `/brand/${brand.slug}` },
   };
 }
@@ -30,7 +30,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/br
     <>
       <PageHeader
         title={title}
-        description={`${brand.name} laptops in brand new, Ex-UK and refurbished condition.`}
+        description={`${brand.name} laptops in stock at Coral Technologies.`}
         crumbs={[
           { href: "/shop", label: "Shop" },
           { href: `/brand/${brand.slug}`, label: title },

@@ -6,7 +6,7 @@ const reasons: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: Store,
     title: "A real shop you can visit",
-    body: "See and try a laptop at Mithoo Mall before you pay for it.",
+    body: "See and try a laptop at Mithoo Business Centre before you pay for it.",
   },
   {
     icon: ShieldCheck,

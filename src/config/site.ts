@@ -9,11 +9,11 @@ export const siteConfig = {
   name: "Coral Technologies",
   tagline: "Dealers in Dell, HP and Lenovo laptops",
   description:
-    "Laptops, desktop computers, accessories, repairs and warranty support from Coral Technologies, Mithoo Mall.",
+    "Laptops, desktop computers, accessories, repairs and warranty support from Coral Technologies, Mithoo Business Centre.",
   location: {
-    building: "Mithoo Mall",
-    floor: "2nd Floor",
-    shop: "Shop 5",
+    building: "Mithoo Business Centre",
+    floor: "Second Floor",
+    shop: "Shop S17",
   },
   phone: {
     display: "0714 596 891",

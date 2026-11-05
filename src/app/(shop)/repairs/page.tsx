@@ -11,7 +11,7 @@ import { getStoreSettings } from "@/server/store-settings";
 export const metadata: Metadata = {
   title: "Laptop repairs and services",
   description:
-    "Laptop repairs, upgrades, maintenance and warranty support at Coral Technologies, Mithoo Mall, 2nd Floor, Shop 5.",
+    "Laptop repairs, upgrades, maintenance and warranty support at Coral Technologies, Mithoo Business Centre, Second Floor, Shop S17.",
 };
 
 const steps = [

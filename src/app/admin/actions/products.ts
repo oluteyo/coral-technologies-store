@@ -26,7 +26,7 @@ function columns(v: ProductFormValues, slug: string) {
     brand: v.brand,
     model: blank(v.model),
     categoryId: v.categoryId,
-    condition: v.condition,
+    condition: v.condition || null,
     warranty: blank(v.warranty),
     description: blank(v.description),
     priceKes: v.priceKes,

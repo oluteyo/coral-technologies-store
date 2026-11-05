@@ -8,7 +8,7 @@ import { getStoreSettings } from "@/server/store-settings";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "Coral Technologies sells Dell, HP and Lenovo laptops, desktops and accessories, with repairs and warranty support, from Mithoo Mall.",
+    "Coral Technologies sells Dell, HP and Lenovo laptops, desktops and accessories, with repairs and warranty support, from Mithoo Business Centre.",
 };
 
 export default async function AboutPage() {

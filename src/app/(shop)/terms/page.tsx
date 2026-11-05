@@ -59,8 +59,9 @@ export default async function TermsPage() {
 
           <h2>Condition and warranty</h2>
           <p>
-            Each product listing states its condition (for example brand new,
-            Ex-UK or refurbished) and its warranty. Warranty support is handled
+            Each product listing describes the laptop and its specifications.
+            Ask us about a unit&apos;s condition and warranty before you buy, and
+            we&apos;ll tell you honestly. Warranty support is handled
             at the shop; keep your order reference or receipt. Warranty does not
             cover damage from drops, liquid, power surges or repairs carried
             out elsewhere.

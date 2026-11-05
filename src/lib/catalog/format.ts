@@ -14,6 +14,11 @@ export const conditionLabels: Record<Condition, string> = {
   refurbished: "Refurbished",
 };
 
+/** Label for a condition, or null when the product has none set (nothing is shown). */
+export function conditionLabel(condition: Condition | null | undefined): string | null {
+  return condition ? conditionLabels[condition] : null;
+}
+
 /** Plain-language explanation shown on product pages. */
 export const conditionHelp: Record<Condition, string> = {
   brand_new: "Unused, in its original packaging.",

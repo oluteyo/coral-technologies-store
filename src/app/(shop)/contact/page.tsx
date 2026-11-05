@@ -10,7 +10,7 @@ import { getStoreSettings } from "@/server/store-settings";
 export const metadata: Metadata = {
   title: "Contact us",
   description:
-    "Call, WhatsApp or visit Coral Technologies at Mithoo Mall, 2nd Floor, Shop 5. Phone 0714 596 891.",
+    "Call, WhatsApp or visit Coral Technologies at Mithoo Business Centre, Second Floor, Shop S17. Phone 0714 596 891.",
 };
 
 export default async function ContactPage() {
