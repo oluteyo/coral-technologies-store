@@ -25,6 +25,7 @@ import { getDb, schema } from "@/lib/db";
 const ac = createAccessControl(defaultStatements);
 const roles = {
   owner: ac.newRole(adminAc.statements),
+  product_manager: ac.newRole({ user: [], session: [] }),
   staff: ac.newRole({ user: [], session: [] }),
 };
 
@@ -95,7 +96,8 @@ function createAuth() {
       window: 60,
       max: 60,
       customRules: {
-        "/sign-in/email": { window: 60 * 5, max: 5 },
+        // 10, not 5: staff on the shop Wi-Fi share one network address.
+        "/sign-in/email": { window: 60 * 5, max: 10 },
         "/reset-password": { window: 60 * 5, max: 5 },
         "/request-password-reset": { window: 60 * 5, max: 3 },
       },

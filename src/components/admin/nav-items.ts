@@ -12,7 +12,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/orders", label: "Orders", icon: "orders", permission: "orders:read" },
   { href: "/admin/products", label: "Products", icon: "products", permission: "products:read" },
   { href: "/admin/inventory", label: "Inventory", icon: "inventory", permission: "inventory:read" },
-  { href: "/admin/categories", label: "Categories", icon: "categories", permission: "products:write" },
+  { href: "/admin/categories", label: "Categories", icon: "categories", permission: "categories:write" },
   { href: "/admin/website", label: "Website", icon: "website", permission: "settings:write" },
   { href: "/admin/staff", label: "Staff", icon: "staff", permission: "staff:manage" },
 ];

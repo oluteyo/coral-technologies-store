@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Copy } from "lucide-react";
 import { createStaff, newPasswordLink, setStaffActive, setStaffRole } from "@/app/admin/actions/staff";
 import { buttonClasses } from "@/components/ui/button";
-import { roleLabels, type Role } from "@/lib/auth/permissions";
+import { isRole, ROLES, roleLabels, type Role } from "@/lib/auth/permissions";
 import { Notice } from "./notice";
 import { Badge, formatDate, inputClass, labelClass } from "./ui";
 import { useAction } from "./use-action";
@@ -72,14 +72,20 @@ export function StaffManager({ members, meId }: { members: Member[]; meId: strin
           <div>
             <label htmlFor="staff-role" className={labelClass}>Role</label>
             <select id="staff-role" name="role" defaultValue="staff" className={`${inputClass} mt-1`}>
-              <option value="staff">Staff: orders and stock</option>
-              <option value="owner">Owner: everything</option>
+              {[...ROLES].reverse().map((value) => (
+                <option key={value} value={value}>{roleLabels[value].label}</option>
+              ))}
             </select>
           </div>
           <div className="flex items-end">
             <button type="submit" disabled={create.pending} className={buttonClasses("primary", "md", "w-full")}>{create.pending ? "Creating…" : "Create account"}</button>
           </div>
         </form>
+        <ul className="mt-3 space-y-0.5 text-xs text-ink-muted">
+          {[...ROLES].reverse().map((value) => (
+            <li key={value}><span className="font-semibold text-brand-navy">{roleLabels[value].label}:</span> {roleLabels[value].help}</li>
+          ))}
+        </ul>
         <div className="mt-3 space-y-3">
           <Notice result={create.result} />
           {createdLink ? <LinkBox link={createdLink} /> : null}
@@ -94,7 +100,7 @@ function MemberRow({ m, isMe }: { m: Member; isMe: boolean }) {
   const active = useAction(setStaffActive);
   const link = useAction(newPasswordLink);
   const newLink = link.result?.ok ? (link.result.data as { link?: string } | undefined)?.link : undefined;
-  const r = (m.role === "owner" ? "owner" : "staff") as Role;
+  const r: Role = isRole(m.role) ? m.role : "staff";
 
   return (
     <li className="space-y-3 p-4">
@@ -105,7 +111,7 @@ function MemberRow({ m, isMe }: { m: Member; isMe: boolean }) {
           </p>
           <p className="text-sm text-ink-muted">{m.email}</p>
           <p className="mt-1 flex flex-wrap gap-1">
-            <Badge tone={r === "owner" ? "blue" : "neutral"}>{roleLabels[r].label}</Badge>
+            <Badge tone={r === "owner" ? "blue" : r === "product_manager" ? "amber" : "neutral"}>{roleLabels[r].label}</Badge>
             {m.banned ? <Badge tone="red">Turned off</Badge> : null}
             {!m.hasPassword && !m.banned ? <Badge tone="amber">Hasn&apos;t set a password</Badge> : null}
             <span className="text-xs text-ink-subtle">Added {formatDate(m.createdAt)}</span>
@@ -115,8 +121,9 @@ function MemberRow({ m, isMe }: { m: Member; isMe: boolean }) {
           <div className="flex flex-wrap gap-2">
             <label htmlFor={`role-${m.id}`} className="sr-only">Role for {m.name}</label>
             <select id={`role-${m.id}`} value={r} disabled={role.pending} onChange={(e) => role.run({ userId: m.id, role: e.target.value })} className={`${inputClass} w-auto`}>
-              <option value="staff">Staff</option>
-              <option value="owner">Owner</option>
+              {[...ROLES].reverse().map((value) => (
+                <option key={value} value={value}>{roleLabels[value].label}</option>
+              ))}
             </select>
             {!m.banned ? (
               <button type="button" disabled={link.pending} onClick={() => link.run({ userId: m.id })} className={buttonClasses("secondary", "md")}>New password link</button>

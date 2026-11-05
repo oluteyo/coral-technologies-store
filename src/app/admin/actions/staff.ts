@@ -6,6 +6,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
+import { ROLES } from "@/lib/auth/permissions";
 import { createPasswordLink, getAuth } from "@/lib/auth/server";
 import { ActionError, adminAction } from "@/server/admin/action";
 
@@ -33,7 +34,7 @@ export async function createStaff(input: unknown) {
     z.object({
       name: z.string().trim().min(2, "Enter their name").max(80),
       email: z.email("Enter a valid email").max(254).transform((v) => v.toLowerCase()),
-      role: z.enum(["owner", "staff"]),
+      role: z.enum(ROLES),
     }),
     input,
     async (v) => {
@@ -76,9 +77,9 @@ export async function newPasswordLink(input: unknown) {
 }
 
 export async function setStaffRole(input: unknown) {
-  return adminAction("staff:manage", z.object({ userId: z.uuid(), role: z.enum(["owner", "staff"]) }), input, async ({ userId, role }, me) => {
+  return adminAction("staff:manage", z.object({ userId: z.uuid(), role: z.enum(ROLES) }), input, async ({ userId, role }, me) => {
     if (userId === me.id) throw new ActionError("You can't change your own role.");
-    if (role === "staff") {
+    if (role !== "owner") {
       const [u] = await getDb().select({ role: users.role }).from(users).where(eq(users.id, userId));
       if (u?.role === "owner" && (await ownerCount()) <= 1) throw new ActionError("The shop must keep at least one owner.");
     }

@@ -29,7 +29,7 @@ const categorySchema = z.object({
 });
 
 export async function saveCategory(input: unknown) {
-  return adminAction("products:write", categorySchema, input, async (v) => {
+  return adminAction("categories:write", categorySchema, input, async (v) => {
     const db = getDb();
     const values = {
       name: v.name,
@@ -56,7 +56,7 @@ export async function saveCategory(input: unknown) {
 }
 
 export async function deleteCategory(input: unknown) {
-  return adminAction("products:write", z.object({ id: z.uuid() }), input, async ({ id }) => {
+  return adminAction("categories:write", z.object({ id: z.uuid() }), input, async ({ id }) => {
     const db = getDb();
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(products).where(eq(products.categoryId, id));
     if (n > 0) throw new ActionError(`This category has ${n} product${n === 1 ? "" : "s"}. Move them first, or untick “Show in shop”.`);

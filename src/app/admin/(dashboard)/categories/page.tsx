@@ -16,7 +16,7 @@ export default function CategoriesPage() {
 }
 
 async function Categories() {
-  await requireAdmin("products:write");
+  await requireAdmin("categories:write");
   const categories = await listCategoriesForAdmin();
   return (
     <>
