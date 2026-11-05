@@ -5,7 +5,7 @@ import { CatalogListing } from "@/components/catalog/catalog-listing";
 import { CollectionSkeleton, ListingSkeleton } from "@/components/catalog/listing-skeleton";
 import { PageHeader } from "@/components/layout/page-header";
 import { Container } from "@/components/ui/container";
-import { majorBrands, withArticle } from "@/config/catalog";
+import { majorBrands, PHONES_CATEGORY, withArticle } from "@/config/catalog";
 import { findBrand } from "@/server/catalog";
 
 /** Major brands are built ahead; any other brand you list is built on first visit. */
@@ -62,7 +62,7 @@ async function BrandContent({ params, searchParams }: Pick<PageProps<"/brand/[sl
           <CatalogListing
             searchParams={searchParams}
             path={`/brand/${brand.slug}`}
-            scope={{ brand: brand.match }}
+            scope={{ brand: brand.match, excludeCategorySlug: PHONES_CATEGORY }}
             subject={title}
             brandName={brand.name}
           />

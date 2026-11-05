@@ -19,9 +19,19 @@ import {
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
 import { categories, productImages, products, productSpecifications, promotions } from "@/lib/db/schema";
-import { brandSlug, categories as fallbackCategories, majorBrands, type BrandDef } from "@/config/catalog";
+import {
+  brandSlug,
+  categories as fallbackCategories,
+  majorBrands,
+  PHONES_CATEGORY,
+  phoneBrands,
+  type BrandDef,
+  type ProductKind,
+} from "@/config/catalog";
 import {
   PAGE_SIZE,
+  PHONE_RAM_OPTIONS,
+  PHONE_STORAGE_OPTIONS,
   RAM_OPTIONS,
   STORAGE_OPTIONS,
   features,
@@ -29,6 +39,7 @@ import {
   generationsOf,
   inFamily,
   ordinal,
+  phonePriceRanges,
   priceRanges,
   processorFamilies,
   storageTypes,
@@ -61,8 +72,21 @@ export type ProductCardData = {
   image: ImageRef | null;
 };
 
-/** Narrow the listing to one brand or category page. */
-export type CatalogScope = { brand?: string; categorySlug?: string };
+/**
+ * Narrow the listing to one brand or category page. Laptop brand pages leave
+ * phones out (excludeCategorySlug), so "Samsung laptops" shows no phones.
+ */
+export type CatalogScope = { brand?: string; categorySlug?: string; excludeCategorySlug?: string };
+
+const scopeConditions = (scope: CatalogScope): SQL[] => [
+  ...(scope.brand ? [sql`lower(${products.brand}) = ${scope.brand}`] : []),
+  ...(scope.categorySlug ? [eq(categories.slug, scope.categorySlug)] : []),
+  ...(scope.excludeCategorySlug ? [sql`${categories.slug} <> ${scope.excludeCategorySlug}`] : []),
+];
+
+/** The majors offered for a section: phone brands on phone pages, laptop brands elsewhere. */
+const majorsFor = (scope: CatalogScope): BrandDef[] =>
+  scope.categorySlug === PHONES_CATEGORY ? phoneBrands : majorBrands;
 
 const isProduction = () => process.env.VERCEL_ENV === "production";
 
@@ -128,12 +152,9 @@ const featureSql: Record<FeatureKey, SQL> = {
 function filterConditions(f: CatalogFilters, scope: CatalogScope): SQL[] {
   const c = visibleConditions();
 
-  const brands = [...f.brand, ...(scope.brand ? [scope.brand] : [])];
-  if (scope.brand) c.push(sql`lower(${products.brand}) = ${scope.brand}`);
-  else if (brands.length) c.push(inArray(sql`lower(${products.brand})`, brands));
-
-  if (scope.categorySlug) c.push(eq(categories.slug, scope.categorySlug));
-  else if (f.category.length) c.push(inArray(categories.slug, f.category));
+  c.push(...scopeConditions(scope));
+  if (!scope.brand && f.brand.length) c.push(inArray(sql`lower(${products.brand})`, f.brand));
+  if (!scope.categorySlug && f.category.length) c.push(inArray(categories.slug, f.category));
 
   if (f.condition.length) c.push(inArray(products.condition, f.condition));
   if (f.ram.length) c.push(inArray(products.ramGb, f.ram));
@@ -251,9 +272,9 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
 
-  const c = visibleConditions();
-  if (scope.brand) c.push(sql`lower(${products.brand}) = ${scope.brand}`);
-  if (scope.categorySlug) c.push(eq(categories.slug, scope.categorySlug));
+  const c = [...visibleConditions(), ...scopeConditions(scope)];
+  const majors = majorsFor(scope);
+  const phones = scope.categorySlug === PHONES_CATEGORY;
 
   let rows: {
     brand: string;
@@ -298,9 +319,9 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
   // Brands: every major brand plus any other brand in stock; stocked ones first.
   const brandCounts = countBy((r) => r.brand.trim().toLowerCase());
   const brandNames = new Map(rows.map((r) => [r.brand.trim().toLowerCase(), r.brand.trim()]));
-  for (const b of majorBrands) if (!brandNames.has(b.match)) brandNames.set(b.match, b.name);
+  for (const b of majors) if (!brandNames.has(b.match)) brandNames.set(b.match, b.name);
   const brands = [...brandNames.entries()]
-    .map(([value, label]) => ({ value, label: majorBrands.find((b) => b.match === value)?.name ?? label, count: brandCounts.get(value) ?? 0 }))
+    .map(([value, label]) => ({ value, label: majors.find((b) => b.match === value)?.name ?? label, count: brandCounts.get(value) ?? 0 }))
     .sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || a.label.localeCompare(b.label));
 
   const conditionCounts = countBy((r) => r.condition);
@@ -324,8 +345,8 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
     generations: [...genCounts.entries()]
       .sort((a, b) => b[0] - a[0])
       .map(([value, count]) => ({ value, label: `${ordinal(value)} Gen`, count })),
-    ram: sizes(RAM_OPTIONS, ramCounts).map((value) => ({ value, label: `${value} GB`, count: ramCounts.get(value) ?? 0 })),
-    storage: sizes(STORAGE_OPTIONS, storageCounts).map((value) => ({ value, label: formatStorage(value), count: storageCounts.get(value) ?? 0 })),
+    ram: sizes(phones ? PHONE_RAM_OPTIONS : RAM_OPTIONS, ramCounts).map((value) => ({ value, label: `${value} GB`, count: ramCounts.get(value) ?? 0 })),
+    storage: sizes(phones ? PHONE_STORAGE_OPTIONS : STORAGE_OPTIONS, storageCounts).map((value) => ({ value, label: formatStorage(value), count: storageCounts.get(value) ?? 0 })),
     storageTypes: (Object.entries(storageTypes) as [StorageTypeKey, string][])
       .map(([value, label]) => ({ value, label, count: typeCounts.get(label) ?? 0 }))
       .filter((t) => t.count > 0 || t.value === "ssd" || t.value === "hdd"),
@@ -334,9 +355,9 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
       label,
       count: rows.filter((r) => (value === "touch" ? r.touch : r.convertible)).length,
     })),
-    priceRanges: priceRanges.map((p) => ({
+    priceRanges: (phones ? phonePriceRanges : priceRanges).map((p: { label: string; min?: number; max?: number }) => ({
       ...p,
-      count: prices.filter((x) => (!("min" in p) || x >= p.min) && (!("max" in p) || x <= p.max)).length,
+      count: prices.filter((x) => (p.min === undefined || x >= p.min) && (p.max === undefined || x <= p.max)).length,
     })),
     priceMin: prices.length ? Math.min(...prices) : null,
     priceMax: prices.length ? Math.max(...prices) : null,
@@ -539,7 +560,8 @@ export type BrandSummary = BrandDef & {
  * shoppers can ask for one) plus any other brand that has products listed.
  * Counts come from the database; if it can't be reached, counts are 0.
  */
-export async function getBrands(): Promise<BrandSummary[]> {
+/** Brands with counts: laptop brands (everything except phones) or phone brands. */
+export async function getBrands(kind: ProductKind = "laptops"): Promise<BrandSummary[]> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
@@ -550,7 +572,12 @@ export async function getBrands(): Promise<BrandSummary[]> {
       .select({ brand: products.brand, n: count() })
       .from(products)
       .innerJoin(categories, eq(products.categoryId, categories.id))
-      .where(and(...visibleConditions()))
+      .where(
+        and(
+          ...visibleConditions(),
+          ...scopeConditions(kind === "phones" ? { categorySlug: PHONES_CATEGORY } : { excludeCategorySlug: PHONES_CATEGORY }),
+        ),
+      )
       .groupBy(products.brand);
     for (const r of rows) {
       const name = r.brand.trim();
@@ -562,8 +589,9 @@ export async function getBrands(): Promise<BrandSummary[]> {
     console.error("[catalog] brand counts unavailable", error instanceof Error ? error.name : "");
   }
 
-  const known = new Set(majorBrands.map((b) => b.match));
-  const majors = majorBrands.map((b) => ({ ...b, count: counts.get(b.match)?.count ?? 0 }));
+  const list = kind === "phones" ? phoneBrands : majorBrands;
+  const known = new Set(list.map((b) => b.match));
+  const majors = list.map((b) => ({ ...b, count: counts.get(b.match)?.count ?? 0 }));
   const others = [...counts.entries()]
     .filter(([key]) => !known.has(key) && brandSlug(key))
     .map(([key, v]) => ({ slug: brandSlug(v.name), name: v.name, match: key, count: v.count }))
@@ -571,6 +599,6 @@ export async function getBrands(): Promise<BrandSummary[]> {
   return [...majors, ...others];
 }
 
-export async function findBrand(slug: string): Promise<BrandSummary | null> {
-  return (await getBrands()).find((b) => b.slug === slug) ?? null;
+export async function findBrand(slug: string, kind: ProductKind = "laptops"): Promise<BrandSummary | null> {
+  return (await getBrands(kind)).find((b) => b.slug === slug) ?? null;
 }

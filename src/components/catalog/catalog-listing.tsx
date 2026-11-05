@@ -30,6 +30,7 @@ export async function CatalogListing({
   scope = {},
   subject,
   brandName,
+  noun,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
   path: string;
@@ -37,6 +38,8 @@ export async function CatalogListing({
   subject?: string;
   /** On a brand page: lets an empty brand invite a request. */
   brandName?: string;
+  /** "laptop" (default) or "phone", for the empty-section messages. */
+  noun?: string;
 }) {
   const filters = parseFilters(await searchParams);
   const [{ items, total, pageCount }, facets, settings] = await Promise.all([
@@ -50,7 +53,7 @@ export async function CatalogListing({
 
   // Nothing listed at all in this section yet.
   if (total === 0 && chips.length === 0 && !filters.q) {
-    return <CatalogueEmpty whatsappNumber={settings.whatsappNumber} subject={subject} brand={brandName} />;
+    return <CatalogueEmpty whatsappNumber={settings.whatsappNumber} subject={subject} brand={brandName} noun={noun} />;
   }
 
   return (
@@ -107,6 +110,7 @@ export async function CatalogListing({
             <CatalogueEmpty
               whatsappNumber={settings.whatsappNumber}
               subject={subject}
+              noun={noun}
               query={chips.length === 1 && filters.q ? filters.q : undefined}
               noMatches={!(chips.length === 1 && filters.q)}
             />

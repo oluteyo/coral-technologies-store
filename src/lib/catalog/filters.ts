@@ -74,6 +74,9 @@ export function ordinal(n: number): string {
 /** Sizes always offered, so customers see the full range (plus any other size in stock). */
 export const RAM_OPTIONS = [4, 8, 16, 32, 64] as const;
 export const STORAGE_OPTIONS = [128, 256, 512, 1024, 2048] as const;
+/** Phones come in different sizes. */
+export const PHONE_RAM_OPTIONS = [2, 3, 4, 6, 8, 12, 16] as const;
+export const PHONE_STORAGE_OPTIONS = [32, 64, 128, 256, 512, 1024] as const;
 
 /** Storage types: URL value → the value stored on products. */
 export const storageTypes = { ssd: "SSD", hdd: "HDD", "ssd-hdd": "SSD + HDD", emmc: "eMMC" } as const;
@@ -93,6 +96,15 @@ export const priceRanges = [
   { label: "35,000 – 45,000", min: 35_000, max: 44_999 },
   { label: "45,000 – 60,000", min: 45_000, max: 59_999 },
   { label: "Over 60,000", min: 60_000 },
+] as const satisfies readonly { label: string; min?: number; max?: number }[];
+
+/** Phones sit at lower prices, so their shortcuts are spaced differently. */
+export const phonePriceRanges = [
+  { label: "Under 15,000", max: 14_999 },
+  { label: "15,000 – 30,000", min: 15_000, max: 29_999 },
+  { label: "30,000 – 60,000", min: 30_000, max: 59_999 },
+  { label: "60,000 – 100,000", min: 60_000, max: 99_999 },
+  { label: "Over 100,000", min: 100_000 },
 ] as const satisfies readonly { label: string; min?: number; max?: number }[];
 
 export const conditionValues = ["brand_new", "ex_uk", "refurbished"] as const;

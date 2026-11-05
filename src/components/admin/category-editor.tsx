@@ -6,6 +6,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Notice } from "./notice";
 import { Badge, inputClass, labelClass } from "./ui";
 import { useAction } from "./use-action";
+import { categoryHref } from "@/config/catalog";
 
 type Category = { id: string; slug: string; name: string; description: string | null; sortOrder: number; isActive: boolean; productCount: number };
 
@@ -24,7 +25,7 @@ export function CategoryEditor({ categories }: { categories: Category[] }) {
                   <p className="font-semibold text-brand-navy">
                     {c.name} {c.isActive ? null : <Badge>Hidden</Badge>}
                   </p>
-                  <p className="text-xs text-ink-subtle">/category/{c.slug} · {c.productCount} product{c.productCount === 1 ? "" : "s"} · order {c.sortOrder}</p>
+                  <p className="text-xs text-ink-subtle">{categoryHref(c.slug)} · {c.productCount} product{c.productCount === 1 ? "" : "s"} · order {c.sortOrder}</p>
                 </div>
                 <button type="button" onClick={() => setEditing(c.id)} className={buttonClasses("secondary", "md")}>Edit</button>
               </div>

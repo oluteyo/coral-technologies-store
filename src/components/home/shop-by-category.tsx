@@ -4,6 +4,7 @@ import type { BrandSummary, NavCategory } from "@/server/catalog";
 import { BrandGrid } from "@/components/catalog/brand-grid";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { categoryHref } from "@/config/catalog";
 
 const icons: Record<string, LucideIcon> = {
   "business-laptops": Briefcase,
@@ -28,7 +29,7 @@ export function ShopByCategory({ categories, brands }: { categories: NavCategory
             return (
               <li key={c.slug}>
                 <Link
-                  href={`/category/${c.slug}`}
+                  href={categoryHref(c.slug)}
                   className="group flex h-full flex-col rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand-blue sm:p-6"
                 >
                   <span className="flex size-11 items-center justify-center rounded-lg bg-brand-blue-soft text-brand-blue transition-colors group-hover:bg-brand-blue group-hover:text-white">
