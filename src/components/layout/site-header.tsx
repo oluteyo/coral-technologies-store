@@ -1,6 +1,6 @@
 import { MapPin, Phone } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { getActiveCategories } from "@/server/catalog";
+import { getActiveCategories, getBrands } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 import { CartLink } from "@/components/cart/cart-link";
 import { Container } from "@/components/ui/container";
@@ -11,8 +11,8 @@ import { shopNav } from "./nav-links";
 import { SearchForm } from "./search-form";
 
 export async function SiteHeader() {
-  const [settings, categories] = await Promise.all([getStoreSettings(), getActiveCategories()]);
-  const shopLinks = shopNav(categories);
+  const [settings, categories, brands] = await Promise.all([getStoreSettings(), getActiveCategories(), getBrands()]);
+  const shopLinks = shopNav(categories, brands);
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     "Hello Coral Technologies, I have a question.",

@@ -19,7 +19,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteConfig.name} | Dell, HP and Lenovo laptops at Mithoo Business Centre`,
+    default: `${siteConfig.name} | Laptops from all major brands at Mithoo Business Centre`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,

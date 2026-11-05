@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { buildWhatsAppUrl, googleMapsUrl } from "@/lib/whatsapp";
-import { getActiveCategories } from "@/server/catalog";
+import { getActiveCategories, getBrands } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 import { Container } from "@/components/ui/container";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
@@ -9,7 +9,7 @@ import { Logo } from "./logo";
 import { companyNav, legalNav, shopNav } from "./nav-links";
 
 export async function SiteFooter() {
-  const [s, categories] = await Promise.all([getStoreSettings(), getActiveCategories()]);
+  const [s, categories, brands] = await Promise.all([getStoreSettings(), getActiveCategories(), getBrands()]);
 
   return (
     <footer className="mt-auto bg-brand-navy text-white/80">
@@ -22,7 +22,7 @@ export async function SiteFooter() {
           </p>
         </div>
 
-        <FooterList title="Shop" links={shopNav(categories)} />
+        <FooterList title="Shop" links={shopNav(categories, brands)} />
         <FooterList title="Coral Technologies" links={[...companyNav, ...legalNav]} />
 
         <div>
@@ -65,7 +65,7 @@ export async function SiteFooter() {
           <p>
             © <CopyrightYear /> {s.storeName}. All prices in Kenya shillings (KES).
           </p>
-          <p>Dell, HP and Lenovo are trademarks of their respective owners.</p>
+          <p>Brand names are trademarks of their respective owners.</p>
         </Container>
       </div>
     </footer>

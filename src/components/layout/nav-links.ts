@@ -1,12 +1,18 @@
-import { brands } from "@/config/catalog";
-
 export type NavLink = { href: string; label: string };
 
-/** Main shopping navigation, in the order customers scan it. Categories come from the database. */
-export function shopNav(categories: { slug: string; name: string }[]): NavLink[] {
+/**
+ * Main shopping navigation, in the order customers scan it. Brands with
+ * laptops listed are linked directly; every brand is one tap away on
+ * /brands. Brands and categories come from the database.
+ */
+export function shopNav(
+  categories: { slug: string; name: string }[],
+  brands: { slug: string; name: string; count: number }[],
+): NavLink[] {
   return [
     { href: "/shop", label: "All products" },
-    ...brands.map((b) => ({ href: `/brand/${b.slug}`, label: `${b.name} laptops` })),
+    ...brands.filter((b) => b.count > 0).map((b) => ({ href: `/brand/${b.slug}`, label: `${b.name} laptops` })),
+    { href: "/brands", label: "All brands" },
     ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name })),
   ];
 }

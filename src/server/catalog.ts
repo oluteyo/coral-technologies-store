@@ -19,7 +19,7 @@ import {
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
 import { categories, productImages, products, promotions } from "@/lib/db/schema";
-import { categories as fallbackCategories } from "@/config/catalog";
+import { brandSlug, categories as fallbackCategories, majorBrands, type BrandDef } from "@/config/catalog";
 import {
   PAGE_SIZE,
   processorFamilies,
@@ -432,4 +432,50 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
   } catch {
     return [];
   }
+}
+
+export type BrandSummary = BrandDef & {
+  /** Products customers can see (published, in an active category). */
+  count: number;
+};
+
+/**
+ * Every brand customers can browse: the major brands (always shown, so
+ * shoppers can ask for one) plus any other brand that has products listed.
+ * Counts come from the database; if it can't be reached, counts are 0.
+ */
+export async function getBrands(): Promise<BrandSummary[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const counts = new Map<string, { name: string; count: number }>();
+  try {
+    const rows = await getDb()
+      .select({ brand: products.brand, n: count() })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .where(and(...visibleConditions()))
+      .groupBy(products.brand);
+    for (const r of rows) {
+      const name = r.brand.trim();
+      const key = name.toLowerCase();
+      const prev = counts.get(key);
+      counts.set(key, { name: prev?.name ?? name, count: (prev?.count ?? 0) + Number(r.n) });
+    }
+  } catch (error) {
+    console.error("[catalog] brand counts unavailable", error instanceof Error ? error.name : "");
+  }
+
+  const known = new Set(majorBrands.map((b) => b.match));
+  const majors = majorBrands.map((b) => ({ ...b, count: counts.get(b.match)?.count ?? 0 }));
+  const others = [...counts.entries()]
+    .filter(([key]) => !known.has(key) && brandSlug(key))
+    .map(([key, v]) => ({ slug: brandSlug(v.name), name: v.name, match: key, count: v.count }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return [...majors, ...others];
+}
+
+export async function findBrand(slug: string): Promise<BrandSummary | null> {
+  return (await getBrands()).find((b) => b.slug === slug) ?? null;
 }

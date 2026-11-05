@@ -8,7 +8,7 @@ import { getStoreSettings } from "@/server/store-settings";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "Coral Technologies sells Dell, HP and Lenovo laptops, desktops and accessories, with repairs and warranty support, from Mithoo Business Centre.",
+    "Coral Technologies sells laptops from all the major brands, desktops and accessories, with repairs and warranty support, from Mithoo Business Centre.",
 };
 
 export default async function AboutPage() {
@@ -21,15 +21,15 @@ export default async function AboutPage() {
         <Prose>
           <p className="!mt-0 text-lg text-ink">
             Coral Technologies is a computer shop at {s.addressLine}. We sell
-            Dell, HP and Lenovo laptops, desktop computers and accessories, and
+            laptops from all the major brands, desktop computers and accessories, and
             we repair and maintain the machines we sell.
           </p>
           <h2>What we sell</h2>
           <ul>
             <li>
-              <strong>Laptops</strong> from Dell, HP and Lenovo, in brand new,
-              Ex-UK and refurbished condition. Each listing states its
-              condition and warranty.
+              <strong>Laptops</strong> from Dell, HP, Lenovo, Apple, Asus, Acer,
+              Microsoft Surface, MSI, Samsung, Toshiba, Huawei and more. Each
+              listing describes the laptop and its specifications.
             </li>
             <li>
               <strong>Desktop computers</strong> for home and office.

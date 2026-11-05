@@ -9,15 +9,16 @@ import { VisitUs } from "@/components/home/visit-us";
 import { WhyCoral } from "@/components/home/why-coral";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getActiveCategories, getActivePromotions, getHomepageRows } from "@/server/catalog";
+import { getActiveCategories, getActivePromotions, getBrands, getHomepageRows } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 
 export default async function HomePage() {
-  const [settings, rows, categories, promotions] = await Promise.all([
+  const [settings, rows, categories, promotions, brands] = await Promise.all([
     getStoreSettings(),
     getHomepageRows(),
     getActiveCategories(),
     getActivePromotions(),
+    getBrands(),
   ]);
   const hasProducts = rows.featured.length + rows.latest.length + rows.offers.length > 0;
 
@@ -33,7 +34,7 @@ export default async function HomePage() {
         link={{ href: "/shop", label: "See all products" }}
       />
 
-      <ShopByCategory categories={categories} />
+      <ShopByCategory categories={categories} brands={brands} />
 
       <ProductRow
         id="offers-heading"

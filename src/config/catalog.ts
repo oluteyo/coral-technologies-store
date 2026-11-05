@@ -35,20 +35,39 @@ export const categories: CategoryDef[] = [
 ];
 
 export type BrandDef = {
+  /** Used in the web address: /brand/<slug>. */
   slug: string;
+  /** Shown to customers. */
   name: string;
+  /** The product "Brand" value it matches, in lower case (e.g. "microsoft"). */
+  match: string;
 };
 
-export const brands: BrandDef[] = [
-  { slug: "dell", name: "Dell" },
-  { slug: "hp", name: "HP" },
-  { slug: "lenovo", name: "Lenovo" },
+/**
+ * Major laptop brands shown to customers even before any are listed, so
+ * shoppers can ask for one. A brand with no products shows a "we can find
+ * one for you" WhatsApp prompt instead of an empty grid. Any other brand you
+ * list in Admin → Products gets its own page automatically.
+ */
+export const majorBrands: BrandDef[] = [
+  { slug: "dell", name: "Dell", match: "dell" },
+  { slug: "hp", name: "HP", match: "hp" },
+  { slug: "lenovo", name: "Lenovo", match: "lenovo" },
+  { slug: "apple", name: "Apple", match: "apple" },
+  { slug: "asus", name: "Asus", match: "asus" },
+  { slug: "acer", name: "Acer", match: "acer" },
+  { slug: "microsoft", name: "Microsoft Surface", match: "microsoft" },
+  { slug: "msi", name: "MSI", match: "msi" },
+  { slug: "samsung", name: "Samsung", match: "samsung" },
+  { slug: "toshiba", name: "Toshiba", match: "toshiba" },
+  { slug: "huawei", name: "Huawei", match: "huawei" },
 ];
+
+/** Turns a product's brand into a web-address slug, e.g. "Dynabook" → "dynabook". */
+export function brandSlug(brand: string): string {
+  return brand.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
 
 export function findCategory(slug: string) {
   return categories.find((c) => c.slug === slug);
-}
-
-export function findBrand(slug: string) {
-  return brands.find((b) => b.slug === slug);
 }

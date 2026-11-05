@@ -25,10 +25,10 @@ export function Hero({ settings }: { settings: StoreSettings }) {
       <Container className="relative grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:py-20">
         <div>
           <h1 className="font-wider text-[2.1rem] leading-[1.05] font-extrabold text-balance sm:text-5xl lg:text-[3.6rem]">
-            Dell, HP and Lenovo laptops from a shop you can walk into
+            Laptops from all the major brands, from a shop you can walk into
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-            Brand new, Ex-UK and refurbished laptops, desktops and accessories,
+            Dell, HP, Lenovo, Apple and more: laptops, desktops and accessories,
             with repairs and warranty support from the same shop.
           </p>
           <div className="mt-8 flex flex-col gap-3 xs:flex-row">

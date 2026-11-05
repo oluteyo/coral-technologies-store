@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Briefcase, Gamepad2, Monitor, Mouse, type LucideIcon } from "lucide-react";
-import { brands } from "@/config/catalog";
-import type { NavCategory } from "@/server/catalog";
+import type { BrandSummary, NavCategory } from "@/server/catalog";
+import { BrandGrid } from "@/components/catalog/brand-grid";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 
@@ -12,7 +12,7 @@ const icons: Record<string, LucideIcon> = {
   accessories: Mouse,
 };
 
-export function ShopByCategory({ categories }: { categories: NavCategory[] }) {
+export function ShopByCategory({ categories, brands }: { categories: NavCategory[]; brands: BrandSummary[] }) {
   return (
     <section aria-labelledby="categories-heading" className="py-14 sm:py-20">
       <Container>
@@ -44,24 +44,16 @@ export function ShopByCategory({ categories }: { categories: NavCategory[] }) {
           })}
         </ul>
 
-        {/* Brands: names set in type, not the manufacturers' logos. */}
         <div className="mt-10 rounded-2xl bg-mist p-5 sm:p-8">
-          <h3 className="font-wide text-lg font-bold text-brand-navy">Shop by brand</h3>
-          <ul className="mt-4 grid grid-cols-3 gap-3 sm:gap-4">
-            {brands.map((b) => (
-              <li key={b.slug}>
-                <Link
-                  href={`/brand/${b.slug}`}
-                  className="flex h-20 flex-col items-center justify-center rounded-xl border border-line bg-surface transition-colors hover:border-brand-blue sm:h-28"
-                >
-                  <span className="font-wider text-xl font-extrabold text-brand-navy sm:text-3xl">
-                    {b.name}
-                  </span>
-                  <span className="mt-1 text-xs text-ink-subtle sm:text-sm">Laptops</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="font-wide text-lg font-bold text-brand-navy">Shop by brand</h3>
+            <Link href="/brands" className="text-sm font-semibold text-brand-blue hover:underline">
+              All brands
+            </Link>
+          </div>
+          <div className="mt-4">
+            <BrandGrid brands={brands} />
+          </div>
         </div>
       </Container>
     </section>

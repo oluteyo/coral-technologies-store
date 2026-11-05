@@ -10,12 +10,14 @@ import { buttonClasses } from "@/components/ui/button";
  * - default: nothing is listed in this section yet
  * - query: a search found nothing
  * - noMatches: the chosen filters exclude everything
+ * - brand: a brand page with nothing listed; invites a request instead
  */
 export function CatalogueEmpty({
   whatsappNumber,
   subject,
   query,
   noMatches = false,
+  brand,
 }: {
   whatsappNumber: string;
   /** What the customer was browsing, e.g. "HP laptops". */
@@ -23,20 +25,31 @@ export function CatalogueEmpty({
   /** Search text, when the customer searched. */
   query?: string;
   noMatches?: boolean;
+  /** Brand name, on a brand page with no products listed. */
+  brand?: string;
 }) {
-  const asking = query
+  const brandRequest = Boolean(brand) && !noMatches && !query;
+  // "an Apple", "an HP", "an MSI" but "a Dell", "a Huawei".
+  const article = brand && /^([aeiou]|hp\b|msi\b)/i.test(brand) ? "an" : "a";
+  const asking = brandRequest
+    ? `Can you get me ${article} ${brand} laptop? This is the model / specs I'm looking for:`
+    : query
     ? `Do you have "${query}" in stock?`
     : subject
       ? `What ${subject.toLowerCase()} do you have in stock?`
       : "What laptops do you have in stock?";
 
-  const title = noMatches
+  const title = brandRequest
+    ? `No ${brand} laptops listed right now`
+    : noMatches
     ? "No products match these filters"
     : query
       ? `No listed products match "${query}" yet`
       : "Our online catalogue is being added";
 
-  const body = noMatches
+  const body = brandRequest
+    ? `Tell us the ${brand} model or specs you want on WhatsApp and we'll let you know what we can get and the price.`
+    : noMatches
     ? "Remove a filter to see more, or ask us on WhatsApp. We may have it at the shop."
     : "Stock changes daily at the shop. Ask us on WhatsApp for current models, specs and prices.";
 
@@ -58,7 +71,7 @@ export function CatalogueEmpty({
         className={buttonClasses("whatsapp", "md", "shrink-0")}
       >
         <WhatsAppIcon className="size-4" />
-        Ask what&apos;s in stock
+        {brandRequest ? `Ask for ${article} ${brand} laptop` : <>Ask what&apos;s in stock</>}
       </a>
     </div>
   );

@@ -7,7 +7,7 @@
  */
 export const siteConfig = {
   name: "Coral Technologies",
-  tagline: "Dealers in Dell, HP and Lenovo laptops",
+  tagline: "Dealers in laptops from all the major brands",
   description:
     "Laptops, desktop computers, accessories, repairs and warranty support from Coral Technologies, Mithoo Business Centre.",
   location: {
@@ -23,7 +23,6 @@ export const siteConfig = {
   whatsappNumber: "254714596891",
   /** Default only; the live value is store_settings.delivery_fee_kes. */
   deliveryFeeKes: 550,
-  brands: ["Dell", "HP", "Lenovo"] as const,
   services: [
     "Laptop sales",
     "Desktop computers",

@@ -8,7 +8,7 @@ import { Container } from "@/components/ui/container";
 export const metadata: Metadata = {
   title: "Shop all products",
   description:
-    "Browse Dell, HP and Lenovo laptops, desktop computers and accessories at Coral Technologies, Mithoo Business Centre. Filter by price, processor, RAM and storage.",
+    "Browse Dell, HP, Lenovo, Apple, Asus, Acer and other laptops, desktop computers and accessories at Coral Technologies, Mithoo Business Centre. Filter by price, processor, RAM and storage.",
   alternates: { canonical: "/shop" },
 };
 
