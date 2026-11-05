@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { type ImageLoaderProps } from "next/image";
-import { Laptop } from "lucide-react";
+import { Camera } from "lucide-react";
 
 type Props = {
   baseUrl?: string;
@@ -25,7 +25,7 @@ export function ProductImage({ baseUrl, publicId, alt, sizes, priority, classNam
         aria-label={`${alt} (photo coming soon)`}
         className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-mist text-ink-subtle ${className}`}
       >
-        <Laptop className="size-10" strokeWidth={1.25} aria-hidden="true" />
+        <Camera className="size-10" strokeWidth={1.25} aria-hidden="true" />
         <span className="text-xs">Photo coming soon</span>
       </div>
     );

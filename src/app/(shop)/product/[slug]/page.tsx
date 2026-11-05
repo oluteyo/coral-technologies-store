@@ -17,6 +17,7 @@ import {
 } from "@/lib/catalog/format";
 import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
+import { categoryHref } from "@/config/catalog";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -65,7 +66,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         title={product.name}
         crumbs={[
           { href: "/shop", label: "Shop" },
-          { href: `/category/${product.category.slug}`, label: product.category.name },
+          { href: categoryHref(product.category.slug), label: product.category.name },
           { href: `/product/${product.slug}`, label: product.name },
         ]}
       />

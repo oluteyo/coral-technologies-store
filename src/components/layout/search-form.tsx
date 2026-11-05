@@ -23,7 +23,7 @@ export function SearchForm({
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder="Search laptops, e.g. EliteBook, Core i7, 16GB"
+        placeholder="Search laptops and phones, e.g. EliteBook, Galaxy, 16GB"
         autoComplete="off"
         maxLength={100}
         className="h-11 w-full rounded-lg border border-line bg-surface pl-4 pr-12 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20"

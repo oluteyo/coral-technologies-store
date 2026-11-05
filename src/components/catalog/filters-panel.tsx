@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PHONES_CATEGORY } from "@/config/catalog";
 import { filtersToQuery, type CatalogFilters } from "@/lib/catalog/filters";
 import type { CatalogScope, FacetOption, FacetOptions } from "@/server/catalog";
 import { FiltersToggle } from "./filters-toggle";
@@ -29,6 +30,8 @@ export function FiltersPanel({
 }) {
   const stockedBrands = facets.brands.filter((b) => b.count > 0 || filters.brand.includes(b.value));
   const otherBrands = facets.brands.filter((b) => !stockedBrands.includes(b));
+  // Processor generation, SSD/HDD and 2-in-1 only make sense for computers.
+  const computers = scope.categorySlug !== PHONES_CATEGORY;
   const priceHref = (min?: number, max?: number) => action + filtersToQuery({ ...filters, min, max, page: 1 });
 
   return (
@@ -83,14 +86,20 @@ export function FiltersPanel({
           </div>
         </fieldset>
 
-        <Group legend="Processor" name="processor" options={facets.processors} selected={filters.processor} collapseEmpty />
-        {facets.generations.length ? (
+        {computers ? (
+          <Group legend="Processor" name="processor" options={facets.processors} selected={filters.processor} collapseEmpty />
+        ) : null}
+        {computers && facets.generations.length ? (
           <Group legend="Processor generation" name="gen" options={facets.generations} selected={filters.gen.map(String)} />
         ) : null}
         <Group legend="RAM" name="ram" options={facets.ram} selected={filters.ram.map(String)} />
-        <Group legend="Storage size" name="storage" options={facets.storage} selected={filters.storage.map(String)} />
-        <Group legend="Storage type" name="storageType" options={facets.storageTypes} selected={filters.storageType} />
-        <Group legend="Features" name="feature" options={facets.features} selected={filters.feature} />
+        <Group legend={computers ? "Storage size" : "Storage"} name="storage" options={facets.storage} selected={filters.storage.map(String)} />
+        {computers ? (
+          <>
+            <Group legend="Storage type" name="storageType" options={facets.storageTypes} selected={filters.storageType} />
+            <Group legend="Features" name="feature" options={facets.features} selected={filters.feature} />
+          </>
+        ) : null}
         {facets.conditions.length > 1 ? (
           <Group legend="Condition" name="condition" options={facets.conditions} selected={filters.condition} />
         ) : null}

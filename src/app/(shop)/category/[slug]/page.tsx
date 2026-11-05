@@ -5,11 +5,11 @@ import { CatalogListing } from "@/components/catalog/catalog-listing";
 import { CollectionSkeleton, ListingSkeleton } from "@/components/catalog/listing-skeleton";
 import { PageHeader } from "@/components/layout/page-header";
 import { Container } from "@/components/ui/container";
-import { categories, findCategory } from "@/config/catalog";
+import { categories, findCategory, PHONES_CATEGORY } from "@/config/catalog";
 import { getCategoryBySlug } from "@/server/catalog";
 
 export function generateStaticParams() {
-  return categories.map((c) => ({ slug: c.slug }));
+  return categories.filter((c) => c.slug !== PHONES_CATEGORY).map((c) => ({ slug: c.slug }));
 }
 
 /**

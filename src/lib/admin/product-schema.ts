@@ -19,7 +19,12 @@ const requiredInt = (min: number, max: number, message: string) =>
   );
 
 export const STORAGE_TYPES = ["SSD", "HDD", "SSD + HDD", "eMMC"] as const;
-export const BRAND_SUGGESTIONS = ["Dell", "HP", "Lenovo", "Apple", "Asus", "Acer", "Microsoft", "MSI", "Samsung", "Toshiba", "Huawei"] as const;
+export const BRAND_SUGGESTIONS = [
+  // Laptops
+  "Dell", "HP", "Lenovo", "Apple", "Asus", "Acer", "Microsoft", "MSI", "Samsung", "Toshiba", "Huawei",
+  // Phones
+  "Tecno", "Infinix", "Itel", "Xiaomi", "Oppo", "Vivo", "Realme", "Honor", "Nokia", "Google", "OnePlus",
+] as const;
 
 export const productFormSchema = z
   .object({

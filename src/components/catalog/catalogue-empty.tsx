@@ -1,5 +1,5 @@
 import { PackageOpen, SearchX } from "lucide-react";
-import { withArticle } from "@/config/catalog";
+import { brandItem, withArticle } from "@/config/catalog";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { buttonClasses } from "@/components/ui/button";
@@ -19,6 +19,7 @@ export function CatalogueEmpty({
   query,
   noMatches = false,
   brand,
+  noun = "laptop",
 }: {
   whatsappNumber: string;
   /** What the customer was browsing, e.g. "HP laptops". */
@@ -28,19 +29,22 @@ export function CatalogueEmpty({
   noMatches?: boolean;
   /** Brand name, on a brand page with no products listed. */
   brand?: string;
+  /** What this section sells, in the singular: "laptop" or "phone". */
+  noun?: string;
 }) {
   const brandRequest = Boolean(brand) && !noMatches && !query;
-  const aBrand = brand ? withArticle(brand) : "";
+  const item = brand ? brandItem(brand, noun) : ""; // "Samsung phone", "Apple iPhone"
+  const anItem = item ? withArticle(item) : "";
   const asking = brandRequest
-    ? `Can you get me ${aBrand} laptop? This is the model / specs I'm looking for:`
+    ? `Can you get me ${anItem}? This is the model / specs I'm looking for:`
     : query
     ? `Do you have "${query}" in stock?`
     : subject
       ? `What ${subject.toLowerCase()} do you have in stock?`
-      : "What laptops do you have in stock?";
+      : `What ${noun}s do you have in stock?`;
 
   const title = brandRequest
-    ? `No ${brand} laptops listed right now`
+    ? `No ${item}s listed right now`
     : noMatches
     ? "No products match these filters"
     : query
@@ -71,7 +75,7 @@ export function CatalogueEmpty({
         className={buttonClasses("whatsapp", "md", "shrink-0")}
       >
         <WhatsAppIcon className="size-4" />
-        {brandRequest ? `Ask for ${aBrand} laptop` : <>Ask what&apos;s in stock</>}
+        {brandRequest ? `Ask for ${anItem}` : <>Ask what&apos;s in stock</>}
       </a>
     </div>
   );

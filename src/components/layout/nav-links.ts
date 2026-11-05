@@ -1,3 +1,5 @@
+import { categoryHref } from "@/config/catalog";
+
 export type NavLink = { href: string; label: string };
 
 /**
@@ -13,7 +15,7 @@ export function shopNav(
     { href: "/shop", label: "All products" },
     ...brands.filter((b) => b.count > 0).map((b) => ({ href: `/brand/${b.slug}`, label: `${b.name} laptops` })),
     { href: "/brands", label: "All brands" },
-    ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name })),
+    ...categories.map((c) => ({ href: categoryHref(c.slug), label: c.name })),
   ];
 }
 
