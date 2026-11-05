@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Smartphone } from "lucide-react";
 import { Badge, EmptyState, formatDate, inputClass, PageTitle, Skeleton } from "@/components/admin/ui";
 import { buttonClasses } from "@/components/ui/button";
 import { can } from "@/lib/auth/permissions";
@@ -41,7 +41,14 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
       <PageTitle
         title="Products"
         description={editable ? "Everything in the catalogue, including hidden products." : "You can view products; the owner edits them."}
-        actions={editable ? <Link href="/admin/products/new" className={buttonClasses("primary", "md")}><Plus className="size-4" aria-hidden="true" />Add product</Link> : null}
+        actions={
+          editable ? (
+            <div className="flex flex-wrap gap-2">
+              <Link href="/admin/products/new" className={buttonClasses("primary", "md")}><Plus className="size-4" aria-hidden="true" />Add product</Link>
+              <Link href="/admin/products/new?kind=phone" className={buttonClasses("secondary", "md")}><Smartphone className="size-4" aria-hidden="true" />Add phone</Link>
+            </div>
+          ) : null
+        }
       />
       {one(sp.deleted) === "1" ? <p role="status" className="mb-4 rounded-lg bg-green-100 px-3 py-2 text-sm text-green-900">Product deleted.</p> : null}
 

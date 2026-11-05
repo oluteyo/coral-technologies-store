@@ -17,7 +17,7 @@ import {
 } from "@/lib/catalog/format";
 import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
-import { categoryHref } from "@/config/catalog";
+import { categoryHref, PHONES_CATEGORY } from "@/config/catalog";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -194,7 +194,7 @@ function SpecTable({ product }: { product: ProductDetail }) {
   const core: [string, string | null][] = [
     ["Brand", product.brand],
     ["Model", product.model],
-    ["Processor", product.processor],
+    [product.category.slug === PHONES_CATEGORY ? "Chipset" : "Processor", product.processor],
     ["RAM", product.ramGb ? `${product.ramGb} GB` : null],
     ["Storage", product.storageGb ? `${formatStorage(product.storageGb)}${product.storageType ? ` ${product.storageType}` : ""}` : null],
     ["Graphics", product.graphics],
