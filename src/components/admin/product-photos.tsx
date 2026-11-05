@@ -48,7 +48,7 @@ export function ProductPhotos({ productId, productName, photos, uploadsReady }: 
       const res = await fetch(sig.data.url, { method: "POST", body }).catch(() => null);
       const json = res ? ((await res.json().catch(() => null)) as { public_id?: string; error?: { message?: string } } | null) : null;
       if (!res?.ok || !json?.public_id) {
-        setStatus({ ok: false, message: `${file.name}: ${json?.error?.message ?? "Cloudinary didn't accept the upload."}` });
+        setStatus({ ok: false, message: uploadErrorMessage(file.name, res, json?.error?.message) });
         continue;
       }
       const saved = await attachImage({ productId, publicId: json.public_id, alt: productName });
@@ -116,4 +116,19 @@ export function ProductPhotos({ productId, productName, photos, uploadsReady }: 
       </div>
     </div>
   );
+}
+
+/** Turns Cloudinary's technical replies into words staff can act on. */
+function uploadErrorMessage(fileName: string, res: Response | null, detail?: string): string {
+  if (!res) return `${fileName}: couldn't reach the photo service. Check the internet connection and try again.`;
+  const d = detail ?? "";
+  if (res.status === 401 || /signature|api key/i.test(d)) {
+    return `${fileName}: photo storage didn't recognise the shop's key. The owner should check the Cloudinary settings in Vercel.`;
+  }
+  if (res.status === 403 || /permission|forbidden/i.test(d)) {
+    return `${fileName}: photo storage refused the upload. The shop's Cloudinary API key needs the Master Admin role (Cloudinary → Settings → API Keys).`;
+  }
+  if (/format|file type|invalid image/i.test(d)) return `${fileName}: that file type isn't accepted. Use a JPG, PNG, WebP or AVIF photo.`;
+  if (/too large|file size/i.test(d)) return `${fileName} is too large. Use a photo under 10 MB.`;
+  return `${fileName}: the upload didn't go through${d ? ` (${d})` : ""}. Try again.`;
 }
