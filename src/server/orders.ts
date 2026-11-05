@@ -2,6 +2,7 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { coralCode, violates } from "@/server/db-errors";
 import type { CartLineInput, CheckoutDetails } from "@/lib/orders/checkout-schema";
 import { normalizeKenyanPhone } from "@/lib/orders/phone";
 import {
@@ -18,26 +19,6 @@ export type CreateOrderResult =
   | { ok: false; code: "insufficient_stock"; productId: string; available: number };
 
 const allowSamples = () => process.env.VERCEL_ENV !== "production";
-
-/** Finds our "coral:..." code in an error or any error it wraps. */
-function coralCode(error: unknown): string | null {
-  for (let e: unknown = error, depth = 0; e && depth < 5; depth++) {
-    const msg = e instanceof Error ? e.message : String(e);
-    const m = msg.match(/coral:[a-z_]+(?::[^\s"]+)*/);
-    if (m) return m[0];
-    e = e instanceof Error ? e.cause : undefined;
-  }
-  return null;
-}
-
-function isReferenceCollision(error: unknown): boolean {
-  for (let e: unknown = error, depth = 0; e && depth < 5; depth++) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (msg.includes("orders_reference_unique")) return true;
-    e = e instanceof Error ? e.cause : undefined;
-  }
-  return false;
-}
 
 /**
  * Saves an order. Prices, stock and the delivery fee are decided by the
@@ -73,10 +54,11 @@ export async function createOrder(input: {
         )`);
       return { ok: true, accessToken, reference };
     } catch (error) {
-      if (isReferenceCollision(error)) continue;
+      if (violates(error, "orders_reference_unique")) continue;
 
       const code = coralCode(error);
-      const [, kind, a, b] = code?.split(":") ?? [];
+      const kind = code?.kind;
+      const [a, b] = code?.args ?? [];
       switch (kind) {
         case "rate_limited":
         case "price_changed":

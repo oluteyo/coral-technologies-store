@@ -18,7 +18,8 @@ import {
 } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
-import { categories, productImages, products } from "@/lib/db/schema";
+import { categories, productImages, products, promotions } from "@/lib/db/schema";
+import { categories as fallbackCategories } from "@/config/catalog";
 import {
   PAGE_SIZE,
   processorFamilies,
@@ -382,4 +383,53 @@ export async function getProductsForCart(productIds: string[]): Promise<CartProd
     .where(and(...visibleConditions(), inArray(products.id, productIds)));
   const withImgs = await withImages(rows);
   return withImgs.map((p, i) => ({ ...p, model: rows[i].model }));
+}
+
+export type NavCategory = { slug: string; name: string; blurb: string };
+
+/**
+ * Categories for the shop menu, footer and homepage, from the database so
+ * the owner's changes appear. Falls back to the built-in list if the
+ * database can't be reached.
+ */
+export async function getActiveCategories(): Promise<NavCategory[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+  try {
+    const rows = await getDb()
+      .select({ slug: categories.slug, name: categories.name, description: categories.description })
+      .from(categories)
+      .where(eq(categories.isActive, true))
+      .orderBy(asc(categories.sortOrder), asc(categories.name));
+    return rows.map((r) => ({ slug: r.slug, name: r.name, blurb: r.description ?? "" }));
+  } catch (error) {
+    console.error("[catalog] categories unavailable, using defaults", error instanceof Error ? error.name : "");
+    return fallbackCategories.map((c) => ({ slug: c.slug, name: c.name, blurb: c.blurb }));
+  }
+}
+
+export type ActivePromotion = { id: string; title: string; message: string | null; linkUrl: string | null; linkLabel: string | null };
+
+/** Promotions switched on and within their dates (checked by the database clock). */
+export async function getActivePromotions(): Promise<ActivePromotion[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+  try {
+    return await getDb()
+      .select({ id: promotions.id, title: promotions.title, message: promotions.message, linkUrl: promotions.linkUrl, linkLabel: promotions.linkLabel })
+      .from(promotions)
+      .where(
+        and(
+          eq(promotions.isActive, true),
+          sql`(${promotions.startsAt} IS NULL OR ${promotions.startsAt} <= now())`,
+          sql`(${promotions.endsAt} IS NULL OR ${promotions.endsAt} > now())`,
+        ),
+      )
+      .orderBy(asc(promotions.sortOrder))
+      .limit(3);
+  } catch {
+    return [];
+  }
 }

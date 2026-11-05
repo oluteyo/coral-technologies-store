@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { buildWhatsAppUrl, googleMapsUrl } from "@/lib/whatsapp";
+import { getActiveCategories } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 import { Container } from "@/components/ui/container";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
@@ -8,7 +9,7 @@ import { Logo } from "./logo";
 import { companyNav, legalNav, shopNav } from "./nav-links";
 
 export async function SiteFooter() {
-  const s = await getStoreSettings();
+  const [s, categories] = await Promise.all([getStoreSettings(), getActiveCategories()]);
 
   return (
     <footer className="mt-auto bg-brand-navy text-white/80">
@@ -21,7 +22,7 @@ export async function SiteFooter() {
           </p>
         </div>
 
-        <FooterList title="Shop" links={shopNav} />
+        <FooterList title="Shop" links={shopNav(categories)} />
         <FooterList title="Coral Technologies" links={[...companyNav, ...legalNav]} />
 
         <div>

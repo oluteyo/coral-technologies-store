@@ -1,15 +1,18 @@
 import { MapPin, Phone } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getActiveCategories } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 import { CartLink } from "@/components/cart/cart-link";
 import { Container } from "@/components/ui/container";
 import { CategoryNav } from "./category-nav";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
+import { shopNav } from "./nav-links";
 import { SearchForm } from "./search-form";
 
 export async function SiteHeader() {
-  const settings = await getStoreSettings();
+  const [settings, categories] = await Promise.all([getStoreSettings(), getActiveCategories()]);
+  const shopLinks = shopNav(categories);
   const whatsappUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     "Hello Coral Technologies, I have a question.",
@@ -57,6 +60,7 @@ export async function SiteHeader() {
             phoneDisplay={settings.phoneDisplay}
             phoneE164={settings.phoneE164}
             whatsappUrl={whatsappUrl}
+            shopLinks={shopLinks}
           />
         </div>
       </Container>
@@ -65,7 +69,7 @@ export async function SiteHeader() {
         <SearchForm id="mobile-search" />
       </Container>
 
-      <CategoryNav />
+      <CategoryNav shopLinks={shopLinks} />
     </header>
   );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { Menu, Phone, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
-import { companyNav, legalNav, shopNav } from "./nav-links";
+import { companyNav, legalNav, type NavLink } from "./nav-links";
 
 /**
  * Slide-in menu for phones, built on the native <dialog> element so focus
@@ -14,10 +14,12 @@ export function MobileMenu({
   phoneDisplay,
   phoneE164,
   whatsappUrl,
+  shopLinks,
 }: {
   phoneDisplay: string;
   phoneE164: string;
   whatsappUrl: string;
+  shopLinks: NavLink[];
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Tapping any link in the menu closes it as the new page opens.
@@ -59,7 +61,7 @@ export function MobileMenu({
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-2 py-3">
             <p className="px-3 pb-1 text-sm font-semibold text-ink-subtle">Shop</p>
             <ul>
-              {shopNav.map((l) => (
+              {shopLinks.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}

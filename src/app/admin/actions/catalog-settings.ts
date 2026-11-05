@@ -1,0 +1,195 @@
+"use server";
+
+import { eq, sql } from "drizzle-orm";
+import { refresh, updateTag } from "next/cache";
+import { z } from "zod";
+import { getDb } from "@/lib/db";
+import { categories, products, promotions, storeSettings } from "@/lib/db/schema";
+import { slugify } from "@/lib/admin/product-schema";
+import { normalizeKenyanPhone, formatKenyanPhone } from "@/lib/orders/phone";
+import { ActionError, adminAction, optionalText } from "@/server/admin/action";
+import { CATALOG_TAG } from "@/server/catalog";
+import { violates } from "@/server/db-errors";
+import { STORE_SETTINGS_TAG } from "@/server/store-settings";
+
+// --------------------------------------------------------------- categories
+
+const categorySchema = z.object({
+  id: z.uuid().optional(),
+  name: z.string().trim().min(2, "Enter a name").max(60),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(60)
+    .refine((v) => v === "" || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v), "Lower-case letters, numbers and dashes"),
+  description: optionalText(160),
+  sortOrder: z.coerce.number().int().min(0).max(1000),
+  isActive: z.boolean(),
+});
+
+export async function saveCategory(input: unknown) {
+  return adminAction("products:write", categorySchema, input, async (v) => {
+    const db = getDb();
+    const values = {
+      name: v.name,
+      slug: v.slug || slugify(v.name),
+      description: v.description,
+      sortOrder: v.sortOrder,
+      isActive: v.isActive,
+    };
+    try {
+      if (v.id) {
+        const r = await db.update(categories).set(values).where(eq(categories.id, v.id)).returning({ id: categories.id });
+        if (!r.length) throw new ActionError("This category no longer exists.");
+      } else {
+        await db.insert(categories).values(values);
+      }
+    } catch (error) {
+      if (violates(error, "categories_slug_unique")) throw new ActionError(`The web address "${values.slug}" is already used by another category.`);
+      throw error;
+    }
+    updateTag(CATALOG_TAG);
+    refresh();
+    return { ok: true, message: v.id ? "Category saved." : "Category added." };
+  });
+}
+
+export async function deleteCategory(input: unknown) {
+  return adminAction("products:write", z.object({ id: z.uuid() }), input, async ({ id }) => {
+    const db = getDb();
+    const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(products).where(eq(products.categoryId, id));
+    if (n > 0) throw new ActionError(`This category has ${n} product${n === 1 ? "" : "s"}. Move them first, or untick “Show in shop”.`);
+    await db.delete(categories).where(eq(categories.id, id));
+    updateTag(CATALOG_TAG);
+    refresh();
+    return { ok: true, message: "Category deleted." };
+  });
+}
+
+// ----------------------------------------------------------------- settings
+
+export async function saveSettings(input: unknown) {
+  return adminAction(
+    "settings:write",
+    z.object({
+      storeName: z.string().trim().min(2).max(80),
+      tagline: optionalText(120),
+      phone: z.string().trim().refine((v) => normalizeKenyanPhone(v) !== null, "Enter a Kenyan mobile number"),
+      whatsapp: z.string().trim().refine((v) => normalizeKenyanPhone(v) !== null, "Enter a Kenyan mobile number"),
+      email: z.union([z.literal(""), z.email("Enter a valid email, or leave empty")]),
+      addressBuilding: optionalText(80),
+      addressFloor: optionalText(40),
+      addressShop: optionalText(40),
+      announcement: optionalText(160),
+      deliveryFeeKes: z.coerce.number().int("Whole shillings").min(0).max(100_000),
+      lowStockThreshold: z.coerce.number().int().min(0).max(100),
+    }),
+    input,
+    async (v) => {
+      const phone = normalizeKenyanPhone(v.phone)!;
+      const r = await getDb()
+        .update(storeSettings)
+        .set({
+          storeName: v.storeName,
+          tagline: v.tagline,
+          phoneDisplay: formatKenyanPhone(phone),
+          phoneE164: `+${phone}`,
+          whatsappNumber: normalizeKenyanPhone(v.whatsapp)!,
+          email: v.email || null,
+          addressBuilding: v.addressBuilding,
+          addressFloor: v.addressFloor,
+          addressShop: v.addressShop,
+          announcement: v.announcement,
+          deliveryFeeKes: v.deliveryFeeKes,
+          lowStockThreshold: v.lowStockThreshold,
+        })
+        .where(eq(storeSettings.singleton, true))
+        .returning({ id: storeSettings.id });
+      if (!r.length) throw new ActionError("Shop settings are missing from the database.");
+      updateTag(STORE_SETTINGS_TAG);
+      refresh();
+      return { ok: true, message: "Settings saved. The shop shows them straight away." };
+    },
+  );
+}
+
+// --------------------------------------------------------------- promotions
+
+const nairobiDate = (field: string) =>
+  z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), `Choose a ${field} date`)
+    // A date picked in the form means that day in Kenya (UTC+3).
+    .transform((v, ctx) => {
+      if (v === "") return null;
+      const d = new Date(`${v}T00:00:00+03:00`);
+      if (Number.isNaN(d.getTime())) {
+        ctx.addIssue({ code: "custom", message: `Choose a ${field} date` });
+        return z.NEVER;
+      }
+      return d;
+    });
+
+export async function savePromotion(input: unknown) {
+  return adminAction(
+    "settings:write",
+    z
+      .object({
+        id: z.uuid().optional(),
+        title: z.string().trim().min(3, "Enter a title").max(80),
+        message: optionalText(200),
+        linkUrl: z
+          .string()
+          .trim()
+          .max(200)
+          .refine((v) => v === "" || /^\/[^/\\]/.test(v), "Use a link within this site, e.g. /shop or /brand/hp"),
+        linkLabel: optionalText(30),
+        startsAt: nairobiDate("start"),
+        endsAt: nairobiDate("end"),
+        isActive: z.boolean(),
+        sortOrder: z.coerce.number().int().min(0).max(1000),
+      })
+      .superRefine((v, ctx) => {
+        if (v.startsAt && v.endsAt && v.endsAt <= v.startsAt) {
+          ctx.addIssue({ code: "custom", path: ["endsAt"], message: "The end date must be after the start date" });
+        }
+        if (v.linkUrl && !v.linkLabel) ctx.addIssue({ code: "custom", path: ["linkLabel"], message: "Add button text for the link" });
+      }),
+    input,
+    async (v) => {
+      const db = getDb();
+      // End dates are inclusive: a promotion ending 10 Nov runs all of 10 Nov.
+      const endsAt = v.endsAt ? new Date(v.endsAt.getTime() + 24 * 60 * 60 * 1000) : null;
+      const values = {
+        title: v.title,
+        message: v.message,
+        linkUrl: v.linkUrl || null,
+        linkLabel: v.linkUrl ? v.linkLabel : null,
+        startsAt: v.startsAt,
+        endsAt,
+        isActive: v.isActive,
+        sortOrder: v.sortOrder,
+      };
+      if (v.id) {
+        const r = await db.update(promotions).set(values).where(eq(promotions.id, v.id)).returning({ id: promotions.id });
+        if (!r.length) throw new ActionError("This promotion no longer exists.");
+      } else {
+        await db.insert(promotions).values(values);
+      }
+      updateTag(CATALOG_TAG);
+      refresh();
+      return { ok: true, message: v.id ? "Promotion saved." : "Promotion added." };
+    },
+  );
+}
+
+export async function deletePromotion(input: unknown) {
+  return adminAction("settings:write", z.object({ id: z.uuid() }), input, async ({ id }) => {
+    await getDb().delete(promotions).where(eq(promotions.id, id));
+    updateTag(CATALOG_TAG);
+    refresh();
+    return { ok: true, message: "Promotion deleted." };
+  });
+}

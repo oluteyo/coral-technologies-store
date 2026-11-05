@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Briefcase, Gamepad2, Monitor, Mouse, type LucideIcon } from "lucide-react";
-import { brands, categories } from "@/config/catalog";
+import { brands } from "@/config/catalog";
+import type { NavCategory } from "@/server/catalog";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 
@@ -11,7 +12,7 @@ const icons: Record<string, LucideIcon> = {
   accessories: Mouse,
 };
 
-export function ShopByCategory() {
+export function ShopByCategory({ categories }: { categories: NavCategory[] }) {
   return (
     <section aria-labelledby="categories-heading" className="py-14 sm:py-20">
       <Container>
