@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { CATEGORY_KINDS } from "@/lib/catalog/kinds";
+import { attributesInput, cleanAttributes, STORAGE_TYPE_OPTIONS } from "@/lib/catalog/specs";
 
 /**
  * Product form rules, shared by the admin form (instant feedback) and the
@@ -18,32 +20,7 @@ const requiredInt = (min: number, max: number, message: string) =>
     z.number({ error: message }).int(message).min(min, message).max(max, message),
   );
 
-export const STORAGE_TYPES = ["SSD", "HDD", "SSD + HDD", "eMMC"] as const;
-export const BRAND_SUGGESTIONS = [
-  // Laptops
-  "Dell", "HP", "Lenovo", "Apple", "Asus", "Acer", "Microsoft", "MSI", "Samsung", "Toshiba", "Huawei",
-  // Phones
-  "Tecno", "Infinix", "Itel", "Xiaomi", "Oppo", "Vivo", "Realme", "Honor", "Nokia", "Google", "OnePlus",
-] as const;
-
-/**
- * Phone details asked for on the form when the category is Phones. They are
- * saved as ordinary specifications (label + value), so the shop's spec table
- * shows them and the owner can still edit them as extra specifications.
- */
-export const PHONE_DETAILS = [
-  { label: "Battery", placeholder: "e.g. 5000 mAh" },
-  { label: "Main camera", placeholder: "e.g. 50 MP + 12 MP + 5 MP" },
-  { label: "Front camera", placeholder: "e.g. 32 MP" },
-  { label: "Network", options: ["5G", "4G"] },
-  { label: "SIM", options: ["Dual SIM", "Single SIM", "Dual SIM + eSIM", "eSIM only"] },
-  { label: "Colour", placeholder: "e.g. Awesome Navy" },
-] as const;
-
-export const PHONE_BRAND_SUGGESTIONS = [
-  "Samsung", "Apple", "Tecno", "Infinix", "Itel", "Xiaomi", "Oppo", "Vivo", "Realme", "Huawei", "Honor", "Nokia", "Google", "OnePlus",
-] as const;
-
+export { STORAGE_TYPE_OPTIONS as STORAGE_TYPES } from "@/lib/catalog/specs";
 export const productFormSchema = z
   .object({
     name: text(120).min(3, "Enter the product name"),
@@ -65,10 +42,17 @@ export const productFormSchema = z
     processor: text(80),
     ramGb: optionalInt(1, 512, "Enter RAM in GB, e.g. 8"),
     storageGb: optionalInt(1, 16384, "Enter storage in GB, e.g. 256 (1 TB = 1024)"),
-    storageType: z.union([z.literal(""), z.enum(STORAGE_TYPES)]),
+    storageType: z.union([z.literal(""), z.enum(STORAGE_TYPE_OPTIONS as [string, ...string[]])]),
     graphics: text(80),
     display: text(80),
     operatingSystem: text(60),
+    /**
+     * The category's kind, so the form's checks match its fields. The server
+     * ignores what the browser sends and looks the kind up from the category.
+     */
+    kind: z.enum(CATEGORY_KINDS),
+    /** Category-specific details; checked per kind in superRefine. */
+    attributes: attributesInput,
     specs: z
       .array(z.object({ label: text(40), value: text(120) }))
       .max(20, "Up to 20 extra specifications"),
@@ -86,11 +70,13 @@ export const productFormSchema = z
         message: "The previous price must be higher than the current price, or leave it empty",
       });
     }
+    const attrs = cleanAttributes(v.kind, v.attributes);
+    if (!attrs.ok) {
+      for (const [key, message] of Object.entries(attrs.errors)) ctx.addIssue({ code: "custom", path: key.split("."), message });
+    }
     const labels = new Set<string>();
     v.specs.forEach((s, i) => {
       if (!s.label && !s.value) return;
-      // A phone detail left empty (e.g. "Colour") is simply not shown.
-      if (!s.value && PHONE_DETAILS.some((d) => d.label.toLowerCase() === s.label.trim().toLowerCase())) return;
       if (!s.label) ctx.addIssue({ code: "custom", path: ["specs", i, "label"], message: "Add a label" });
       if (!s.value) ctx.addIssue({ code: "custom", path: ["specs", i, "value"], message: "Add a value" });
       const key = s.label.toLowerCase();
@@ -106,6 +92,8 @@ export function slugify(name: string): string {
   return name
     .toLowerCase()
     .normalize("NFKD")
+    // "16GB/512GB" → "16gb-512gb", not "16gb512gb".
+    .replace(/[/\\|]/g, " ")
     .replace(/[^\w\s-]/g, "")
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "")

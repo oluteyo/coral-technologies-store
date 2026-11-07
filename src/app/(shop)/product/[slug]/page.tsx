@@ -17,7 +17,8 @@ import {
 } from "@/lib/catalog/format";
 import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
-import { categoryHref, PHONES_CATEGORY } from "@/config/catalog";
+import { categoryHref } from "@/config/catalog";
+import { specRows } from "@/lib/catalog/specs";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -190,28 +191,23 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   );
 }
 
+/**
+ * The specification table. Rows follow the category's form (src/lib/catalog/specs.ts):
+ * a phone shows battery, SIM and cameras; a laptop shows generation, display
+ * and graphics. Extra specifications typed by the shop come last.
+ */
 function SpecTable({ product }: { product: ProductDetail }) {
-  const core: [string, string | null][] = [
-    ["Brand", product.brand],
-    ["Model", product.model],
-    [product.category.slug === PHONES_CATEGORY ? "Chipset" : "Processor", product.processor],
-    ["RAM", product.ramGb ? `${product.ramGb} GB` : null],
-    ["Storage", product.storageGb ? `${formatStorage(product.storageGb)}${product.storageType ? ` ${product.storageType}` : ""}` : null],
-    ["Graphics", product.graphics],
-    ["Display", product.display],
-    ["Operating system", product.operatingSystem],
-    ["Condition", conditionLabel(product.condition)],
-  ];
-  const rows = [
-    ...core.filter((r): r is [string, string] => Boolean(r[1])),
+  const rows: [string, string][] = [
+    ...specRows(product.category.kind, product),
+    ...(product.condition ? [["Condition", conditionLabel(product.condition)] as [string, string]] : []),
     ...product.specifications.map((s) => [s.label, s.value] as [string, string]),
-  ];
+  ].filter(([, v]) => Boolean(v));
 
   return (
     <table className="mt-3 w-full text-sm">
       <tbody>
-        {rows.map(([label, value]) => (
-          <tr key={label} className="border-b border-line last:border-0">
+        {rows.map(([label, value], i) => (
+          <tr key={`${label}-${i}`} className="border-b border-line last:border-0">
             <th scope="row" className="w-2/5 py-2.5 pr-4 text-left font-medium text-ink-subtle">
               {label}
             </th>

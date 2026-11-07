@@ -1,10 +1,12 @@
 import { sql, type SQL } from "drizzle-orm";
+import type { CategoryKind } from "../../catalog/kinds";
 import {
   boolean,
   check,
   customType,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -31,6 +33,9 @@ const timestamps = {
 // ---------------------------------------------------------------------------
 // Categories – managed by the admin; slugs form the /category/<slug> URLs.
 // ---------------------------------------------------------------------------
+/** Kinds of category: decides the admin's specification form (src/lib/catalog/kinds.ts). */
+export { CATEGORY_KINDS, type CategoryKind } from "../../catalog/kinds";
+
 export const categories = pgTable(
   "categories",
   {
@@ -40,9 +45,16 @@ export const categories = pgTable(
     description: text("description"),
     sortOrder: integer("sort_order").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
+    kind: text("kind").$type<CategoryKind>().notNull().default("other"),
     ...timestamps,
   },
-  (t) => [check("categories_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`)],
+  (t) => [
+    check("categories_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check(
+      "categories_kind_valid",
+      sql`${t.kind} IN ('laptop', 'phone', 'desktop', 'tablet', 'monitor', 'accessory', 'networking', 'other')`,
+    ),
+  ],
 );
 
 // ---------------------------------------------------------------------------
@@ -90,6 +102,12 @@ export const products = pgTable(
     graphics: text("graphics"),
     display: text("display"),
     operatingSystem: text("operating_system"),
+    /**
+     * Category-specific details (generation, series, battery health, refresh
+     * rate…), keyed as defined in src/lib/catalog/specs.ts and validated there
+     * before saving. Queryable with ->> and indexed with GIN.
+     */
+    attributes: jsonb("attributes").$type<Record<string, string | number | boolean | string[]>>().notNull().default({}),
 
     isPublished: boolean("is_published").notNull().default(false),
     isFeatured: boolean("is_featured").notNull().default(false),
@@ -119,6 +137,7 @@ export const products = pgTable(
     check("products_stock_non_negative", sql`${t.stockQuantity} >= 0`),
     check("products_ram_positive", sql`${t.ramGb} IS NULL OR ${t.ramGb} > 0`),
     check("products_storage_positive", sql`${t.storageGb} IS NULL OR ${t.storageGb} > 0`),
+    check("products_attributes_object", sql`jsonb_typeof(${t.attributes}) = 'object'`),
     index("products_category_idx").on(t.categoryId),
     index("products_brand_idx").on(t.brand),
     index("products_price_idx").on(t.priceKes),
@@ -127,6 +146,7 @@ export const products = pgTable(
     index("products_ram_idx").on(t.ramGb),
     index("products_storage_idx").on(t.storageGb),
     index("products_search_idx").using("gin", t.searchVector),
+    index("products_attributes_idx").using("gin", t.attributes),
   ],
 );
 

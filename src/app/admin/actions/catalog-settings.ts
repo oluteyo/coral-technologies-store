@@ -11,6 +11,7 @@ import { ActionError, adminAction, optionalText } from "@/server/admin/action";
 import { CATALOG_TAG } from "@/server/catalog";
 import { violates } from "@/server/db-errors";
 import { STORE_SETTINGS_TAG } from "@/server/store-settings";
+import { CATEGORY_KINDS } from "@/lib/catalog/kinds";
 
 // --------------------------------------------------------------- categories
 
@@ -26,6 +27,8 @@ const categorySchema = z.object({
   description: optionalText(160),
   sortOrder: z.coerce.number().int().min(0).max(1000),
   isActive: z.boolean(),
+  /** Decides the product form for this category (laptop, phone, monitor…). */
+  kind: z.enum(CATEGORY_KINDS, { error: "Choose what kind of products this category holds" }),
 });
 
 export async function saveCategory(input: unknown) {
@@ -37,6 +40,7 @@ export async function saveCategory(input: unknown) {
       description: v.description,
       sortOrder: v.sortOrder,
       isActive: v.isActive,
+      kind: v.kind,
     };
     try {
       if (v.id) {

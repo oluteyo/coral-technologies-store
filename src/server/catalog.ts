@@ -145,8 +145,9 @@ const specMatches = (label: string, valuePattern: string) =>
   sql`exists (select 1 from ${productSpecifications} where ${productSpecifications.productId} = ${products.id} and lower(${productSpecifications.label}) = ${label} and ${productSpecifications.value} ~* ${valuePattern})`;
 
 const featureSql: Record<FeatureKey, SQL> = {
-  touch: specMatches("touchscreen", "^(yes|y|true)"),
-  convertible: specMatches("design", "360|convertible|2-in-1|tablet"),
+  // New listings store these as Yes/No details; older ones as specifications.
+  touch: sql`(${products.attributes}->>'touchscreen' = 'true' or ${specMatches("touchscreen", "^(yes|y|true)")})`,
+  convertible: sql`(${products.attributes}->>'convertible' = 'true' or ${specMatches("design", "360|convertible|2-in-1|tablet")})`,
 };
 
 function filterConditions(f: CatalogFilters, scope: CatalogScope): SQL[] {
@@ -171,7 +172,12 @@ function filterConditions(f: CatalogFilters, scope: CatalogScope): SQL[] {
 
   // Generation: 8 matches "(8th Gen)", "(6th/8th Gen)" and "i5-8365U", but not "18th".
   if (f.gen.length) {
-    const any = or(...f.gen.flatMap(generationPatterns).map((re) => sql`${products.processor} ~* ${re}`));
+    const any = or(
+      // The structured Generation field (admin form)…
+      inArray(sql`${products.attributes}->>'generation'`, f.gen.map(String)),
+      // …or the generation written in the processor text.
+      ...f.gen.flatMap(generationPatterns).map((re) => sql`${products.processor} ~* ${re}`),
+    );
     if (any) c.push(any);
   }
 
@@ -286,6 +292,7 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
     priceKes: number;
     touch: boolean;
     convertible: boolean;
+    generation: string | null;
   }[] = [];
   try {
     rows = await getDb()
@@ -299,6 +306,7 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
         priceKes: products.priceKes,
         touch: sql<boolean>`${featureSql.touch}`,
         convertible: sql<boolean>`${featureSql.convertible}`,
+        generation: sql<string | null>`${products.attributes}->>'generation'`,
       })
       .from(products)
       .innerJoin(categories, eq(products.categoryId, categories.id))
@@ -326,7 +334,7 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
 
   const conditionCounts = countBy((r) => r.condition);
   const procCounts = countBy((r) => (Object.keys(processorFamilies) as ProcessorFamily[]).filter((f) => inFamily(r.processor, f)));
-  const genCounts = countBy((r) => generationsOf(r.processor));
+  const genCounts = countBy((r) => [...generationsOf(r.processor), ...(r.generation && /^\d{1,2}$/.test(r.generation) ? [Number(r.generation)] : [])]);
   const ramCounts = countBy((r) => r.ramGb);
   const storageCounts = countBy((r) => r.storageGb);
   const typeCounts = countBy((r) => r.storageType);
