@@ -190,6 +190,7 @@ export async function getProductForEdit(id: string) {
     with: {
       images: { orderBy: (i, { asc }) => [asc(i.position)] },
       specifications: { orderBy: (s, { asc }) => [asc(s.position)] },
+      category: { columns: { kind: true } },
     },
   });
   if (!product) return null;
@@ -210,6 +211,7 @@ export async function listCategoriesForAdmin() {
       description: categories.description,
       sortOrder: categories.sortOrder,
       isActive: categories.isActive,
+      kind: categories.kind,
       productCount: sql<number>`(select count(*)::int from ${products} where ${products.categoryId} = ${categories.id})`,
     })
     .from(categories)

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ExternalLink } from "lucide-react";
+import { Copy, ExternalLink } from "lucide-react";
 import { ProductForm } from "@/components/admin/product-form";
 import { ProductPhotos } from "@/components/admin/product-photos";
 import { Badge, PageTitle, Panel, Skeleton } from "@/components/admin/ui";
@@ -47,11 +47,17 @@ async function EditProduct({
           </span>
         }
         actions={
-          product.isPublished ? (
-            <Link href={`/product/${product.slug}`} target="_blank" className={buttonClasses("secondary", "md")}>
-              <ExternalLink className="size-4" aria-hidden="true" /> View in shop
+          <div className="flex flex-wrap gap-2">
+            {/* Same model, different RAM / storage / colour: its own listing, price and stock. */}
+            <Link href={`/admin/products/new?from=${product.id}`} className={buttonClasses("secondary", "md")}>
+              <Copy className="size-4" aria-hidden="true" /> Add another configuration
             </Link>
-          ) : null
+            {product.isPublished ? (
+              <Link href={`/product/${product.slug}`} target="_blank" className={buttonClasses("secondary", "md")}>
+                <ExternalLink className="size-4" aria-hidden="true" /> View in shop
+              </Link>
+            ) : null}
+          </div>
         }
       />
       {created ? <p role="status" className="mb-4 rounded-lg bg-green-100 px-3 py-2 text-sm text-green-900">Product created. Now add some photos.</p> : null}

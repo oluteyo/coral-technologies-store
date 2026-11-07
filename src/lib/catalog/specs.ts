@@ -1,0 +1,675 @@
+/**
+ * Specification forms, one per kind of category.
+ *
+ * This file is the single place that says which details a laptop, phone,
+ * monitor… has, what the dropdown choices are, how each detail is checked,
+ * and how it is shown on the product page. The admin form, the save action
+ * and the shop all read it, so adding a field here adds it everywhere.
+ *
+ * Each field is stored either in one of the product's own columns (brand,
+ * RAM, storage… which the filters use) or in its `attributes` (everything
+ * else: generation, series, battery health, refresh rate…).
+ *
+ * Nothing here runs on the server only or the client only, so it can be
+ * imported anywhere.
+ */
+import { z } from "zod";
+import type { CategoryKind } from "./kinds";
+
+export type { CategoryKind };
+
+/** Product columns a field may write to. */
+export type CoreColumn =
+  | "brand"
+  | "model"
+  | "processor"
+  | "ramGb"
+  | "storageGb"
+  | "storageType"
+  | "graphics"
+  | "operatingSystem";
+
+export type AttributeValue = string | number | boolean | string[];
+export type Attributes = Record<string, AttributeValue>;
+
+type Option = string | { value: string; label: string };
+
+type Base = {
+  /** Attribute key, or the column name for core fields. */
+  key: string;
+  label: string;
+  /** Write to a product column instead of `attributes`. */
+  column?: CoreColumn;
+  hint?: string;
+  placeholder?: string;
+  /** Wider field on the form. */
+  wide?: boolean;
+};
+
+export type SpecField =
+  /** Dropdown. `custom` adds "Other…" with a text box for uncommon values. */
+  | (Base & { type: "select"; options: Option[]; custom?: boolean; numeric?: boolean })
+  /** Options that depend on another field, e.g. processor family by processor brand. */
+  | (Base & { type: "dependent"; on: string; options: Record<string, Option[]>; custom?: boolean })
+  /** Searchable list: type to filter suggestions, or enter anything new. */
+  | (Base & { type: "search"; suggestions: string[] | { on: string; map: Record<string, string[]> } })
+  | (Base & { type: "number"; min: number; max: number; unit?: string })
+  | (Base & { type: "text"; max?: number })
+  /** Yes / No (or not stated). */
+  | (Base & { type: "yesno" })
+  /** Tick several. */
+  | (Base & { type: "multi"; options: string[] });
+
+export type SpecSection = { title: string; fields: SpecField[] };
+
+export type KindDef = {
+  kind: CategoryKind;
+  /** What the admin is adding: "laptop", "phone"… */
+  noun: string;
+  sections: SpecSection[];
+  /** Brand dropdown choices ("Other…" is always offered). */
+  brands: string[];
+  namePlaceholder: string;
+  /** Builds a suggested listing name from the filled-in fields. */
+  suggestName: (v: FieldReader) => string;
+};
+
+export type FieldReader = (key: string) => string;
+
+// ---------------------------------------------------------------------------
+// Shared choices
+// ---------------------------------------------------------------------------
+
+const gb = (n: number) => (n >= 1024 ? `${n / 1024} TB` : `${n} GB`);
+const sizes = (list: number[]) => list.map((n) => ({ value: String(n), label: gb(n) }));
+
+export const GENERATIONS = ["6", "7", "8", "9", "10", "11", "12", "13", "14", "15"];
+const ordinal = (n: string) => {
+  const v = Number(n);
+  const s = v % 100 >= 11 && v % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[v % 10] ?? "th";
+  return `${n}${s}`;
+};
+const generationOptions = GENERATIONS.map((g) => ({ value: g, label: `${ordinal(g)} generation` }));
+
+export const PROCESSOR_FAMILIES: Record<string, string[]> = {
+  Intel: ["Core i3", "Core i5", "Core i7", "Core i9", "Core Ultra 5", "Core Ultra 7", "Core Ultra 9", "Celeron", "Pentium", "Core m3"],
+  AMD: ["Ryzen 3", "Ryzen 5", "Ryzen 7", "Ryzen 9", "Athlon"],
+  Apple: ["M1", "M1 Pro", "M1 Max", "M1 Ultra", "M2", "M2 Pro", "M2 Max", "M2 Ultra", "M3", "M3 Pro", "M3 Max", "M3 Ultra", "M4", "M4 Pro", "M4 Max"],
+};
+
+const processorFields = (exactPlaceholder: string): SpecField[] => [
+  { key: "processorBrand", label: "Processor brand", type: "select", options: ["Intel", "AMD", "Apple"] },
+  { key: "processorFamily", label: "Processor", type: "dependent", on: "processorBrand", options: PROCESSOR_FAMILIES, custom: true },
+  {
+    key: "generation",
+    label: "Generation",
+    type: "select",
+    options: generationOptions,
+    custom: true,
+    numeric: true,
+    hint: "Intel generation, kept separate from the exact model.",
+  },
+  {
+    key: "processor",
+    column: "processor",
+    label: "Exact processor model (optional)",
+    type: "text",
+    placeholder: exactPlaceholder,
+    hint: "Leave empty to show e.g. “Intel Core i7 (11th Gen)”.",
+  },
+];
+
+const OS_COMPUTER = ["Windows 11 Pro", "Windows 11 Home", "Windows 10 Pro", "Windows 10 Home", "macOS", "ChromeOS", "Linux", "No operating system"];
+const GRAPHICS_TYPES = ["Intel UHD", "Intel Iris Xe", "Intel Arc", "AMD Radeon", "NVIDIA GTX", "NVIDIA RTX", "Apple GPU"];
+const VRAM = sizes([2, 4, 6, 8, 12, 16, 24]);
+const RESOLUTIONS = ["HD", "Full HD", "2K", "QHD", "4K"];
+const REFRESH = ["60Hz", "75Hz", "90Hz", "120Hz", "144Hz", "165Hz", "240Hz"];
+const COLOURS = ["Black", "White", "Silver", "Gold", "Blue", "Green", "Purple", "Pink", "Grey", "Red"];
+
+const graphicsFields: SpecField[] = [
+  { key: "graphicsType", label: "Graphics", type: "select", options: GRAPHICS_TYPES, custom: true },
+  { key: "graphics", column: "graphics", label: "Exact GPU model (optional)", type: "text", placeholder: "e.g. NVIDIA GeForce RTX 3050" },
+  { key: "vramGb", label: "Graphics memory (VRAM)", type: "select", options: VRAM, numeric: true, hint: "Only for dedicated graphics cards." },
+];
+
+// Storage types: the first three are the ones asked for; the rest keep older listings editable.
+export const STORAGE_TYPE_OPTIONS = ["NVMe SSD", "SATA SSD", "HDD", "SSD", "SSD + HDD", "eMMC"];
+
+// ---------------------------------------------------------------------------
+// Laptops
+// ---------------------------------------------------------------------------
+
+export const LAPTOP_SERIES: Record<string, string[]> = {
+  HP: ["EliteBook", "ProBook", "Pavilion", "ZBook", "Envy", "Spectre", "Victus", "Omen", "Elite Dragonfly", "Chromebook"],
+  Dell: ["Latitude", "Precision", "Inspiron", "XPS", "Vostro", "Alienware", "G series"],
+  Lenovo: ["ThinkPad", "IdeaPad", "Legion", "Yoga", "ThinkBook", "LOQ"],
+  Apple: ["MacBook Air", "MacBook Pro"],
+  ASUS: ["ROG", "TUF", "Vivobook", "Zenbook", "ExpertBook"],
+  Acer: ["Aspire", "Swift", "Nitro", "Predator", "TravelMate"],
+  MSI: ["Katana", "Modern", "Prestige", "Raider", "Stealth", "Thin GF63"],
+  Microsoft: ["Surface Laptop", "Surface Pro", "Surface Book", "Surface Go"],
+  Gigabyte: ["Aorus", "G5", "Aero"],
+};
+
+const laptop: KindDef = {
+  kind: "laptop",
+  noun: "laptop",
+  brands: ["HP", "Dell", "Lenovo", "ASUS", "Acer", "MSI", "Apple", "Microsoft", "Gigabyte"],
+  namePlaceholder: "e.g. HP EliteBook 840 G8",
+  sections: [
+    {
+      title: "Model",
+      fields: [
+        { key: "series", label: "Series", type: "search", suggestions: { on: "brand", map: LAPTOP_SERIES }, placeholder: "e.g. EliteBook" },
+        { key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. 840 G8" },
+      ],
+    },
+    { title: "Processor", fields: processorFields("e.g. Intel Core i7-1185G7") },
+    {
+      title: "Memory and storage",
+      fields: [
+        { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([4, 8, 16, 32, 64, 128]), custom: true, numeric: true },
+        { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([128, 256, 512, 1024, 2048, 4096]), custom: true, numeric: true },
+        { key: "storageType", column: "storageType", label: "Storage type", type: "select", options: STORAGE_TYPE_OPTIONS },
+      ],
+    },
+    { title: "Graphics", fields: graphicsFields },
+    {
+      title: "Display",
+      fields: [
+        { key: "screenSize", label: "Screen size", type: "select", options: ["11.6", "12.5", "13.3", "14", "15.6", "16", "17.3", "18"].map((s) => ({ value: s, label: `${s}"` })), custom: true },
+        { key: "resolution", label: "Resolution", type: "select", options: RESOLUTIONS, custom: true },
+        { key: "refreshRate", label: "Refresh rate", type: "select", options: REFRESH, custom: true },
+        { key: "touchscreen", label: "Touchscreen", type: "yesno" },
+        { key: "convertible", label: "2-in-1 / 360° convertible", type: "yesno" },
+      ],
+    },
+    {
+      title: "Other details",
+      fields: [
+        { key: "keyboardLayout", label: "Keyboard layout", type: "select", options: ["UK", "US"], custom: true },
+        { key: "backlitKeyboard", label: "Backlit keyboard", type: "yesno" },
+        { key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: OS_COMPUTER, custom: true },
+        { key: "batteryLife", label: "Battery life", type: "text", placeholder: "e.g. About 6 hours" },
+      ],
+    },
+  ],
+  suggestName: (v) =>
+    join([v("brand"), v("series"), v("model")], " ") +
+    tail([family(v), v("generation") && `${ordinal(v("generation"))} Gen`, memory(v)]),
+};
+
+// ---------------------------------------------------------------------------
+// Smartphones
+// ---------------------------------------------------------------------------
+
+const iphones = ["11", "12", "13", "14", "15", "16", "17"].flatMap((n) => {
+  const base = [`iPhone ${n}`, `iPhone ${n} Pro`, `iPhone ${n} Pro Max`];
+  if (n === "12" || n === "13") base.splice(1, 0, `iPhone ${n} mini`);
+  if (Number(n) >= 14) base.splice(1, 0, `iPhone ${n} Plus`);
+  return base;
+});
+export const PHONE_MODELS: Record<string, string[]> = {
+  Apple: [...iphones, "iPhone XR", "iPhone XS", "iPhone XS Max", "iPhone SE (2nd gen)", "iPhone SE (3rd gen)", "iPhone 16e"],
+  Samsung: [
+    ...["S21", "S21+", "S21 Ultra", "S22", "S22+", "S22 Ultra", "S23", "S23+", "S23 Ultra", "S24", "S24+", "S24 Ultra", "S25", "S25+", "S25 Ultra"].map((m) => `Galaxy ${m}`),
+    ...["A05", "A06", "A15", "A16", "A25", "A26", "A35", "A36", "A55", "A56"].map((m) => `Galaxy ${m}`),
+    ...["Z Flip5", "Z Flip6", "Z Fold5", "Z Fold6", "Note 20", "Note 20 Ultra"].map((m) => `Galaxy ${m}`),
+  ],
+  Google: ["Pixel 6", "Pixel 6 Pro", "Pixel 7", "Pixel 7 Pro", "Pixel 7a", "Pixel 8", "Pixel 8 Pro", "Pixel 8a", "Pixel 9", "Pixel 9 Pro", "Pixel 9 Pro XL"],
+  Tecno: ["Camon 20", "Camon 20 Pro", "Camon 30", "Camon 30 Pro", "Spark 10", "Spark 20", "Spark 20 Pro", "Spark 30", "Pova 6", "Phantom X2", "Phantom V Fold", "Phantom V Flip"],
+  Infinix: ["Note 30", "Note 40", "Note 40 Pro", "Hot 30", "Hot 40", "Hot 40i", "Hot 50", "Zero 30", "Zero 40", "Smart 8", "GT 20 Pro"],
+  Xiaomi: ["Xiaomi 13T", "Xiaomi 14", "Xiaomi 14T", "Poco X6", "Poco F6"],
+  Redmi: ["Redmi 13", "Redmi 13C", "Redmi A3", "Redmi Note 12", "Redmi Note 13", "Redmi Note 13 Pro", "Redmi Note 14"],
+  Oppo: ["A18", "A38", "A58", "A78", "Reno 11", "Reno 12"],
+  Vivo: ["Y03", "Y17s", "Y28", "V29", "V30"],
+  OnePlus: ["Nord CE 3", "Nord CE 4", "OnePlus 12"],
+  Huawei: ["Nova 11", "Nova 12", "P60 Pro", "Mate 60"],
+  Motorola: ["Moto G24", "Moto G54", "Moto G84", "Edge 40"],
+  Nokia: ["C32", "G42", "105", "110"],
+  Itel: ["A70", "P55", "S24"],
+  Realme: ["C53", "C67", "11 Pro", "12 Pro"],
+  Honor: ["X7b", "X8b", "Magic 6"],
+};
+
+const phone: KindDef = {
+  kind: "phone",
+  noun: "phone",
+  brands: ["Apple", "Samsung", "Google", "Tecno", "Infinix", "Xiaomi", "Redmi", "Oppo", "Vivo", "OnePlus", "Huawei", "Motorola", "Nokia", "Itel", "Realme", "Honor"],
+  namePlaceholder: "e.g. iPhone 13 Pro Max 256GB",
+  sections: [
+    {
+      title: "Model",
+      fields: [
+        {
+          key: "model",
+          column: "model",
+          label: "Model",
+          type: "search",
+          suggestions: { on: "brand", map: PHONE_MODELS },
+          placeholder: "Start typing, e.g. iPhone 13 Pro Max",
+          hint: "Pick from the list or type a new model.",
+          wide: true,
+        },
+      ],
+    },
+    {
+      title: "Memory and storage",
+      fields: [
+        { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([64, 128, 256, 512, 1024, 2048]), custom: true, numeric: true },
+        { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([2, 3, 4, 6, 8, 12, 16, 24]), custom: true, numeric: true },
+      ],
+    },
+    {
+      title: "Phone details",
+      fields: [
+        { key: "colour", label: "Colour", type: "select", options: COLOURS, custom: true },
+        { key: "sim", label: "SIM", type: "select", options: ["Single SIM", "Dual SIM", "eSIM", "Physical SIM + eSIM"] },
+        { key: "network", label: "Network", type: "select", options: ["5G", "4G LTE"], custom: true },
+        { key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: ["iOS", "Android"] },
+        { key: "processor", column: "processor", label: "Chipset (optional)", type: "text", placeholder: "e.g. A15 Bionic, Helio G99" },
+        { key: "screenSize", label: "Display size (inches)", type: "text", placeholder: 'e.g. 6.7' },
+        { key: "batteryMah", label: "Battery capacity", type: "number", min: 500, max: 20000, unit: "mAh", placeholder: "e.g. 5000" },
+        {
+          key: "batteryHealth",
+          label: "Battery health",
+          type: "number",
+          min: 1,
+          max: 100,
+          unit: "%",
+          placeholder: "e.g. 88",
+          hint: "Important for used iPhones (Settings → Battery → Battery Health).",
+        },
+        { key: "mainCamera", label: "Main camera", type: "text", placeholder: "e.g. 12 MP + 12 MP + 12 MP" },
+        { key: "frontCamera", label: "Front camera", type: "text", placeholder: "e.g. 12 MP" },
+        { key: "biometrics", label: "Face ID / fingerprint", type: "select", options: ["Face ID", "Fingerprint", "Face unlock + fingerprint", "None"] },
+        { key: "chargerIncluded", label: "Charger included", type: "yesno" },
+        { key: "boxIncluded", label: "Original box included", type: "yesno" },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand") === "Apple" && /^iphone/i.test(v("model")) ? "" : v("brand"), v("model")], " ") + tail([storageText(v), v("colour")], " "),
+};
+
+// ---------------------------------------------------------------------------
+// Other kinds
+// ---------------------------------------------------------------------------
+
+const desktop: KindDef = {
+  kind: "desktop",
+  noun: "desktop",
+  brands: ["HP", "Dell", "Lenovo", "Apple", "ASUS", "Acer", "MSI"],
+  namePlaceholder: "e.g. HP EliteDesk 800 G4 SFF",
+  sections: [
+    {
+      title: "Model",
+      fields: [
+        { key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. EliteDesk 800 G4" },
+        { key: "formFactor", label: "Form factor", type: "select", options: ["Tower", "Small form factor (SFF)", "Mini PC", "All-in-One", "Workstation"], custom: true },
+      ],
+    },
+    { title: "Processor", fields: processorFields("e.g. Intel Core i5-8500") },
+    {
+      title: "Memory and storage",
+      fields: [
+        { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([4, 8, 16, 32, 64, 128]), custom: true, numeric: true },
+        { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([128, 256, 512, 1024, 2048, 4096]), custom: true, numeric: true },
+        { key: "storageType", column: "storageType", label: "Storage type", type: "select", options: STORAGE_TYPE_OPTIONS },
+      ],
+    },
+    { title: "Graphics", fields: graphicsFields },
+    { title: "Other details", fields: [{ key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: OS_COMPUTER, custom: true }] },
+  ],
+  suggestName: (v) => join([v("brand"), v("model"), v("formFactor") && v("formFactor").replace(/ \(SFF\)/, "")], " ") + tail([family(v), memory(v)]),
+};
+
+const tablet: KindDef = {
+  kind: "tablet",
+  noun: "tablet",
+  brands: ["Apple", "Samsung", "Lenovo", "Huawei", "Xiaomi", "Microsoft", "Amazon", "Tecno", "Infinix"],
+  namePlaceholder: "e.g. iPad 9th generation 64GB Wi-Fi",
+  sections: [
+    {
+      title: "Model",
+      fields: [
+        { key: "model", column: "model", label: "Model", type: "search", suggestions: { on: "brand", map: { Apple: ["iPad", "iPad mini", "iPad Air", "iPad Pro 11\"", "iPad Pro 12.9\"", "iPad Pro 13\""], Samsung: ["Galaxy Tab A9", "Galaxy Tab A9+", "Galaxy Tab S6 Lite", "Galaxy Tab S9", "Galaxy Tab S9 FE"], Lenovo: ["Tab M10", "Tab M11", "Tab P11", "Tab P12"], Microsoft: ["Surface Pro", "Surface Go"] } }, placeholder: "e.g. iPad Air" },
+        { key: "deviceGeneration", label: "Generation", type: "text", placeholder: "e.g. 9th generation, 2021" },
+      ],
+    },
+    {
+      title: "Memory and storage",
+      fields: [
+        { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([32, 64, 128, 256, 512, 1024, 2048]), custom: true, numeric: true },
+        { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([2, 3, 4, 6, 8, 12, 16]), custom: true, numeric: true },
+      ],
+    },
+    {
+      title: "Tablet details",
+      fields: [
+        { key: "screenSize", label: "Screen size (inches)", type: "text", placeholder: 'e.g. 10.2' },
+        { key: "connectivity", label: "Connectivity", type: "select", options: ["Wi-Fi", "Wi-Fi + Cellular"] },
+        { key: "sim", label: "SIM", type: "select", options: ["No SIM", "Single SIM", "eSIM", "Physical SIM + eSIM"] },
+        { key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: ["iPadOS", "Android", "Windows"], custom: true },
+        { key: "colour", label: "Colour", type: "select", options: COLOURS, custom: true },
+        { key: "batteryHealth", label: "Battery health", type: "number", min: 1, max: 100, unit: "%", placeholder: "e.g. 90" },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand") === "Apple" ? "" : v("brand"), v("model"), v("deviceGeneration")], " ") + tail([storageText(v), v("connectivity")], " "),
+};
+
+const monitor: KindDef = {
+  kind: "monitor",
+  noun: "monitor",
+  brands: ["Dell", "HP", "Lenovo", "Samsung", "LG", "AOC", "ASUS", "Acer", "BenQ", "Philips", "MSI"],
+  namePlaceholder: 'e.g. Dell P2419H 24" Full HD',
+  sections: [
+    {
+      title: "Model",
+      fields: [{ key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. P2419H" }],
+    },
+    {
+      title: "Screen",
+      fields: [
+        { key: "screenSize", label: "Screen size", type: "select", options: ["19", "20", "22", "23.8", "24", "27", "32", "34"].map((s) => ({ value: s, label: `${s}"` })), custom: true },
+        { key: "resolution", label: "Resolution", type: "select", options: RESOLUTIONS, custom: true },
+        { key: "refreshRate", label: "Refresh rate", type: "select", options: REFRESH, custom: true },
+        { key: "panelType", label: "Panel type", type: "select", options: ["IPS", "VA", "TN", "OLED"], custom: true },
+        { key: "ports", label: "Connections", type: "multi", options: ["HDMI", "DisplayPort", "VGA", "DVI", "USB-C"] },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand"), v("model"), v("screenSize") && `${v("screenSize")}"`, v("resolution")], " "),
+};
+
+const ACCESSORY_TYPES = [
+  "Charger", "Laptop battery", "Mouse", "Keyboard", "Laptop bag", "Headset", "Earphones", "Speaker", "Power bank",
+  "Phone case", "Screen protector", "Cable", "Docking station", "Flash drive", "External hard drive", "SSD", "RAM module",
+  "Webcam", "Smartwatch", "Memory card", "Laptop stand", "Cooling pad",
+];
+
+const accessory: KindDef = {
+  kind: "accessory",
+  noun: "accessory",
+  brands: ["HP", "Dell", "Lenovo", "Apple", "Samsung", "Logitech", "Oraimo", "Anker", "JBL", "Sony", "SanDisk", "Kingston", "Generic"],
+  namePlaceholder: "e.g. HP 65W USB-C laptop charger",
+  sections: [
+    {
+      title: "Accessory",
+      fields: [
+        { key: "accessoryType", label: "Type", type: "search", suggestions: ACCESSORY_TYPES, placeholder: "Start typing, e.g. Charger" },
+        { key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. TPN-CA16" },
+        { key: "compatibility", label: "Works with", type: "text", placeholder: "e.g. HP EliteBook 840 G5–G8", wide: true },
+        { key: "connection", label: "Connection", type: "select", options: ["Wired USB", "USB-C", "Lightning", "Bluetooth", "Wireless 2.4 GHz", "3.5 mm jack", "Mains plug"], custom: true },
+        { key: "colour", label: "Colour", type: "select", options: COLOURS, custom: true },
+        { key: "capacity", label: "Capacity / power", type: "text", placeholder: "e.g. 65 W, 10000 mAh, 64 GB" },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand"), v("model"), v("accessoryType")], " "),
+};
+
+const networking: KindDef = {
+  kind: "networking",
+  noun: "networking item",
+  brands: ["TP-Link", "Huawei", "Tenda", "Cisco", "Ubiquiti", "MikroTik", "Netgear", "D-Link", "ZTE"],
+  namePlaceholder: "e.g. TP-Link Archer C6 router",
+  sections: [
+    {
+      title: "Device",
+      fields: [
+        { key: "deviceType", label: "Type", type: "search", suggestions: ["Router", "Switch", "Access point", "MiFi / 4G router", "5G router", "Range extender", "Network card", "Network cable", "Patch panel"], placeholder: "e.g. Router" },
+        { key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. Archer C6" },
+        { key: "wireless", label: "Wireless standard", type: "select", options: ["Wi-Fi 4", "Wi-Fi 5", "Wi-Fi 6", "Wi-Fi 6E", "Wi-Fi 7", "None (wired)"], custom: true },
+        { key: "mobileNetwork", label: "Mobile network", type: "select", options: ["4G LTE", "5G"] },
+        { key: "ports", label: "Ports", type: "text", placeholder: "e.g. 4 × Gigabit LAN, 1 × WAN" },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand"), v("model"), v("deviceType")], " "),
+};
+
+const other: KindDef = {
+  kind: "other",
+  noun: "product",
+  brands: [],
+  namePlaceholder: "e.g. Epson L3250 printer",
+  sections: [{ title: "Details", fields: [{ key: "model", column: "model", label: "Model", type: "text" }] }],
+  suggestName: (v) => join([v("brand"), v("model")], " "),
+};
+
+export const KINDS: Record<CategoryKind, KindDef> = { laptop, phone, desktop, tablet, monitor, accessory, networking, other };
+
+export const kindLabels: Record<CategoryKind, string> = {
+  laptop: "Laptops",
+  phone: "Smartphones",
+  desktop: "Desktop computers",
+  tablet: "Tablets",
+  monitor: "Monitors",
+  accessory: "Accessories",
+  networking: "Networking equipment",
+  other: "Other electronics",
+};
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function join(parts: (string | false | undefined)[], sep: string) {
+  return parts.filter(Boolean).join(sep).replace(/\s+/g, " ").trim();
+}
+function tail(parts: (string | false | undefined)[], sep = ", ") {
+  const t = join(parts, sep);
+  return t ? (sep === ", " ? ` ${t}` : ` ${t}`) : "";
+}
+function family(v: FieldReader) {
+  return v("processorFamily") ? v("processorFamily") : "";
+}
+function storageText(v: FieldReader) {
+  return v("storageGb") ? gb(Number(v("storageGb"))).replace(" ", "") : "";
+}
+function memory(v: FieldReader) {
+  if (!v("ramGb") && !v("storageGb")) return "";
+  return `${v("ramGb") ? `${v("ramGb")}GB` : "?"}/${v("storageGb") ? gb(Number(v("storageGb"))).replace(" ", "") : "?"}`;
+}
+
+export const allFields = (kind: CategoryKind) => KINDS[kind].sections.flatMap((s) => s.fields);
+export const attributeFields = (kind: CategoryKind) => allFields(kind).filter((f) => !f.column);
+
+const optionValues = (opts: Option[]) => opts.map((o) => (typeof o === "string" ? o : o.value));
+export const optionList = (opts: Option[]) => opts.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+
+/**
+ * Checks and cleans the attributes for a kind. Unknown keys (left over from
+ * another category) are dropped; empty values are removed. Returns either
+ * clean attributes or field errors keyed "attributes.<key>".
+ */
+export function cleanAttributes(
+  kind: CategoryKind,
+  input: Record<string, unknown>,
+): { ok: true; attributes: Attributes } | { ok: false; errors: Record<string, string> } {
+  const out: Attributes = {};
+  const errors: Record<string, string> = {};
+  for (const f of attributeFields(kind)) {
+    const raw = input[f.key];
+    if (raw === undefined || raw === null || raw === "" || (Array.isArray(raw) && raw.length === 0)) continue;
+    const err = (m: string) => (errors[`attributes.${f.key}`] = m);
+    switch (f.type) {
+      case "yesno": {
+        if (raw === true || raw === "true" || raw === "yes") out[f.key] = true;
+        else if (raw === false || raw === "false" || raw === "no") out[f.key] = false;
+        else err("Choose Yes or No.");
+        break;
+      }
+      case "number": {
+        const n = Number(String(raw).replace(/[,\s%]|mah/gi, ""));
+        if (!Number.isInteger(n) || n < f.min || n > f.max) err(`Enter a whole number from ${f.min} to ${f.max}.`);
+        else out[f.key] = n;
+        break;
+      }
+      case "multi": {
+        const list = (Array.isArray(raw) ? raw : [raw]).map(String);
+        if (list.some((x) => !f.options.includes(x))) err("Choose from the list.");
+        else out[f.key] = f.options.filter((o) => list.includes(o));
+        break;
+      }
+      case "select":
+      case "dependent": {
+        const v = String(raw).trim();
+        if (v.length > 80) { err("Keep this under 80 characters."); break; }
+        const allowed =
+          f.type === "select" ? optionValues(f.options) : optionValues(Object.values(f.options).flat());
+        if (!f.custom && !allowed.includes(v)) { err("Choose from the list."); break; }
+        if (f.type === "select" && f.numeric) {
+          const n = Number(v);
+          if (!Number.isInteger(n) || n < 1 || n > 4096) { err("Enter a whole number."); break; }
+          out[f.key] = n;
+        } else out[f.key] = v;
+        break;
+      }
+      default: {
+        const v = String(raw).trim();
+        const max = f.type === "text" && f.max ? f.max : 120;
+        if (v.length > max) err(`Keep this under ${max} characters.`);
+        else out[f.key] = v;
+      }
+    }
+  }
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, attributes: out };
+}
+
+/** For the form: attribute values as text ("true"/"false" for yes/no). */
+export function attributesToForm(attrs: Attributes | null | undefined): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
+  for (const [k, v] of Object.entries(attrs ?? {})) out[k] = Array.isArray(v) ? v.map(String) : String(v);
+  return out;
+}
+
+/**
+ * Lets the form schema accept the attribute map; real checks happen in
+ * cleanAttributes. Dropdowns nobody touched send no value (undefined), which
+ * simply means "not filled in", so those are dropped here.
+ */
+export const attributesInput = z
+  .record(z.string(), z.union([z.string(), z.array(z.string())]).nullish())
+  .default({})
+  .transform((o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null)) as Record<string, string | string[]>);
+
+const processorText = (a: Attributes) => {
+  const fam = a.processorFamily ? String(a.processorFamily) : "";
+  if (!fam) return "";
+  const brand = a.processorBrand ? String(a.processorBrand) : "";
+  const gen = a.generation ? ` (${ordinal(String(a.generation))} Gen)` : "";
+  return `${brand && !fam.startsWith(brand) ? `${brand} ` : ""}${fam}${gen}`;
+};
+
+/**
+ * Fills product columns from structured details, so listings, search and the
+ * existing filters keep working: e.g. "Intel Core i7 (11th Gen)" when no exact
+ * processor model was typed, and a display summary like "14" Full HD, 60Hz".
+ */
+export function derivedColumns(kind: CategoryKind, a: Attributes, cols: { processor?: string | null; graphics?: string | null }) {
+  const display = [a.screenSize && `${a.screenSize}"`, a.resolution, a.refreshRate && a.refreshRate !== "60Hz" ? a.refreshRate : ""]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  const computer = kind === "laptop" || kind === "desktop";
+  return {
+    processor: cols.processor?.trim() || (computer ? processorText(a) : "") || null,
+    graphics: cols.graphics?.trim() || (computer && a.graphicsType ? String(a.graphicsType) : "") || null,
+    display: display || null,
+  };
+}
+
+/** How one attribute is shown to customers. */
+export function formatAttribute(f: SpecField, v: AttributeValue): string {
+  if (f.type === "yesno") return v ? "Yes" : "No";
+  if (Array.isArray(v)) return v.join(", ");
+  if (f.type === "number") return `${v}${f.unit === "%" ? "%" : f.unit ? ` ${f.unit}` : ""}`;
+  if (f.type === "select") {
+    const o = optionList(f.options).find((x) => x.value === String(v));
+    if (o) return o.label;
+    if (f.numeric) return gb(Number(v));
+  }
+  if (f.key === "screenSize" && /^\d+(\.\d+)?$/.test(String(v))) return `${v}"`;
+  return String(v);
+}
+
+/**
+ * Specification rows for the product page, in form order: product columns
+ * first where they belong, then the details from `attributes`.
+ */
+export function specRows(
+  kind: CategoryKind,
+  p: {
+    brand: string;
+    processor: string | null;
+    ramGb: number | null;
+    storageGb: number | null;
+    storageType: string | null;
+    graphics: string | null;
+    display: string | null;
+    operatingSystem: string | null;
+    model: string | null;
+    attributes: Attributes;
+  },
+): [string, string][] {
+  const rows: [string, string][] = [["Brand", p.brand]];
+  const a = p.attributes ?? {};
+  const shown = new Set<string>();
+  for (const f of allFields(kind)) {
+    if (f.column) {
+      const v = p[f.column];
+      if (v === null || v === undefined || v === "") continue;
+      if (f.column === "brand") continue;
+      const label = f.column === "processor" ? (kind === "phone" ? "Chipset" : "Processor") : f.column === "graphics" ? "Graphics" : f.label;
+      const text = f.column === "ramGb" || f.column === "storageGb" ? gb(Number(v)) : String(v);
+      rows.push([label, text]);
+      shown.add(f.column);
+      continue;
+    }
+    // Shown via the exact model when given.
+    if (f.key === "graphicsType" && p.graphics) continue;
+    if ((f.key === "processorBrand" || f.key === "processorFamily") && p.processor) continue;
+    const v = a[f.key];
+    if (v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
+    rows.push([f.label.replace(/ \(optional\)$/, ""), formatAttribute(f, v)]);
+  }
+  // Older listings may have values with no matching field yet.
+  if (!shown.has("processor") && p.processor && !rows.some(([l]) => l === "Processor" || l === "Chipset")) rows.splice(1, 0, ["Processor", p.processor]);
+  if (p.display && !["screenSize", "resolution"].some((k) => a[k])) rows.push(["Display", p.display]);
+  return rows;
+}
+
+/**
+ * Turns specification rows from the earlier forms ("Touchscreen: Yes",
+ * "Battery: 5000 mAh"…) into structured details when a product is edited.
+ * Returns the details found and the rows to keep as extra specifications.
+ */
+export function liftLegacySpecs(kind: CategoryKind, specs: { label: string; value: string }[]) {
+  const found: Record<string, string> = {};
+  const keep: { label: string; value: string }[] = [];
+  const yes = (v: string) => (/^(yes|y|true)$/i.test(v.trim()) ? "true" : /^(no|n|false)$/i.test(v.trim()) ? "false" : "");
+  for (const s of specs) {
+    const l = s.label.trim().toLowerCase();
+    const v = s.value.trim();
+    let key = "";
+    let val = "";
+    if (l === "touchscreen" && (kind === "laptop") && yes(v)) [key, val] = ["touchscreen", yes(v)];
+    else if (l === "design" && kind === "laptop" && /360|convertible|2-in-1/i.test(v)) [key, val] = ["convertible", "true"];
+    else if (kind === "phone") {
+      if (l === "battery" && /^\d{3,5}\s*mah$/i.test(v)) [key, val] = ["batteryMah", v.replace(/\D/g, "")];
+      else if (l === "main camera") [key, val] = ["mainCamera", v];
+      else if (l === "front camera") [key, val] = ["frontCamera", v];
+      else if (l === "colour" || l === "color") [key, val] = ["colour", v];
+      else if (l === "network" && /^(5g|4g)/i.test(v)) [key, val] = ["network", /^5g/i.test(v) ? "5G" : "4G LTE"];
+      else if (l === "sim") {
+        const m = { "dual sim": "Dual SIM", "single sim": "Single SIM", "esim only": "eSIM", "dual sim + esim": "Physical SIM + eSIM" }[v.toLowerCase()];
+        if (m) [key, val] = ["sim", m];
+      }
+    }
+    if (key) found[key] = val;
+    else keep.push(s);
+  }
+  return { found, keep };
+}

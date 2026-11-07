@@ -7,8 +7,10 @@ import { Notice } from "./notice";
 import { Badge, inputClass, labelClass } from "./ui";
 import { useAction } from "./use-action";
 import { categoryHref } from "@/config/catalog";
+import { CATEGORY_KINDS, type CategoryKind } from "@/lib/catalog/kinds";
+import { kindLabels } from "@/lib/catalog/specs";
 
-type Category = { id: string; slug: string; name: string; description: string | null; sortOrder: number; isActive: boolean; productCount: number };
+type Category = { id: string; slug: string; name: string; description: string | null; sortOrder: number; isActive: boolean; productCount: number; kind: CategoryKind };
 
 export function CategoryEditor({ categories }: { categories: Category[] }) {
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -25,7 +27,7 @@ export function CategoryEditor({ categories }: { categories: Category[] }) {
                   <p className="font-semibold text-brand-navy">
                     {c.name} {c.isActive ? null : <Badge>Hidden</Badge>}
                   </p>
-                  <p className="text-xs text-ink-subtle">{categoryHref(c.slug)} · {c.productCount} product{c.productCount === 1 ? "" : "s"} · order {c.sortOrder}</p>
+                  <p className="text-xs text-ink-subtle">{kindLabels[c.kind]} form · {categoryHref(c.slug)} · {c.productCount} product{c.productCount === 1 ? "" : "s"} · order {c.sortOrder}</p>
                 </div>
                 <button type="button" onClick={() => setEditing(c.id)} className={buttonClasses("secondary", "md")}>Edit</button>
               </div>
@@ -52,7 +54,7 @@ function CategoryForm({ category, onDone }: { category?: Category; onDone: () =>
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         save.run(
-          { id: category?.id, name: f.get("name"), slug: f.get("slug") ?? "", description: f.get("description") ?? "", sortOrder: f.get("sortOrder"), isActive: f.get("isActive") === "on" },
+          { id: category?.id, name: f.get("name"), slug: f.get("slug") ?? "", description: f.get("description") ?? "", sortOrder: f.get("sortOrder"), isActive: f.get("isActive") === "on", kind: f.get("kind") },
           (r) => r.ok && onDone(),
         );
       }}
@@ -72,6 +74,16 @@ function CategoryForm({ category, onDone }: { category?: Category; onDone: () =>
       <div className="md:col-span-2">
         <label htmlFor="cat-desc" className={labelClass}>Short description</label>
         <input id="cat-desc" name="description" defaultValue={category?.description ?? ""} maxLength={160} className={`${inputClass} mt-1`} />
+      </div>
+      <div className="md:col-span-2">
+        <label htmlFor="cat-kind" className={labelClass}>What&apos;s in it</label>
+        <p id="cat-kind-hint" className="text-xs text-ink-subtle">Decides the product form: phones get phone details, laptops get laptop details.</p>
+        <select id="cat-kind" name="kind" defaultValue={category?.kind ?? ""} required aria-describedby="cat-kind-hint" className={`${inputClass} mt-1 md:max-w-sm`}>
+          <option value="" disabled>Choose…</option>
+          {CATEGORY_KINDS.map((k) => <option key={k} value={k}>{kindLabels[k]}</option>)}
+        </select>
+        {category && category.productCount > 0 ? <p className="mt-1 text-xs text-amber-800">Changing this changes the form for its {category.productCount} product{category.productCount === 1 ? "" : "s"}; details that don&apos;t fit the new kind are dropped when each is next saved.</p> : null}
+        {errors.kind ? <p className="mt-1 text-xs text-brand-red">{errors.kind}</p> : null}
       </div>
       <div>
         <label htmlFor="cat-order" className={labelClass}>Order (lower first)</label>

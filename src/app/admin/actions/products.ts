@@ -5,7 +5,8 @@ import { and, asc, eq, max, ne, sql } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { inventoryMovements, orderItems, productImages, productSpecifications, products } from "@/lib/db/schema";
+import { categories, inventoryMovements, orderItems, productImages, productSpecifications, products } from "@/lib/db/schema";
+import { allFields, cleanAttributes, derivedColumns, type Attributes, type CategoryKind, type CoreColumn } from "@/lib/catalog/specs";
 import { productFormSchema, slugify, type ProductFormValues } from "@/lib/admin/product-schema";
 import {
   deleteUploadedImage,
@@ -19,7 +20,15 @@ import { violates } from "@/server/db-errors";
 
 const blank = (v: string) => (v === "" ? null : v);
 
-function columns(v: ProductFormValues, slug: string) {
+/**
+ * Product columns for saving. Columns the category's form doesn't use are
+ * cleared (e.g. SSD/HDD type on a phone), and the processor/display summary
+ * is filled from the structured details when left empty.
+ */
+function columns(v: ProductFormValues, slug: string, kind: CategoryKind, attributes: Attributes) {
+  const used = new Set<CoreColumn>(allFields(kind).flatMap((f) => (f.column ? [f.column] : [])));
+  const keep = <T,>(col: CoreColumn, value: T) => (used.has(col) ? value : null);
+  const derived = derivedColumns(kind, attributes, { processor: blank(v.processor), graphics: blank(v.graphics) });
   return {
     slug,
     name: v.name,
@@ -31,13 +40,14 @@ function columns(v: ProductFormValues, slug: string) {
     description: blank(v.description),
     priceKes: v.priceKes,
     compareAtPriceKes: v.compareAtPriceKes ?? null,
-    processor: blank(v.processor),
-    ramGb: v.ramGb ?? null,
-    storageGb: v.storageGb ?? null,
-    storageType: blank(v.storageType),
-    graphics: blank(v.graphics),
-    display: blank(v.display),
-    operatingSystem: blank(v.operatingSystem),
+    processor: keep("processor", derived.processor),
+    ramGb: keep("ramGb", v.ramGb ?? null),
+    storageGb: keep("storageGb", v.storageGb ?? null),
+    storageType: keep("storageType", blank(v.storageType)),
+    graphics: keep("graphics", derived.graphics),
+    display: derived.display,
+    operatingSystem: keep("operatingSystem", blank(v.operatingSystem)),
+    attributes,
     isPublished: v.isPublished,
     isFeatured: v.isFeatured,
     featuredRank: v.featuredRank,
@@ -76,6 +86,14 @@ export async function saveProduct(input: unknown) {
     input,
     async ({ id, values }, user) => {
       const db = getDb();
+      // The category decides the form; never trust the kind the browser sent.
+      const [category] = await db.select({ kind: categories.kind }).from(categories).where(eq(categories.id, values.categoryId)).limit(1);
+      if (!category) return { ok: false, message: "Choose a valid category.", fieldErrors: { "values.categoryId": "Choose a valid category" } };
+      const attrs = cleanAttributes(category.kind, values.attributes);
+      if (!attrs.ok) {
+        const fieldErrors = Object.fromEntries(Object.entries(attrs.errors).map(([k, m]) => [`values.${k}`, m]));
+        return { ok: false, message: "Please check the highlighted fields.", fieldErrors };
+      }
       const slug = await freeSlug(values.slug, values.name, id);
       const specs = values.specs.filter((s) => s.label && s.value);
       const productId = id ?? randomUUID();
@@ -86,7 +104,7 @@ export async function saveProduct(input: unknown) {
           if (!exists.length) throw new ActionError("This product no longer exists.");
           // One batch = one transaction: product and specs change together.
           await db.batch([
-            db.update(products).set(columns(values, slug)).where(eq(products.id, id)),
+            db.update(products).set(columns(values, slug, category.kind, attrs.attributes)).where(eq(products.id, id)),
             db.delete(productSpecifications).where(eq(productSpecifications.productId, id)),
             ...(specs.length
               ? [db.insert(productSpecifications).values(specs.map((s, i) => ({ productId: id, label: s.label, value: s.value, position: i })))]
@@ -95,7 +113,7 @@ export async function saveProduct(input: unknown) {
         } else {
           const opening = values.initialStock ?? 0;
           await db.batch([
-            db.insert(products).values({ id: productId, ...columns(values, slug) }),
+            db.insert(products).values({ id: productId, ...columns(values, slug, category.kind, attrs.attributes) }),
             ...(specs.length
               ? [db.insert(productSpecifications).values(specs.map((s, i) => ({ productId, label: s.label, value: s.value, position: i })))]
               : []),
