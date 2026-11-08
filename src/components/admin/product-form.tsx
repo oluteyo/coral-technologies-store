@@ -187,6 +187,7 @@ export function ProductForm({
                 <option value="brand_new">Brand new</option>
                 <option value="ex_uk">Ex-UK</option>
                 <option value="refurbished">Refurbished</option>
+                <option value="used">Used</option>
               </select>
             </div>
             {field("warranty", "Warranty (shown to customers)", { placeholder: kind === "phone" ? "e.g. 12 months warranty" : "e.g. 6 months shop warranty" })}

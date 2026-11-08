@@ -6,12 +6,13 @@ export function formatKes(amount: number): string {
   return `KES ${kes.format(amount)}`;
 }
 
-export type Condition = "brand_new" | "ex_uk" | "refurbished";
+export type Condition = "brand_new" | "ex_uk" | "refurbished" | "used";
 
 export const conditionLabels: Record<Condition, string> = {
   brand_new: "Brand new",
   ex_uk: "Ex-UK",
   refurbished: "Refurbished",
+  used: "Used",
 };
 
 /** Label for a condition, or null when the product has none set (nothing is shown). */
@@ -24,6 +25,7 @@ export const conditionHelp: Record<Condition, string> = {
   brand_new: "Unused, in its original packaging.",
   ex_uk: "Previously used in the UK and imported. Signs of light use are possible.",
   refurbished: "Previously used, then restored and tested before sale.",
+  used: "Previously used. Ask us about its condition before you buy.",
 };
 
 export type Availability = "in_stock" | "low_stock" | "out_of_stock";

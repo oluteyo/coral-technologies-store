@@ -34,7 +34,7 @@ export const productFormSchema = z
     model: text(80),
     categoryId: z.uuid("Choose a category"),
     // "" = not shown to customers.
-    condition: z.union([z.literal(""), z.enum(["brand_new", "ex_uk", "refurbished"])]),
+    condition: z.union([z.literal(""), z.enum(["brand_new", "ex_uk", "refurbished", "used"])]),
     warranty: text(120),
     description: text(5000),
     priceKes: requiredInt(1, 10_000_000, "Enter the price in whole shillings"),

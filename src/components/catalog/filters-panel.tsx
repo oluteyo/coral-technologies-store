@@ -36,10 +36,12 @@ export function FiltersPanel({
 
   return (
     <FiltersToggle activeCount={activeCount}>
-      <form id={formId} action={action} className="space-y-6 border-t border-line p-4 lg:border-0 lg:p-0">
+      <form id={formId} action={action} className="space-y-6 px-4 pt-4 lg:p-0">
         {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
 
-        <SubmitRow action={action} filters={filters} activeCount={activeCount} />
+        <div className="hidden lg:block">
+          <SubmitRow action={action} filters={filters} activeCount={activeCount} />
+        </div>
 
         <label className="flex items-center gap-2 text-sm font-medium text-ink">
           <input type="checkbox" name="inStock" value="1" defaultChecked={filters.inStock} className="size-4 accent-brand-blue" />
@@ -104,7 +106,10 @@ export function FiltersPanel({
           <Group legend="Condition" name="condition" options={facets.conditions} selected={filters.condition} />
         ) : null}
 
-        <SubmitRow action={action} filters={filters} activeCount={activeCount} />
+        {/* In the phone drawer this bar stays at the bottom while the filters scroll. */}
+        <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+          <SubmitRow action={action} filters={filters} activeCount={activeCount} />
+        </div>
       </form>
     </FiltersToggle>
   );
@@ -121,7 +126,7 @@ function SubmitRow({ action, filters, activeCount }: { action: string; filters: 
           href={filters.q ? `${action}?q=${encodeURIComponent(filters.q)}` : action}
           className="flex h-11 items-center rounded-lg border border-line px-3 text-sm font-semibold text-brand-navy hover:border-brand-blue"
         >
-          Clear
+          Clear all
         </Link>
       ) : null}
     </div>

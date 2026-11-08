@@ -117,6 +117,26 @@ const processorFields = (exactPlaceholder: string): SpecField[] => [
     placeholder: exactPlaceholder,
     hint: "Leave empty to show e.g. “Intel Core i7 (11th Gen)”.",
   },
+  { key: "cores", label: "Cores", type: "number", min: 1, max: 64, placeholder: "e.g. 4" },
+  { key: "threads", label: "Threads", type: "number", min: 1, max: 128, placeholder: "e.g. 8" },
+  { key: "maxClock", label: "Max clock speed", type: "text", max: 20, placeholder: "e.g. 4.8 GHz" },
+];
+
+const RAM_TYPES = ["DDR3", "DDR3L", "DDR4", "DDR5", "LPDDR4X", "LPDDR5", "LPDDR5X", "Unified memory"];
+/** RAM type, speed, slots and the maximum supported (which is not the RAM installed). */
+const ramDetailFields: SpecField[] = [
+  { key: "ramType", label: "RAM type", type: "select", options: RAM_TYPES, custom: true },
+  { key: "ramSpeed", label: "RAM speed", type: "text", max: 20, placeholder: "e.g. 3200 MHz" },
+  { key: "ramSlots", label: "RAM slots", type: "select", options: ["1", "2", "4", "Soldered (not upgradeable)"], custom: true },
+  {
+    key: "maxRamGb",
+    label: "Maximum supported RAM",
+    type: "select",
+    options: [8, 16, 32, 64, 128].map((n) => ({ value: String(n), label: `${n} GB` })),
+    custom: true,
+    numeric: true,
+    hint: "The most it can take, not what's installed. Leave empty if not sure.",
+  },
 ];
 
 const OS_COMPUTER = ["Windows 11 Pro", "Windows 11 Home", "Windows 10 Pro", "Windows 10 Home", "macOS", "ChromeOS", "Linux", "No operating system"];
@@ -127,9 +147,21 @@ const REFRESH = ["60Hz", "75Hz", "90Hz", "120Hz", "144Hz", "165Hz", "240Hz"];
 const COLOURS = ["Black", "White", "Silver", "Gold", "Blue", "Green", "Purple", "Pink", "Grey", "Red"];
 
 const graphicsFields: SpecField[] = [
+  { key: "graphicsKind", label: "Integrated or dedicated", type: "select", options: ["Integrated", "Dedicated"] },
+  { key: "gpuMaker", label: "GPU maker", type: "select", options: ["Intel", "AMD", "NVIDIA", "Apple"], custom: true },
   { key: "graphicsType", label: "Graphics", type: "select", options: GRAPHICS_TYPES, custom: true },
   { key: "graphics", column: "graphics", label: "Exact GPU model (optional)", type: "text", placeholder: "e.g. NVIDIA GeForce RTX 3050" },
-  { key: "vramGb", label: "Graphics memory (VRAM)", type: "select", options: VRAM, numeric: true, hint: "Only for dedicated graphics cards." },
+  { key: "vramGb", label: "Graphics memory (VRAM)", type: "select", options: VRAM, numeric: true, hint: "Only for dedicated graphics cards. Not the laptop's RAM." },
+  {
+    key: "tgpW",
+    label: "GPU power (TGP)",
+    type: "number",
+    min: 5,
+    max: 250,
+    unit: "W",
+    placeholder: "e.g. 95",
+    hint: "Only if verified for this exact unit. The same GPU runs at different power in different laptops.",
+  },
 ];
 
 // Storage types: the first three are the ones asked for; the rest keep older listings editable.
@@ -170,7 +202,9 @@ const laptop: KindDef = {
       fields: [
         { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([4, 8, 16, 32, 64, 128]), custom: true, numeric: true },
         { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([128, 256, 512, 1024, 2048, 4096]), custom: true, numeric: true },
-        { key: "storageType", column: "storageType", label: "Storage type", type: "select", options: STORAGE_TYPE_OPTIONS },
+        { key: "storageType", column: "storageType", label: "Storage type", type: "select", options: STORAGE_TYPE_OPTIONS, hint: "Choose NVMe only if you've checked; otherwise “SSD”." },
+        ...ramDetailFields,
+        { key: "storageSlots", label: "Extra storage slots", type: "text", max: 60, placeholder: "e.g. 1 free M.2 slot" },
       ],
     },
     { title: "Graphics", fields: graphicsFields },
@@ -179,6 +213,7 @@ const laptop: KindDef = {
       fields: [
         { key: "screenSize", label: "Screen size", type: "select", options: ["11.6", "12.5", "13.3", "14", "15.6", "16", "17.3", "18"].map((s) => ({ value: s, label: `${s}"` })), custom: true },
         { key: "resolution", label: "Resolution", type: "select", options: RESOLUTIONS, custom: true },
+        { key: "panelType", label: "Panel type", type: "select", options: ["IPS", "TN", "VA", "OLED", "Mini-LED"], custom: true },
         { key: "refreshRate", label: "Refresh rate", type: "select", options: REFRESH, custom: true },
         { key: "touchscreen", label: "Touchscreen", type: "yesno" },
         { key: "convertible", label: "2-in-1 / 360° convertible", type: "yesno" },
@@ -191,6 +226,9 @@ const laptop: KindDef = {
         { key: "backlitKeyboard", label: "Backlit keyboard", type: "yesno" },
         { key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: OS_COMPUTER, custom: true },
         { key: "batteryLife", label: "Battery life", type: "text", placeholder: "e.g. About 6 hours" },
+        { key: "batteryCondition", label: "Battery condition", type: "text", max: 80, placeholder: "e.g. Good, holds about 4 hours" },
+        { key: "chargerIncluded", label: "Charger included", type: "yesno" },
+        { key: "weight", label: "Weight", type: "text", max: 20, placeholder: "e.g. 1.4 kg" },
       ],
     },
   ],
@@ -254,21 +292,41 @@ const phone: KindDef = {
       ],
     },
     {
+      title: "Chipset",
+      fields: [
+        { key: "chipsetMaker", label: "Chipset maker", type: "select", options: ["Apple", "Qualcomm Snapdragon", "MediaTek", "Samsung Exynos", "Google Tensor", "Unisoc", "HiSilicon Kirin"], custom: true },
+        { key: "processor", column: "processor", label: "Chipset model (optional)", type: "text", placeholder: "e.g. A15 Bionic, Helio G99" },
+        { key: "cpuDetails", label: "Processor details", type: "text", max: 80, placeholder: "e.g. Octa-core, up to 2.2 GHz" },
+      ],
+    },
+    {
       title: "Memory and storage",
       fields: [
         { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([64, 128, 256, 512, 1024, 2048]), custom: true, numeric: true },
         { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([2, 3, 4, 6, 8, 12, 16, 24]), custom: true, numeric: true },
+        { key: "expandableStorage", label: "Memory card slot", type: "select", options: ["No", "microSD up to 256 GB", "microSD up to 512 GB", "microSD up to 1 TB"], custom: true },
       ],
     },
     {
-      title: "Phone details",
+      title: "Display",
       fields: [
-        { key: "colour", label: "Colour", type: "select", options: COLOURS, custom: true },
-        { key: "sim", label: "SIM", type: "select", options: ["Single SIM", "Dual SIM", "eSIM", "Physical SIM + eSIM"] },
-        { key: "network", label: "Network", type: "select", options: ["5G", "4G LTE"], custom: true },
-        { key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: ["iOS", "Android"] },
-        { key: "processor", column: "processor", label: "Chipset (optional)", type: "text", placeholder: "e.g. A15 Bionic, Helio G99" },
-        { key: "screenSize", label: "Display size (inches)", type: "text", placeholder: 'e.g. 6.7' },
+        { key: "screenSize", label: "Display size (inches)", type: "text", placeholder: "e.g. 6.7" },
+        { key: "resolution", label: "Resolution", type: "text", max: 40, placeholder: "e.g. 1080 × 2400" },
+        { key: "displayTech", label: "Display type", type: "select", options: ["AMOLED", "Super AMOLED", "OLED", "Super Retina XDR", "Liquid Retina (LCD)", "IPS LCD", "LCD"], custom: true },
+        { key: "refreshRate", label: "Refresh rate", type: "select", options: ["60Hz", "90Hz", "120Hz", "144Hz"], custom: true },
+      ],
+    },
+    {
+      title: "Camera",
+      fields: [
+        { key: "mainCamera", label: "Main camera", type: "text", placeholder: "e.g. 12 MP + 12 MP + 12 MP" },
+        { key: "frontCamera", label: "Front camera", type: "text", placeholder: "e.g. 12 MP" },
+        { key: "videoRecording", label: "Video recording", type: "text", max: 60, placeholder: "e.g. 4K at 60 fps" },
+      ],
+    },
+    {
+      title: "Battery",
+      fields: [
         { key: "batteryMah", label: "Battery capacity", type: "number", min: 500, max: 20000, unit: "mAh", placeholder: "e.g. 5000" },
         {
           key: "batteryHealth",
@@ -280,8 +338,17 @@ const phone: KindDef = {
           placeholder: "e.g. 88",
           hint: "Important for used iPhones (Settings → Battery → Battery Health).",
         },
-        { key: "mainCamera", label: "Main camera", type: "text", placeholder: "e.g. 12 MP + 12 MP + 12 MP" },
-        { key: "frontCamera", label: "Front camera", type: "text", placeholder: "e.g. 12 MP" },
+        { key: "chargingSpeed", label: "Charging speed", type: "text", max: 40, placeholder: "e.g. 25 W fast charging" },
+        { key: "wirelessCharging", label: "Wireless charging", type: "yesno" },
+      ],
+    },
+    {
+      title: "Other details",
+      fields: [
+        { key: "colour", label: "Colour", type: "select", options: COLOURS, custom: true },
+        { key: "sim", label: "SIM", type: "select", options: ["Single SIM", "Dual SIM", "eSIM", "Physical SIM + eSIM"] },
+        { key: "network", label: "Network", type: "select", options: ["5G", "4G LTE"], custom: true },
+        { key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: ["iOS", "Android"] },
         { key: "biometrics", label: "Face ID / fingerprint", type: "select", options: ["Face ID", "Fingerprint", "Face unlock + fingerprint", "None"] },
         { key: "chargerIncluded", label: "Charger included", type: "yesno" },
         { key: "boxIncluded", label: "Original box included", type: "yesno" },
@@ -314,7 +381,8 @@ const desktop: KindDef = {
       fields: [
         { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([4, 8, 16, 32, 64, 128]), custom: true, numeric: true },
         { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([128, 256, 512, 1024, 2048, 4096]), custom: true, numeric: true },
-        { key: "storageType", column: "storageType", label: "Storage type", type: "select", options: STORAGE_TYPE_OPTIONS },
+        { key: "storageType", column: "storageType", label: "Storage type", type: "select", options: STORAGE_TYPE_OPTIONS, hint: "Choose NVMe only if you've checked; otherwise “SSD”." },
+        ...ramDetailFields,
       ],
     },
     { title: "Graphics", fields: graphicsFields },
@@ -341,6 +409,8 @@ const tablet: KindDef = {
       fields: [
         { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([32, 64, 128, 256, 512, 1024, 2048]), custom: true, numeric: true },
         { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([2, 3, 4, 6, 8, 12, 16]), custom: true, numeric: true },
+        { key: "expandableStorage", label: "Memory card slot", type: "select", options: ["No", "microSD up to 256 GB", "microSD up to 512 GB", "microSD up to 1 TB"], custom: true },
+        { key: "processor", column: "processor", label: "Chipset (optional)", type: "text", placeholder: "e.g. Apple M1, Snapdragon 8 Gen 2" },
       ],
     },
     {
@@ -595,50 +665,70 @@ export function formatAttribute(f: SpecField, v: AttributeValue): string {
   return String(v);
 }
 
+type SpecSource = {
+  brand: string;
+  processor: string | null;
+  ramGb: number | null;
+  storageGb: number | null;
+  storageType: string | null;
+  graphics: string | null;
+  display: string | null;
+  operatingSystem: string | null;
+  model: string | null;
+  attributes: Attributes;
+};
+
+export type SpecGroup = { title: string; rows: [string, string][] };
+
 /**
- * Specification rows for the product page, in form order: product columns
- * first where they belong, then the details from `attributes`.
+ * Specification groups for the product page, following the category's form:
+ * "Processor", "Memory and storage", "Display", "Camera"… Only filled-in
+ * values appear; nothing is guessed, so an empty group is left out entirely.
+ * The first group always starts with the brand.
  */
-export function specRows(
-  kind: CategoryKind,
-  p: {
-    brand: string;
-    processor: string | null;
-    ramGb: number | null;
-    storageGb: number | null;
-    storageType: string | null;
-    graphics: string | null;
-    display: string | null;
-    operatingSystem: string | null;
-    model: string | null;
-    attributes: Attributes;
-  },
-): [string, string][] {
-  const rows: [string, string][] = [["Brand", p.brand]];
+export function specGroups(kind: CategoryKind, p: SpecSource): SpecGroup[] {
   const a = p.attributes ?? {};
-  const shown = new Set<string>();
-  for (const f of allFields(kind)) {
-    if (f.column) {
-      const v = p[f.column];
-      if (v === null || v === undefined || v === "") continue;
-      if (f.column === "brand") continue;
-      const label = f.column === "processor" ? (kind === "phone" ? "Chipset" : "Processor") : f.column === "graphics" ? "Graphics" : f.label;
-      const text = f.column === "ramGb" || f.column === "storageGb" ? gb(Number(v)) : String(v);
-      rows.push([label, text]);
-      shown.add(f.column);
-      continue;
+  const chipset = kind === "phone" || kind === "tablet";
+  const groups: SpecGroup[] = KINDS[kind].sections.map((section) => {
+    const rows: [string, string][] = [];
+    for (const f of section.fields) {
+      if (f.column) {
+        if (f.column === "brand") continue;
+        const v = p[f.column];
+        if (v === null || v === undefined || v === "") continue;
+        const label = f.column === "processor" ? (chipset ? "Chipset" : "Processor") : f.column === "graphics" ? "Graphics" : f.label.replace(/ \(optional\)$/, "");
+        rows.push([label, f.column === "ramGb" || f.column === "storageGb" ? gb(Number(v)) : String(v)]);
+        continue;
+      }
+      // Shown via the exact model when one was typed.
+      if (f.key === "graphicsType" && p.graphics) continue;
+      if ((f.key === "processorBrand" || f.key === "processorFamily") && p.processor) continue;
+      const v = a[f.key];
+      if (v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
+      rows.push([f.label.replace(/ \(optional\)$/, ""), formatAttribute(f, v)]);
     }
-    // Shown via the exact model when given.
-    if (f.key === "graphicsType" && p.graphics) continue;
-    if ((f.key === "processorBrand" || f.key === "processorFamily") && p.processor) continue;
-    const v = a[f.key];
-    if (v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
-    rows.push([f.label.replace(/ \(optional\)$/, ""), formatAttribute(f, v)]);
+    return { title: section.title, rows };
+  });
+
+  // The brand leads the first group ("Model" / "Details").
+  groups[0].rows.unshift(["Brand", p.brand]);
+
+  // Older listings: values whose field lives elsewhere in this form.
+  const all = groups.flatMap((g) => g.rows);
+  if (p.processor && !all.some(([l]) => l === "Processor" || l === "Chipset")) {
+    const g = groups.find((x) => /processor|chipset/i.test(x.title)) ?? groups[0];
+    g.rows.unshift([chipset ? "Chipset" : "Processor", p.processor]);
   }
-  // Older listings may have values with no matching field yet.
-  if (!shown.has("processor") && p.processor && !rows.some(([l]) => l === "Processor" || l === "Chipset")) rows.splice(1, 0, ["Processor", p.processor]);
-  if (p.display && !["screenSize", "resolution"].some((k) => a[k])) rows.push(["Display", p.display]);
-  return rows;
+  if (p.display && !["screenSize", "resolution"].some((k) => a[k])) {
+    const g = groups.find((x) => /display|screen/i.test(x.title)) ?? groups[groups.length - 1];
+    g.rows.push(["Display", p.display]);
+  }
+  return groups.filter((g) => g.rows.length > 0);
+}
+
+/** The same specifications as one flat list of rows. */
+export function specRows(kind: CategoryKind, p: SpecSource): [string, string][] {
+  return specGroups(kind, p).flatMap((g) => g.rows);
 }
 
 /**

@@ -51,6 +51,8 @@ import {
 } from "@/lib/catalog/filters";
 import { conditionLabels, formatStorage, type Condition } from "@/lib/catalog/format";
 import { toImageRef, type ImageRef } from "@/lib/storage/cloudinary";
+import { isCategoryKind, type CategoryKind } from "@/lib/catalog/kinds";
+import type { Attributes } from "@/lib/catalog/specs";
 
 /** Cache tag the admin dashboard revalidates after any product change. */
 export const CATALOG_TAG = "catalog";
@@ -70,6 +72,12 @@ export type ProductCardData = {
   storageType: string | null;
   isSample: boolean;
   image: ImageRef | null;
+  /** For category-specific card details (see src/lib/catalog/card-specs.ts). */
+  model: string | null;
+  graphics: string | null;
+  display: string | null;
+  attributes: Attributes;
+  category: { name: string; slug: string; kind: CategoryKind };
 };
 
 /**
@@ -115,9 +123,21 @@ const cardColumns = {
   storageGb: products.storageGb,
   storageType: products.storageType,
   isSample: products.isSample,
+  model: products.model,
+  graphics: products.graphics,
+  display: products.display,
+  attributes: products.attributes,
+  categoryName: categories.name,
+  categorySlug: categories.slug,
+  categoryKind: categories.kind,
 };
 
-type CardRow = Omit<ProductCardData, "image">;
+type CardRow = Omit<ProductCardData, "image" | "category" | "attributes"> & {
+  attributes: unknown;
+  categoryName: string;
+  categorySlug: string;
+  categoryKind: string;
+};
 
 /** Attaches each product's first photo, in one extra query for the whole page. */
 async function withImages(rows: CardRow[]): Promise<ProductCardData[]> {
@@ -133,7 +153,13 @@ async function withImages(rows: CardRow[]): Promise<ProductCardData[]> {
   }
   return rows.map((r) => {
     const img = firstByProduct.get(r.id);
-    return { ...r, image: img ? toImageRef(img) : null };
+    const { categoryName, categorySlug, categoryKind, attributes, ...rest } = r;
+    return {
+      ...rest,
+      attributes: (attributes ?? {}) as Attributes,
+      category: { name: categoryName, slug: categorySlug, kind: (isCategoryKind(categoryKind) ? categoryKind : "other") as CategoryKind },
+      image: img ? toImageRef(img) : null,
+    };
   });
 }
 
@@ -501,7 +527,7 @@ export type CartProduct = ProductCardData & { model: string | null };
 export async function getProductsForCart(productIds: string[]): Promise<CartProduct[]> {
   if (productIds.length === 0) return [];
   const rows = await getDb()
-    .select({ ...cardColumns, model: products.model })
+    .select(cardColumns)
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .where(and(...visibleConditions(), inArray(products.id, productIds)));

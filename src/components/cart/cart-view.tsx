@@ -119,6 +119,8 @@ function CartItem({ row }: { row: CartRow }) {
           publicId={product?.image?.publicId}
           alt=""
           sizes="96px"
+          kind={product?.category.kind}
+          compact
           className="p-1.5"
         />
       </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { cart, useCart } from "@/lib/cart/store";
 import { formatKes } from "@/lib/catalog/format";
@@ -12,6 +12,10 @@ import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
  * Quantity, "Add to cart" and a direct WhatsApp option. The quantity can
  * never exceed the stock shown, counting what is already in the cart.
  * The server checks stock again when the order is placed.
+ *
+ * On phones and tablets, a slim bar with the price, "Add to cart" and
+ * WhatsApp stays at the bottom of the screen whenever this panel is
+ * scrolled out of view, so the actions are always one tap away.
  */
 export function BuyPanel({
   productId,
@@ -38,6 +42,16 @@ export function BuyPanel({
   const [added, setAdded] = useState(false);
   const soldOut = stock <= 0;
   const effectiveQty = Math.max(1, Math.min(qty, canAdd || 1));
+  const panel = useRef<HTMLDivElement>(null);
+  const [panelVisible, setPanelVisible] = useState(true);
+
+  useEffect(() => {
+    const el = panel.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setPanelVisible(entry.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const message = soldOut
     ? [
@@ -55,8 +69,16 @@ export function BuyPanel({
         "Is it available?",
       ].join("\n");
 
+  const whatsappUrl = buildWhatsAppUrl(whatsappNumber, message);
+  const addToCart = () => {
+    cart.add({ productId, slug }, effectiveQty, maxPerOrder);
+    setAdded(true);
+    setQty(1);
+  };
+
   return (
-    <div className="rounded-2xl border border-line bg-mist p-4 sm:p-5">
+    <>
+    <div ref={panel} className="rounded-2xl border border-line bg-mist p-4 sm:p-5">
       {!soldOut && canAdd > 0 ? (
         <div className="flex items-center justify-between gap-4">
           <span id="qty-label" className="text-sm font-medium text-ink">
@@ -92,11 +114,7 @@ export function BuyPanel({
         canAdd > 0 ? (
           <button
             type="button"
-            onClick={() => {
-              cart.add({ productId, slug }, effectiveQty, maxPerOrder);
-              setAdded(true);
-              setQty(1);
-            }}
+            onClick={addToCart}
             className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-colors hover:bg-brand-blue-hover"
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
@@ -122,7 +140,7 @@ export function BuyPanel({
       ) : null}
 
       <a
-        href={buildWhatsAppUrl(whatsappNumber, message)}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         className={`mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg font-semibold transition-colors ${
@@ -135,5 +153,43 @@ export function BuyPanel({
         {soldOut ? "Ask when it's back" : "Ask about it on WhatsApp"}
       </a>
     </div>
+
+    {/* Phones and tablets: sticky bar while the panel above is out of view. */}
+    <div
+      aria-hidden={panelVisible}
+      inert={panelVisible}
+      data-sticky-buy
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-2.5 shadow-[0_-4px_16px_-6px_rgb(6_20_47/0.2)] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
+        panelVisible ? "translate-y-full" : "translate-y-0"
+      }`}
+      style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="mx-auto flex max-w-3xl items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs text-ink-muted">{name}</p>
+          <p className="tabular font-extrabold text-brand-navy">{formatKes(priceKes)}</p>
+        </div>
+        {!soldOut && canAdd > 0 ? (
+          <button
+            type="button"
+            onClick={addToCart}
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-blue-hover"
+          >
+            <ShoppingBag className="size-4" aria-hidden="true" />
+            {added ? "Add another" : "Add to cart"}
+          </button>
+        ) : null}
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={soldOut ? "Ask on WhatsApp when it's back" : "Ask about it on WhatsApp"}
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-whatsapp text-white hover:bg-whatsapp-hover"
+        >
+          <WhatsAppIcon />
+        </a>
+      </div>
+    </div>
+    </>
   );
 }
