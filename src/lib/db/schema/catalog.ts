@@ -64,6 +64,7 @@ export const productCondition = pgEnum("product_condition", [
   "brand_new",
   "ex_uk",
   "refurbished",
+  "used",
 ]);
 
 export const products = pgTable(

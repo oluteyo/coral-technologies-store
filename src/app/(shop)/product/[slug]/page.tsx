@@ -18,7 +18,7 @@ import {
 import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 import { categoryHref } from "@/config/catalog";
-import { specRows } from "@/lib/catalog/specs";
+import { specGroups } from "@/lib/catalog/specs";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -73,7 +73,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       />
 
       <Container className="grid gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-14">
-        <ProductGallery images={product.images} name={product.name} />
+        <ProductGallery images={product.images} name={product.name} kind={product.category.kind} />
 
         <div>
           {product.isSample ? (
@@ -187,35 +187,44 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </Container>
         </section>
       ) : null}
+
+      {/* Room for the sticky price bar on phones, so it never covers the footer. */}
+      <div aria-hidden="true" className="h-20 lg:hidden" />
     </>
   );
 }
 
 /**
- * The specification table. Rows follow the category's form (src/lib/catalog/specs.ts):
- * a phone shows battery, SIM and cameras; a laptop shows generation, display
- * and graphics. Extra specifications typed by the shop come last.
+ * Specifications in groups that follow the category's form (src/lib/catalog/specs.ts):
+ * a laptop shows Processor, Memory and storage, Graphics, Display…; a phone
+ * shows Chipset, Display, Camera, Battery… Only details the shop entered are
+ * listed. Extra specifications typed by the shop come last.
  */
 function SpecTable({ product }: { product: ProductDetail }) {
-  const rows: [string, string][] = [
-    ...specRows(product.category.kind, product),
-    ...(product.condition ? [["Condition", conditionLabel(product.condition)] as [string, string]] : []),
-    ...product.specifications.map((s) => [s.label, s.value] as [string, string]),
-  ].filter(([, v]) => Boolean(v));
+  const groups = specGroups(product.category.kind, product);
+  if (product.condition && groups[0]) groups[0].rows.push(["Condition", conditionLabel(product.condition) ?? ""]);
+  if (product.warranty && groups[0]) groups[0].rows.push(["Warranty", product.warranty]);
+  const extra = product.specifications.filter((x) => x.value).map((x) => [x.label, x.value] as [string, string]);
+  if (extra.length) groups.push({ title: "More details", rows: extra });
 
   return (
-    <table className="mt-3 w-full text-sm">
-      <tbody>
-        {rows.map(([label, value], i) => (
-          <tr key={`${label}-${i}`} className="border-b border-line last:border-0">
-            <th scope="row" className="w-2/5 py-2.5 pr-4 text-left font-medium text-ink-subtle">
-              {label}
-            </th>
-            <td className="py-2.5 text-ink">{value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="mt-3 space-y-5">
+      {groups.map((g) => (
+        <table key={g.title} className="w-full overflow-hidden rounded-xl border border-line text-sm">
+          <caption className="bg-mist px-4 py-2 text-left text-xs font-bold tracking-wide text-brand-navy uppercase">{g.title}</caption>
+          <tbody>
+            {g.rows.map(([label, value], i) => (
+              <tr key={`${label}-${i}`} className="border-t border-line first:border-t-0 sm:first:border-t">
+                <th scope="row" className="w-2/5 px-4 py-2.5 text-left align-top font-medium text-ink-subtle">
+                  {label}
+                </th>
+                <td className="px-4 py-2.5 align-top break-words text-ink">{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </div>
   );
 }
 
@@ -230,7 +239,7 @@ function ProductJsonLd({ product, url }: { product: ProductDetail; url: string }
       ? "https://schema.org/NewCondition"
       : product.condition === "refurbished"
         ? "https://schema.org/RefurbishedCondition"
-        : product.condition === "ex_uk"
+        : product.condition === "ex_uk" || product.condition === "used"
           ? "https://schema.org/UsedCondition"
           : undefined;
   const data = {

@@ -107,7 +107,7 @@ export const phonePriceRanges = [
   { label: "Over 100,000", min: 100_000 },
 ] as const satisfies readonly { label: string; min?: number; max?: number }[];
 
-export const conditionValues = ["brand_new", "ex_uk", "refurbished"] as const;
+export const conditionValues = ["brand_new", "ex_uk", "refurbished", "used"] as const;
 
 export const PAGE_SIZE = 24;
 
