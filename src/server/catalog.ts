@@ -84,7 +84,13 @@ export type ProductCardData = {
  * Narrow the listing to one brand or category page. Laptop brand pages leave
  * phones out (excludeCategorySlug), so "Samsung laptops" shows no phones.
  */
-export type CatalogScope = { brand?: string; categorySlug?: string; excludeCategorySlug?: string };
+export type CatalogScope = {
+  brand?: string;
+  categorySlug?: string;
+  excludeCategorySlug?: string;
+  /** The category's kind, so the filters show only what fits (no RAM filter for TVs). Not used in queries. */
+  kind?: CategoryKind;
+};
 
 const scopeConditions = (scope: CatalogScope): SQL[] => [
   ...(scope.brand ? [sql`lower(${products.brand}) = ${scope.brand}`] : []),

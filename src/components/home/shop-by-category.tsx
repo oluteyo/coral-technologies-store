@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, Gamepad2, Monitor, Mouse, type LucideIcon } from "lucide-react";
+import { Briefcase, Gamepad2, Headphones, Monitor, MonitorSmartphone, Mouse, Package, PcCase, Router, Smartphone, Speaker, Tablet, Tv, type LucideIcon } from "lucide-react";
 import type { BrandSummary, NavCategory } from "@/server/catalog";
 import { BrandGrid } from "@/components/catalog/brand-grid";
 import { Container } from "@/components/ui/container";
@@ -9,8 +9,16 @@ import { categoryHref } from "@/config/catalog";
 const icons: Record<string, LucideIcon> = {
   "business-laptops": Briefcase,
   "gaming-laptops": Gamepad2,
-  desktops: Monitor,
+  desktops: PcCase,
+  phones: Smartphone,
+  tablets: Tablet,
+  monitors: MonitorSmartphone,
+  tvs: Tv,
+  "sound-bars": Speaker,
   accessories: Mouse,
+  "phone-accessories": Headphones,
+  networking: Router,
+  "other-electronics": Package,
 };
 
 export function ShopByCategory({ categories, brands }: { categories: NavCategory[]; brands: BrandSummary[] }) {

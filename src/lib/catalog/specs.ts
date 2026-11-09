@@ -508,7 +508,82 @@ const other: KindDef = {
   suggestName: (v) => join([v("brand"), v("model")], " "),
 };
 
-export const KINDS: Record<CategoryKind, KindDef> = { laptop, phone, desktop, tablet, monitor, accessory, networking, other };
+const tv: KindDef = {
+  kind: "tv",
+  noun: "TV",
+  brands: ["Samsung", "LG", "Hisense", "TCL", "Sony", "Vitron", "Skyworth", "Synix", "Haier", "Xiaomi", "Philips", "Panasonic"],
+  namePlaceholder: 'e.g. Samsung 55" Crystal UHD 4K Smart TV',
+  sections: [
+    {
+      title: "Model",
+      fields: [{ key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. UA55CU7000" }],
+    },
+    {
+      title: "Screen",
+      fields: [
+        { key: "screenSize", label: "Screen size", type: "select", options: ["24", "32", "40", "43", "50", "55", "58", "65", "70", "75", "85", "98"].map((s) => ({ value: s, label: `${s}"` })), custom: true },
+        { key: "resolution", label: "Resolution", type: "select", options: ["HD", "Full HD", "4K UHD", "8K"], custom: true },
+        { key: "panelType", label: "Panel type", type: "select", options: ["LED", "QLED", "OLED", "Neo QLED / Mini-LED", "NanoCell"], custom: true },
+        { key: "refreshRate", label: "Refresh rate", type: "select", options: ["50/60Hz", "100/120Hz", "144Hz"], custom: true },
+        { key: "hdr", label: "HDR", type: "multi", options: ["HDR10", "HDR10+", "Dolby Vision", "HLG"] },
+      ],
+    },
+    {
+      title: "Smart features",
+      fields: [
+        { key: "smart", label: "Smart TV", type: "yesno" },
+        { key: "smartPlatform", label: "Smart system", type: "select", options: ["Android TV", "Google TV", "Tizen", "webOS", "VIDAA", "Roku TV", "Fire TV", "Linux"], custom: true },
+        { key: "digitalTuner", label: "Free-to-air digital tuner (DVB-T2)", type: "yesno" },
+        { key: "ports", label: "Connections", type: "multi", options: ["HDMI", "USB", "Wi-Fi", "Bluetooth", "Ethernet", "Optical audio", "AV in"] },
+        { key: "hdmiPorts", label: "HDMI ports", type: "number", min: 0, max: 8, placeholder: "e.g. 3" },
+      ],
+    },
+    {
+      title: "Sound and other details",
+      fields: [
+        { key: "speakerW", label: "Speaker output", type: "number", min: 1, max: 500, unit: "W", placeholder: "e.g. 20" },
+        { key: "wallMount", label: "Wall bracket included", type: "yesno" },
+        { key: "standIncluded", label: "Table stand included", type: "yesno" },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand"), v("screenSize") && `${v("screenSize")}"`, v("model"), v("resolution"), v("smart") === "true" ? "Smart TV" : "TV"], " "),
+};
+
+const audio: KindDef = {
+  kind: "audio",
+  noun: "sound bar",
+  brands: ["Samsung", "LG", "Sony", "JBL", "Bose", "Hisense", "TCL", "Vitron", "Polk Audio", "Yamaha", "Philips"],
+  namePlaceholder: "e.g. Samsung HW-B550 2.1 Sound Bar",
+  sections: [
+    {
+      title: "Model",
+      fields: [{ key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. HW-B550" }],
+    },
+    {
+      title: "Sound",
+      fields: [
+        { key: "channels", label: "Channels", type: "select", options: ["2.0", "2.1", "3.1", "5.1", "5.1.2", "7.1", "7.1.4"], custom: true, hint: "e.g. 2.1 = left and right speakers plus a subwoofer." },
+        { key: "totalPowerW", label: "Total power", type: "number", min: 1, max: 2000, unit: "W", placeholder: "e.g. 410" },
+        { key: "subwoofer", label: "Subwoofer", type: "select", options: ["None", "Built-in", "Wireless", "Wired"] },
+        { key: "dolbyAtmos", label: "Dolby Atmos", type: "yesno" },
+        { key: "dtsX", label: "DTS:X", type: "yesno" },
+      ],
+    },
+    {
+      title: "Connections and other details",
+      fields: [
+        { key: "connectivity", label: "Connections", type: "multi", options: ["HDMI eARC", "HDMI ARC", "Optical", "Bluetooth", "Wi-Fi", "USB", "AUX"] },
+        { key: "remoteIncluded", label: "Remote included", type: "yesno" },
+        { key: "wallMount", label: "Wall bracket included", type: "yesno" },
+        { key: "colour", label: "Colour", type: "select", options: ["Black", "Silver", "White", "Grey"], custom: true },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand"), v("model"), v("channels"), "Sound Bar"], " "),
+};
+
+export const KINDS: Record<CategoryKind, KindDef> = { laptop, phone, desktop, tablet, monitor, tv, audio, accessory, networking, other };
 
 export const kindLabels: Record<CategoryKind, string> = {
   laptop: "Laptops",
@@ -516,6 +591,8 @@ export const kindLabels: Record<CategoryKind, string> = {
   desktop: "Desktop computers",
   tablet: "Tablets",
   monitor: "Monitors",
+  tv: "TVs",
+  audio: "Sound bars and audio",
   accessory: "Accessories",
   networking: "Networking equipment",
   other: "Other electronics",

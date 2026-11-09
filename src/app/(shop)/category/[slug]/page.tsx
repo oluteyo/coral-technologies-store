@@ -6,6 +6,8 @@ import { CollectionSkeleton, ListingSkeleton } from "@/components/catalog/listin
 import { PageHeader } from "@/components/layout/page-header";
 import { Container } from "@/components/ui/container";
 import { categories, findCategory, PHONES_CATEGORY } from "@/config/catalog";
+import { isCategoryKind } from "@/lib/catalog/kinds";
+import { KINDS } from "@/lib/catalog/specs";
 import { getCategoryBySlug } from "@/server/catalog";
 
 export function generateStaticParams() {
@@ -19,7 +21,7 @@ export function generateStaticParams() {
 async function loadCategory(slug: string) {
   const fromDb = await getCategoryBySlug(slug);
   if (fromDb === null) return null; // hidden or removed by the admin
-  if (fromDb) return { slug: fromDb.slug, name: fromDb.name, description: fromDb.description };
+  if (fromDb) return { slug: fromDb.slug, name: fromDb.name, description: fromDb.description, kind: fromDb.kind };
   const fallback = findCategory(slug); // database unreachable
   return fallback ? { slug: fallback.slug, name: fallback.name, description: fallback.blurb } : null;
 }
@@ -46,6 +48,7 @@ export default function CategoryPage({ params, searchParams }: PageProps<"/categ
 async function CategoryContent({ params, searchParams }: Pick<PageProps<"/category/[slug]">, "params" | "searchParams">) {
   const category = await loadCategory((await params).slug);
   if (!category) notFound();
+  const kind = "kind" in category && isCategoryKind(category.kind) ? category.kind : undefined;
 
   return (
     <>
@@ -62,8 +65,9 @@ async function CategoryContent({ params, searchParams }: Pick<PageProps<"/catego
           <CatalogListing
             searchParams={searchParams}
             path={`/category/${category.slug}`}
-            scope={{ categorySlug: category.slug }}
+            scope={{ categorySlug: category.slug, kind }}
             subject={category.name}
+            noun={kind && kind !== "other" ? KINDS[kind].noun : "product"}
           />
         </Suspense>
       </Container>
