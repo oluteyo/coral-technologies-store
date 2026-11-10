@@ -1,80 +1,61 @@
-import { CatalogueEmpty } from "@/components/catalog/catalogue-empty";
+import { BrandShowcase } from "@/components/home/brand-showcase";
+import { DepartmentTiles } from "@/components/home/department-tiles";
+import { EditorialPromos } from "@/components/home/editorial-promos";
 import { Hero } from "@/components/home/hero";
+import { ProductSection } from "@/components/home/product-section";
 import { PromotionBanners } from "@/components/home/promotion-banners";
-import { ProductRow } from "@/components/home/product-row";
 import { RepairsPromo } from "@/components/home/repairs-promo";
 import { ReviewsInvite } from "@/components/home/reviews-invite";
-import { ShopByCategory } from "@/components/home/shop-by-category";
 import { VisitUs } from "@/components/home/visit-us";
 import { WhyCoral } from "@/components/home/why-coral";
-import { Container } from "@/components/ui/container";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { getActiveCategories, getActivePromotions, getBrands, getHomepageRows } from "@/server/catalog";
+import { getActivePromotions, getDepartmentSummaries, getHomepageRows } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 
+/**
+ * Homepage, top to bottom: hero, the eight departments, campaigns, picked
+ * products, best sellers (real sales only), latest arrivals, brands, why
+ * Coral, reviews (genuine only), services and the shop's address.
+ * Product rows with nothing to show are left out.
+ */
 export default async function HomePage() {
-  const [settings, rows, categories, promotions, brands] = await Promise.all([
+  const [settings, rows, summaries, promotions] = await Promise.all([
     getStoreSettings(),
     getHomepageRows(),
-    getActiveCategories(),
+    getDepartmentSummaries(),
     getActivePromotions(),
-    getBrands(),
   ]);
-  const hasProducts = rows.picked.length + rows.latest.length + rows.popular.length > 0;
 
   return (
     <>
-      <Hero settings={settings} />
+      <Hero settings={settings} summaries={summaries} />
       <PromotionBanners promotions={promotions} />
-
-      <ProductRow
-        id="featured-heading"
-        title="Featured laptops"
+      <DepartmentTiles summaries={summaries} />
+      <EditorialPromos summaries={summaries} />
+      <ProductSection
+        id="picked-heading"
+        title="Picked for you"
+        description="Chosen by our team from what's in stock now."
         products={rows.picked}
         link={{ href: "/shop", label: "See all products" }}
+        tone="paper"
       />
-
-      <ShopByCategory categories={categories} brands={brands} />
-
-      <ProductRow
-        id="offers-heading"
-        title="Special offers"
-        description="Reduced prices on selected stock, while it lasts."
+      <ProductSection
+        id="popular-heading"
+        title="Popular right now"
+        description="Most ordered in the last 90 days, from confirmed orders."
         products={rows.popular}
-        link={{ href: "/shop?sort=price_asc", label: "Shop by price" }}
-        tone="offer"
       />
-
-      <ProductRow
+      <ProductSection
         id="latest-heading"
         title="Latest arrivals"
+        description="The newest listings in the shop."
         products={rows.latest}
         link={{ href: "/shop?sort=newest", label: "See all new stock" }}
       />
-
-      {/*
-        "Best sellers" is added once real order data exists (Stage 4+);
-        until then it would have to be invented.
-      */}
-
-      {!hasProducts ? (
-        <section aria-labelledby="products-heading" className="pb-14 sm:pb-20">
-          <Container>
-            <SectionHeading
-              id="products-heading"
-              title="Featured laptops and offers"
-              description="New arrivals and price drops will appear here as stock is listed."
-            />
-            <div className="mt-8">
-              <CatalogueEmpty whatsappNumber={settings.whatsappNumber} />
-            </div>
-          </Container>
-        </section>
-      ) : null}
-
-      <RepairsPromo whatsappNumber={settings.whatsappNumber} />
+      <BrandShowcase summaries={summaries} />
       <WhyCoral />
       <ReviewsInvite whatsappNumber={settings.whatsappNumber} />
+      <RepairsPromo whatsappNumber={settings.whatsappNumber} />
       <VisitUs settings={settings} />
     </>
   );

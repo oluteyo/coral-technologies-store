@@ -98,6 +98,8 @@ export type CatalogScope = {
   department?: DepartmentSlug;
   /** A subcategory of that department, e.g. "macbooks". */
   sub?: string;
+  /** Only genuine price drops: a higher earlier price was entered for the product. */
+  deals?: boolean;
 };
 
 const textArray = (values: string[]) => sql`array[${sql.join(values.map((v) => sql`${v}`), sql`, `)}]::text[]`;
@@ -130,6 +132,7 @@ function scopeConditions(scope: CatalogScope): SQL[] {
     ...(scope.categorySlug ? [eq(categories.slug, scope.categorySlug)] : []),
     ...(scope.excludeCategorySlug ? [sql`${categories.slug} <> ${scope.excludeCategorySlug}`] : []),
   ];
+  if (scope.deals) c.push(sql`${products.compareAtPriceKes} > ${products.priceKes}`);
   const d = departmentOf(scope);
   if (d) {
     c.push(inArray(categories.kind, d.kinds));

@@ -2,7 +2,8 @@
 
 import Image, { type ImageLoaderProps } from "next/image";
 import { useState } from "react";
-import { Cable, Laptop, Monitor, MonitorSmartphone, Package, PcCase, Router, Smartphone, Speaker, Tablet, Tv, type LucideIcon } from "lucide-react";
+import { Package } from "lucide-react";
+import { kindIcons } from "./kind-icons";
 import type { CategoryKind } from "@/lib/catalog/kinds";
 
 type Props = {
@@ -18,19 +19,6 @@ type Props = {
   compact?: boolean;
 };
 
-const icons: Record<CategoryKind, LucideIcon> = {
-  laptop: Laptop,
-  phone: Smartphone,
-  tablet: Tablet,
-  desktop: PcCase,
-  aio: MonitorSmartphone,
-  monitor: Monitor,
-  tv: Tv,
-  audio: Speaker,
-  accessory: Cable,
-  networking: Router,
-  other: Package,
-};
 
 /**
  * Shown when a product has no photo yet, or its photo can't be loaded.
@@ -38,7 +26,7 @@ const icons: Record<CategoryKind, LucideIcon> = {
  * shop's colours with an icon for the kind of product.
  */
 export function ProductPlaceholder({ alt, kind = "other", compact = false, className = "" }: Pick<Props, "alt" | "kind" | "compact" | "className">) {
-  const Icon = icons[kind] ?? Package;
+  const Icon = kindIcons[kind] ?? Package;
   return (
     <div
       role="img"

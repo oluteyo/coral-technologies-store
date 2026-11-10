@@ -5,6 +5,7 @@ import { availabilityLabels, availabilityOf, conditionLabel, discountPercent, fo
 import type { ProductCardData } from "@/server/catalog";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { ProductImage } from "./product-image";
+import { Rail } from "./rail";
 
 /**
  * A product in a grid or rail. Every card has the same proportions: a 1:1
@@ -118,15 +119,15 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
 /** A sideways-scrolling row of cards (homepage, related products). */
 export function ProductRail({ products, label }: { products: ProductCardData[]; label: string }) {
   return (
-    <ul
-      aria-label={label}
-      className="rail -mx-4 auto-cols-[minmax(11rem,46%)] gap-3 px-4 pb-2 sm:mx-0 sm:auto-cols-[minmax(13rem,31%)] sm:gap-4 sm:px-0 lg:auto-cols-[calc((100%-3*1rem)/4)] xl:auto-cols-[calc((100%-4*1rem)/5)]"
+    <Rail
+      label={label}
+      className="-mx-4 auto-cols-[minmax(10.5rem,46%)] gap-3 px-4 pb-2 sm:mx-0 sm:auto-cols-[minmax(13rem,31%)] sm:gap-4 sm:px-0 lg:auto-cols-[calc((100%-3*1rem)/4)] xl:auto-cols-[calc((100%-4*1rem)/5)]"
     >
       {products.map((p) => (
-        <li key={p.id} className="min-w-0">
+        <li key={p.id} className="min-w-0 py-1">
           <ProductCard product={p} />
         </li>
       ))}
-    </ul>
+    </Rail>
   );
 }
