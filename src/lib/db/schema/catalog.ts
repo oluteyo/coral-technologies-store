@@ -52,7 +52,7 @@ export const categories = pgTable(
     check("categories_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     check(
       "categories_kind_valid",
-      sql`${t.kind} IN ('laptop', 'phone', 'desktop', 'tablet', 'monitor', 'accessory', 'networking', 'other')`,
+      sql`${t.kind} IN ('laptop', 'phone', 'desktop', 'tablet', 'monitor', 'tv', 'audio', 'accessory', 'networking', 'other')`,
     ),
   ],
 );

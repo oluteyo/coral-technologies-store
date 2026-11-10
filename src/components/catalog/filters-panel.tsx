@@ -30,8 +30,13 @@ export function FiltersPanel({
 }) {
   const stockedBrands = facets.brands.filter((b) => b.count > 0 || filters.brand.includes(b.value));
   const otherBrands = facets.brands.filter((b) => !stockedBrands.includes(b));
-  // Processor generation, SSD/HDD and 2-in-1 only make sense for computers.
-  const computers = scope.categorySlug !== PHONES_CATEGORY;
+  // Processor, generation, SSD/HDD and 2-in-1 only make sense for computers;
+  // RAM and storage for computers, phones and tablets. TVs, sound bars,
+  // monitors and accessories get brand, price and condition only.
+  // (No kind = the whole shop or a brand page: show everything.)
+  const kind = scope.kind ?? (scope.categorySlug === PHONES_CATEGORY ? "phone" : undefined);
+  const computers = !kind || kind === "laptop" || kind === "desktop";
+  const memory = computers || kind === "phone" || kind === "tablet";
   const priceHref = (min?: number, max?: number) => action + filtersToQuery({ ...filters, min, max, page: 1 });
 
   return (
@@ -94,8 +99,12 @@ export function FiltersPanel({
         {computers && facets.generations.length ? (
           <Group legend="Processor generation" name="gen" options={facets.generations} selected={filters.gen.map(String)} />
         ) : null}
-        <Group legend="RAM" name="ram" options={facets.ram} selected={filters.ram.map(String)} />
-        <Group legend={computers ? "Storage size" : "Storage"} name="storage" options={facets.storage} selected={filters.storage.map(String)} />
+        {memory ? (
+          <>
+            <Group legend="RAM" name="ram" options={facets.ram} selected={filters.ram.map(String)} />
+            <Group legend={computers ? "Storage size" : "Storage"} name="storage" options={facets.storage} selected={filters.storage.map(String)} />
+          </>
+        ) : null}
         {computers ? (
           <>
             <Group legend="Storage type" name="storageType" options={facets.storageTypes} selected={filters.storageType} />

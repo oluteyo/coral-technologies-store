@@ -4,6 +4,8 @@
  * - Business laptops: processor (with generation), RAM, storage, screen size.
  * - Gaming laptops: processor, graphics card (with VRAM), RAM, storage, refresh rate.
  * - Phones: RAM and storage, screen size, main camera, battery.
+ * - TVs: screen size, resolution, panel type, smart system.
+ * - Sound bars: channels, total power, subwoofer, Dolby Atmos.
  * - Tablets, desktops, monitors, accessories, networking: their own short lists.
  *
  * Only values the shop has actually entered are shown. Nothing is guessed:
@@ -131,6 +133,22 @@ export function cardSpecs(p: CardSpecInput): CardSpec[] {
       break;
     case "monitor":
       list = [s("screen", "Screen", screenText(p)), s("resolution", "Resolution", str(a.resolution)), s("refresh", "Refresh rate", str(a.refreshRate)), s("panel", "Panel", str(a.panelType))];
+      break;
+    case "tv":
+      list = [
+        s("screen", "Screen", screenText(p)),
+        s("resolution", "Resolution", str(a.resolution)),
+        s("panel", "Panel", str(a.panelType)),
+        s("smart", "Smart system", str(a.smartPlatform) || (a.smart === true ? "Smart TV" : "")),
+      ];
+      break;
+    case "audio":
+      list = [
+        s("channels", "Channels", str(a.channels) ? `${str(a.channels)} channel` : ""),
+        s("power", "Total power", a.totalPowerW ? `${a.totalPowerW} W` : ""),
+        s("subwoofer", "Subwoofer", str(a.subwoofer) && str(a.subwoofer) !== "None" ? `${str(a.subwoofer)} subwoofer` : ""),
+        s("atmos", "Dolby Atmos", a.dolbyAtmos === true ? "Dolby Atmos" : ""),
+      ];
       break;
     case "accessory":
       list = [s("type", "Type", str(a.accessoryType)), s("compat", "Works with", str(a.compatibility)), s("connection", "Connection", str(a.connection)), s("capacity", "Capacity", str(a.capacity))];

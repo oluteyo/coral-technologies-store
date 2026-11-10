@@ -4,6 +4,9 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { buttonClasses } from "@/components/ui/button";
 
+/** "Sound bars" → "sound bars", but "TVs" and "HP laptops" keep their capitals. */
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
 /**
  * Shown wherever products would appear but none do. It always gives the
  * customer a next step instead of an empty grid.
@@ -40,7 +43,7 @@ export function CatalogueEmpty({
     : query
     ? `Do you have "${query}" in stock?`
     : subject
-      ? `What ${subject.toLowerCase()} do you have in stock?`
+      ? `What ${lowerFirst(subject)} do you have in stock?`
       : `What ${noun}s do you have in stock?`;
 
   const title = brandRequest

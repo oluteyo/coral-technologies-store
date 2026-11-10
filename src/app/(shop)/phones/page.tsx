@@ -46,7 +46,7 @@ export default async function PhonesPage({ searchParams }: PageProps<"/phones">)
               <CatalogListing
                 searchParams={searchParams}
                 path="/phones"
-                scope={{ categorySlug: PHONES_CATEGORY }}
+                scope={{ categorySlug: PHONES_CATEGORY, kind: "phone" }}
                 subject="Phones"
                 noun="phone"
               />

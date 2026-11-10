@@ -2,7 +2,7 @@
 
 import Image, { type ImageLoaderProps } from "next/image";
 import { useState } from "react";
-import { Cable, Laptop, Monitor, Package, PcCase, Router, Smartphone, Tablet, type LucideIcon } from "lucide-react";
+import { Cable, Laptop, Monitor, Package, PcCase, Router, Smartphone, Speaker, Tablet, Tv, type LucideIcon } from "lucide-react";
 import type { CategoryKind } from "@/lib/catalog/kinds";
 
 type Props = {
@@ -24,6 +24,8 @@ const icons: Record<CategoryKind, LucideIcon> = {
   tablet: Tablet,
   desktop: PcCase,
   monitor: Monitor,
+  tv: Tv,
+  audio: Speaker,
   accessory: Cable,
   networking: Router,
   other: Package,
