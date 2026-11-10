@@ -22,15 +22,15 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default function OrderPage({ params }: PageProps<"/order/[token]">) {
+export default function OrderPage({ params, searchParams }: PageProps<"/order/[token]">) {
   return (
     <Suspense fallback={<OrderSkeleton />}>
-      <OrderDetails params={params} />
+      <OrderDetails params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["params"] }) {
+async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[token]">, "params" | "searchParams">) {
   // A customer's order is private and changes over time: always read it
   // fresh at request time, never prerender or cache it.
   await connection();
@@ -42,6 +42,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
   const message = buildOrderMessage(order, settings.addressLine);
   const whatsappUrl = buildWhatsAppUrl(settings.whatsappNumber, message);
   const isPending = order.status === "pending";
+  const opened = (await searchParams).whatsapp === "opened";
 
   return (
     <>
@@ -67,6 +68,11 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
               <h2 id="next-heading" className="font-wide text-xl font-extrabold text-brand-navy">
                 Send your order to us on WhatsApp
               </h2>
+              {opened ? (
+                <p className="mt-2 rounded-lg bg-mist px-3 py-2 text-sm text-brand-navy">
+                  WhatsApp opened in a new tab with your order. Press <strong>send</strong> there. If it didn&apos;t open, use the button below.
+                </p>
+              ) : null}
               <p className="mt-2 text-ink-muted">
                 We&apos;ve prepared the message. Tap the button, then press <strong className="text-ink">send</strong>{" "}
                 in WhatsApp. Opening WhatsApp alone doesn&apos;t send it.
@@ -192,7 +198,7 @@ function Detail({ label, value, wide }: { label: string; value: string; wide?: b
   return (
     <div className={`bg-surface p-4 ${wide ? "sm:col-span-2" : ""}`}>
       <dt className="text-xs font-medium text-ink-subtle">{label}</dt>
-      <dd className="mt-0.5 break-words text-ink">{value}</dd>
+      <dd className="mt-0.5 break-words whitespace-pre-line text-ink">{value}</dd>
     </div>
   );
 }

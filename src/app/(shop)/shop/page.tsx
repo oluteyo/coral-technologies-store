@@ -8,7 +8,7 @@ import { Container } from "@/components/ui/container";
 export const metadata: Metadata = {
   title: "Shop all products",
   description:
-    "Browse Dell, HP, Lenovo, Apple, Asus, Acer and other laptops, desktop computers and accessories at Coral Technologies, Mithoo Business Centre. Filter by price, processor, RAM and storage.",
+    "Laptops, smartphones, accessories, TVs, monitors, desktop and all-in-one computers and sound bars at Coral Technologies, Mithoo Business Centre. Prices in KES.",
   alternates: { canonical: "/shop" },
 };
 
@@ -17,7 +17,7 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
     <>
       <PageHeader
         title="All products"
-        description="Laptops, desktops and accessories from Coral Technologies."
+        description="Laptops, smartphones, accessories, TVs, monitors, desktops, all-in-ones and sound bars from Coral Technologies."
         crumbs={[{ href: "/shop", label: "Shop" }]}
       />
       <Container className="py-8 sm:py-12">

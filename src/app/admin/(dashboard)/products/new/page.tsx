@@ -7,6 +7,7 @@ import { KINDS } from "@/lib/catalog/specs";
 import { requireAdmin } from "@/server/admin/auth";
 import { emptyProduct, productCopyToForm } from "@/server/admin/product-defaults";
 import { getProductForEdit, listCategoriesForAdmin } from "@/server/admin/queries";
+import { SHOP_KINDS } from "@/config/departments";
 
 export const metadata: Metadata = { title: "Add product" };
 
@@ -25,7 +26,9 @@ export default function NewProductPage({ searchParams }: PageProps<"/admin/produ
 
 async function NewProduct({ searchParams }: Pick<PageProps<"/admin/products/new">, "searchParams">) {
   await requireAdmin("products:write");
-  const [categories, sp] = await Promise.all([listCategoriesForAdmin(), searchParams]);
+  const [all, sp] = await Promise.all([listCategoriesForAdmin(), searchParams]);
+  // Only categories in the shop's eight departments (networking, tablets and "other" are retired).
+  const categories = all.filter((c) => SHOP_KINDS.includes(c.kind));
   const from = typeof sp.from === "string" ? await getProductForEdit(sp.from) : null;
 
   if (from) {

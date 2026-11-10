@@ -7,6 +7,8 @@ import { buttonClasses } from "@/components/ui/button";
 import { cart } from "@/lib/cart/store";
 import { useCartDetails, type CartRow } from "@/lib/cart/use-cart-details";
 import { conditionLabel, formatKes } from "@/lib/catalog/format";
+import { cardSpecs } from "@/lib/catalog/card-specs";
+import { wishlist } from "@/lib/wishlist/store";
 
 export function CartView() {
   const view = useCartDetails();
@@ -16,7 +18,7 @@ export function CartView() {
       <div className="mx-auto flex max-w-md flex-col items-center py-6 text-center">
         <ShoppingBag className="size-12 text-ink-subtle" aria-hidden="true" />
         <h2 className="mt-4 font-wide text-xl font-bold text-brand-navy">Your cart is empty</h2>
-        <p className="mt-2 text-ink-muted">Browse the shop to find a laptop, desktop or accessory.</p>
+        <p className="mt-2 text-ink-muted">Browse laptops, smartphones, TVs and more.</p>
         <Link href="/shop" className={buttonClasses("primary", "lg", "mt-6")}>
           Browse products
         </Link>
@@ -57,7 +59,7 @@ export function CartView() {
         ))}
       </ul>
 
-      <aside className="rounded-2xl border border-line bg-mist p-5 lg:sticky lg:top-40">
+      <aside className="rounded-2xl border border-line bg-paper p-5 lg:sticky lg:top-44">
         <h2 className="font-wide text-lg font-bold text-brand-navy">Summary</h2>
         <dl className="tabular mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
@@ -69,11 +71,15 @@ export function CartView() {
           <div className="flex justify-between gap-4">
             <dt className="text-ink-muted">Delivery</dt>
             <dd className="text-right text-ink">
-              {formatKes(view.deliveryFeeKes)}, or free collection
+              {view.deliveryFeeKes > 0 ? `${formatKes(view.deliveryFeeKes)}, or free store pickup` : "Free store pickup, or delivery confirmed on WhatsApp"}
             </dd>
           </div>
         </dl>
-        <p className="mt-2 text-xs text-ink-muted">You choose delivery or collection at checkout.</p>
+        <div className="mt-3 flex justify-between border-t border-line pt-3 text-base">
+          <span className="font-bold text-brand-navy">Total before delivery</span>
+          <span className="tabular font-extrabold text-brand-navy">{formatKes(view.subtotalKes)}</span>
+        </div>
+        <p className="mt-2 text-xs text-ink-muted">You choose store pickup or delivery at checkout. Prices and stock are checked again when you order.</p>
 
         {view.hasIssues ? (
           <p role="alert" className="mt-4 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
@@ -85,12 +91,12 @@ export function CartView() {
         {view.hasIssues || view.itemCount === 0 ? (
           <span
             aria-disabled="true"
-            className={buttonClasses("primary", "lg", "mt-5 w-full cursor-not-allowed opacity-50")}
+            className={buttonClasses("dark", "lg", "mt-5 w-full cursor-not-allowed opacity-50")}
           >
             Proceed to checkout
           </span>
         ) : (
-          <Link href="/checkout" className={buttonClasses("primary", "lg", "mt-5 w-full")}>
+          <Link href="/checkout" className={buttonClasses("dark", "lg", "mt-5 w-full")}>
             Proceed to checkout
           </Link>
         )}
@@ -137,11 +143,24 @@ function CartItem({ row }: { row: CartRow }) {
                 <Link href={`/product/${product.slug}`} className="font-semibold text-brand-navy hover:underline">
                   {product.name}
                 </Link>
+                {cardSpecs(product).length ? (
+                  <p className="mt-0.5 text-xs text-ink-muted">{cardSpecs(product).slice(0, 3).map((x) => x.text).join(" · ")}</p>
+                ) : null}
               </>
             ) : (
               <p className="font-semibold text-ink-muted">Item no longer available</p>
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (!wishlist.has(line.productId)) wishlist.toggle(line.productId);
+              cart.remove(line.productId);
+            }}
+            className="hidden h-9 shrink-0 items-center rounded-full px-3 text-xs font-semibold text-brand-blue hover:bg-mist sm:flex"
+          >
+            Save for later
+          </button>
           <button
             type="button"
             onClick={() => cart.remove(line.productId)}
@@ -160,7 +179,7 @@ function CartItem({ row }: { row: CartRow }) {
 
         {product && issue !== "sold_out" ? (
           <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
-            <div className="flex items-center rounded-lg border border-line bg-surface" role="group" aria-label={`Quantity of ${product.name}`}>
+            <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label={`Quantity of ${product.name}`}>
               <button
                 type="button"
                 onClick={() => cart.setQuantity(line.productId, line.quantity - 1)}

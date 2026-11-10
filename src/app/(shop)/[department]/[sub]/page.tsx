@@ -27,17 +27,13 @@ export async function generateMetadata({ params }: PageProps<"/[department]/[sub
 }
 
 /** A section of a department, e.g. /laptops/macbooks or /smartphones/iphone. */
-export default function SubcategoryPage({ params, searchParams }: PageProps<"/[department]/[sub]">) {
-  return (
-    <Suspense fallback={<CollectionSkeleton />}>
-      <Content params={params} searchParams={searchParams} />
-    </Suspense>
-  );
-}
-
-async function Content({ params, searchParams }: Pick<PageProps<"/[department]/[sub]">, "params" | "searchParams">) {
+export default async function SubcategoryPage({ params, searchParams }: PageProps<"/[department]/[sub]">) {
   const { department, sub } = await params;
   const found = find(department, sub);
   if (!found) notFound();
-  return <DepartmentView department={found.d} sub={found.s} searchParams={searchParams} />;
+  return (
+    <Suspense fallback={<CollectionSkeleton />}>
+      <DepartmentView department={found.d} sub={found.s} searchParams={searchParams} />
+    </Suspense>
+  );
 }

@@ -12,6 +12,8 @@ import { CATALOG_TAG } from "@/server/catalog";
 import { violates } from "@/server/db-errors";
 import { STORE_SETTINGS_TAG } from "@/server/store-settings";
 import { CATEGORY_KINDS } from "@/lib/catalog/kinds";
+import { SHOP_KINDS } from "@/config/departments";
+import { BANNER_FOLDER, getUploadedImage, MAX_UPLOAD_BYTES, signProductUpload } from "@/lib/storage/cloudinary-admin";
 
 // --------------------------------------------------------------- categories
 
@@ -34,6 +36,14 @@ const categorySchema = z.object({
 export async function saveCategory(input: unknown) {
   return adminAction("categories:write", categorySchema, input, async (v) => {
     const db = getDb();
+    // The shop sells eight departments; networking, tablets and "other" are retired.
+    // An existing category may keep its old kind (so it can still be edited or hidden),
+    // but no category can be switched on with a retired kind.
+    if (!SHOP_KINDS.includes(v.kind)) {
+      const current = v.id ? await db.query.categories.findFirst({ where: (c, { eq }) => eq(c.id, v.id!), columns: { kind: true } }) : undefined;
+      if (current?.kind !== v.kind) throw new ActionError("Choose one of the shop's departments for this category.");
+      if (v.isActive) throw new ActionError("This kind of category is no longer sold in the shop, so it can't be shown. Change what's in it first.");
+    }
     const values = {
       name: v.name,
       slug: v.slug || slugify(v.name),
@@ -116,6 +126,71 @@ export async function saveSettings(input: unknown) {
       return { ok: true, message: "Settings saved. The shop shows them straight away." };
     },
   );
+}
+
+// --------------------------------------------------------------------- hero
+
+/** Internal links only ("/laptops", "/deals"), never another website. */
+const internalHref = z
+  .string()
+  .trim()
+  .max(200)
+  .refine((v) => v === "" || /^\/([^/\\]|$)[^\s]*$/.test(v), "Use a page on this site, starting with / (e.g. /laptops)");
+
+export async function saveHero(input: unknown) {
+  return adminAction(
+    "settings:write",
+    z.object({
+      heroTitle: optionalText(80),
+      heroText: optionalText(200),
+      heroPrimaryLabel: optionalText(30),
+      heroPrimaryHref: internalHref,
+      heroSecondaryLabel: optionalText(30),
+      heroSecondaryHref: internalHref,
+      heroImageAlt: optionalText(150),
+      /** "" removes the photo; otherwise the Cloudinary ID of a just-uploaded banner. */
+      heroImagePublicId: z.string().max(200),
+    }),
+    input,
+    async (v) => {
+      let publicId: string | null = null;
+      if (v.heroImagePublicId) {
+        const current = await getDb().query.storeSettings.findFirst({ columns: { heroImagePublicId: true } });
+        if (current?.heroImagePublicId === v.heroImagePublicId) publicId = v.heroImagePublicId;
+        else {
+          const img = await getUploadedImage(v.heroImagePublicId, BANNER_FOLDER);
+          if (!img) throw new ActionError("Cloudinary doesn't have that photo. Try uploading it again.");
+          publicId = img.publicId;
+        }
+      }
+      const r = await getDb()
+        .update(storeSettings)
+        .set({
+          heroTitle: v.heroTitle,
+          heroText: v.heroText,
+          heroPrimaryLabel: v.heroPrimaryLabel,
+          heroPrimaryHref: v.heroPrimaryHref || null,
+          heroSecondaryLabel: v.heroSecondaryLabel,
+          heroSecondaryHref: v.heroSecondaryHref || null,
+          heroImagePublicId: publicId,
+          heroImageAlt: v.heroImageAlt,
+        })
+        .where(eq(storeSettings.singleton, true))
+        .returning({ id: storeSettings.id });
+      if (!r.length) throw new ActionError("Shop settings are missing from the database.");
+      updateTag(STORE_SETTINGS_TAG);
+      refresh();
+      return { ok: true, message: "Homepage banner saved. Empty fields use the standard wording." };
+    },
+  );
+}
+
+export async function getHeroUploadSignature(input: unknown) {
+  return adminAction("settings:write", z.object({}), input ?? {}, async () => {
+    const signature = signProductUpload(BANNER_FOLDER);
+    if (!signature) throw new ActionError("Photo uploads aren't set up yet (Cloudinary API key missing).");
+    return { ok: true, data: { ...signature, maxBytes: MAX_UPLOAD_BYTES } };
+  });
 }
 
 // --------------------------------------------------------------- promotions

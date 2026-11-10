@@ -3,39 +3,89 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertTriangle, Loader2, ShoppingBag, Store, Truck } from "lucide-react";
+import { AlertTriangle, Check, ChevronLeft, Loader2, Lock, ShoppingBag, Store, Truck } from "lucide-react";
 import { placeOrder } from "@/app/actions/orders";
+import { ProductImage } from "@/components/catalog/product-image";
 import { buttonClasses } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cart } from "@/lib/cart/store";
 import { useCartDetails } from "@/lib/cart/use-cart-details";
-import { formatKes } from "@/lib/catalog/format";
-import { checkoutDetailsSchema, type CheckoutDetails } from "@/lib/orders/checkout-schema";
+import { cardSpecs } from "@/lib/catalog/card-specs";
+import { conditionLabel, formatKes } from "@/lib/catalog/format";
+import { checkoutDetailsSchema, deliveryAddressLine, KENYAN_COUNTIES, type CheckoutDetails } from "@/lib/orders/checkout-schema";
 
-export function CheckoutForm({ shopAddress }: { shopAddress: string }) {
+export type SavedAddress = {
+  id: string;
+  label: string;
+  county: string;
+  town: string;
+  area: string;
+  building: string | null;
+  directions: string | null;
+  isDefault: boolean;
+};
+
+const STEPS = [
+  { title: "Your details", fields: ["fullName", "phone", "email"] },
+  { title: "Delivery method", fields: ["fulfilment", "county", "town", "area", "building", "directions", "instructions"] },
+  { title: "Review and place order", fields: [] },
+] as const satisfies readonly { title: string; fields: readonly FieldPath<CheckoutDetails>[] }[];
+
+/**
+ * WhatsApp-first checkout in three steps: details, delivery method, review.
+ *
+ * "Place order on WhatsApp" first saves the order on the server (details
+ * checked again, prices recalculated, stock checked, a reference created,
+ * the order and its items saved as pending confirmation). Only then is
+ * WhatsApp opened with a message built from the saved order, and the
+ * confirmation page shown. Nothing is paid here, and opening WhatsApp
+ * doesn't complete the order.
+ */
+export function CheckoutForm({
+  shopAddress,
+  customer,
+  addresses = [],
+}: {
+  shopAddress: string;
+  /** Signed-in customers: their saved name, phone and email. */
+  customer?: { name: string; phone: string; email: string };
+  addresses?: SavedAddress[];
+}) {
   const view = useCartDetails();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [saveAddress, setSaveAddress] = useState(false);
   // Set synchronously on the first click, so fast double-clicks can't send
   // the order twice before React re-renders the disabled button.
   const submitting = useRef(false);
+  const top = useRef<HTMLDivElement>(null);
+  const preferred = addresses.find((a) => a.isDefault) ?? addresses[0];
 
   const {
     register,
     handleSubmit,
     setError,
+    setValue,
+    trigger,
     control,
+    getValues,
     formState: { errors },
   } = useForm<CheckoutDetails>({
     resolver: zodResolver(checkoutDetailsSchema),
     defaultValues: {
-      fullName: "",
-      phone: "",
-      email: "",
-      fulfilment: "delivery",
-      deliveryLocation: "",
+      fullName: customer?.name ?? "",
+      phone: customer?.phone ?? "",
+      email: customer?.email ?? "",
+      fulfilment: "collection",
+      county: (preferred?.county as CheckoutDetails["county"]) ?? "",
+      town: preferred?.town ?? "",
+      area: preferred?.area ?? "",
+      building: preferred?.building ?? "",
+      directions: preferred?.directions ?? "",
       instructions: "",
       website: "",
     },
@@ -43,6 +93,7 @@ export function CheckoutForm({ shopAddress }: { shopAddress: string }) {
   });
 
   const fulfilment = useWatch({ control, name: "fulfilment" });
+  const values = useWatch({ control });
   const deliveryFee = fulfilment === "delivery" ? view.deliveryFeeKes : 0;
   const total = view.subtotalKes + deliveryFee;
 
@@ -68,14 +119,10 @@ export function CheckoutForm({ shopAddress }: { shopAddress: string }) {
       <div className="rounded-2xl border border-line p-6">
         <p className="flex items-center gap-2 font-semibold text-brand-navy">
           <AlertTriangle className="size-5 text-amber-700" aria-hidden="true" />
-          {view.status === "error"
-            ? "We couldn't load current prices for your cart."
-            : "Some items in your cart need attention."}
+          {view.status === "error" ? "We couldn't load current prices for your cart." : "Some items in your cart need attention."}
         </p>
         <p className="mt-1 text-ink-muted">
-          {view.status === "error"
-            ? "Check your connection and try again."
-            : "An item has sold out or has less stock than your cart asks for."}
+          {view.status === "error" ? "Check your connection and try again." : "An item has sold out or has less stock than your cart asks for."}
         </p>
         <Link href="/cart" className={buttonClasses("primary", "md", "mt-4")}>
           Review your cart
@@ -84,26 +131,56 @@ export function CheckoutForm({ shopAddress }: { shopAddress: string }) {
     );
   }
 
+  const goTo = (n: number) => {
+    setStep(n);
+    setFormError(null);
+    requestAnimationFrame(() => {
+      top.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      top.current?.querySelector<HTMLElement>("[data-step-heading]")?.focus();
+    });
+  };
+
+  const next = async () => {
+    const ok = await trigger([...STEPS[step].fields]);
+    if (ok) goTo(step + 1);
+  };
+
   const placeValidOrder = (details: CheckoutDetails) => {
     setFormError(null);
+    // Open the WhatsApp tab now, while the click still counts as the
+    // customer's action (browsers block tabs opened later). It is pointed at
+    // WhatsApp only after the order has been saved.
+    const tab = window.open("", "_blank");
     startTransition(async () => {
       try {
         const result = await placeOrder({
           details,
           lines: view.rows.map((r) => ({ productId: r.line.productId, quantity: r.line.quantity })),
           expectedTotalKes: total,
+          saveAddress: saveAddress && details.fulfilment === "delivery",
         });
         if (result.ok) {
           cart.clear();
-          router.replace(`/order/${result.accessToken}`);
+          if (tab) {
+            tab.opener = null;
+            tab.location.href = result.whatsappUrl;
+          }
+          router.replace(`/order/${result.accessToken}${tab ? "?whatsapp=opened" : ""}`);
           return; // stay locked while the confirmation page opens
         }
+        tab?.close();
         setFormError(result.message);
+        let firstStep = -1;
         for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
-          if (message) setError(field as keyof CheckoutDetails, { message });
+          if (!message) continue;
+          setError(field as keyof CheckoutDetails, { message });
+          const s = STEPS.findIndex((x) => (x.fields as readonly string[]).includes(field));
+          if (s >= 0 && (firstStep < 0 || s < firstStep)) firstStep = s;
         }
+        if (firstStep >= 0) setStep(firstStep);
         if (result.refresh) view.reload();
       } catch {
+        tab?.close();
         setFormError("We couldn't reach the shop's system. Check your connection and try again.");
       }
       submitting.current = false;
@@ -112,118 +189,254 @@ export function CheckoutForm({ shopAddress }: { shopAddress: string }) {
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (step < STEPS.length - 1) {
+      void next();
+      return;
+    }
     if (submitting.current) return;
     submitting.current = true;
-    void handleSubmit(placeValidOrder, () => {
-      submitting.current = false; // invalid form: let the customer fix it and retry
+    void handleSubmit(placeValidOrder, (errs) => {
+      submitting.current = false; // invalid form: show the step with the problem
+      const s = STEPS.findIndex((x) => (x.fields as readonly string[]).some((f) => f in errs));
+      if (s >= 0) goTo(s);
     })(e);
+  };
+
+  const applyAddress = (a: SavedAddress) => {
+    setValue("county", a.county as CheckoutDetails["county"], { shouldValidate: true });
+    setValue("town", a.town, { shouldValidate: true });
+    setValue("area", a.area, { shouldValidate: true });
+    setValue("building", a.building ?? "");
+    setValue("directions", a.directions ?? "");
   };
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
-      <div className="space-y-8">
-        <fieldset className="space-y-4">
-          <legend className="font-wide text-lg font-bold text-brand-navy">Your details</legend>
-          <Field label="Full name" error={errors.fullName?.message} id="fullName">
-            {(a11y) => (
-              <input
-                {...a11y}
-                id="fullName"
-                autoComplete="name"
-                {...register("fullName")}
-                className={inputClass(errors.fullName)}
-              />
-            )}
-          </Field>
-          <Field
-            label="Phone number"
-            hint="We'll use this to confirm your order."
-            error={errors.phone?.message}
-            id="phone"
-          >
-            {(a11y) => (
-              <input
-                {...a11y}
-                id="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="0712 345 678"
-                {...register("phone")}
-                className={inputClass(errors.phone)}
-              />
-            )}
-          </Field>
-          <Field label="Email (optional)" error={errors.email?.message} id="email">
-            {(a11y) => (
-              <input
-                {...a11y}
-                id="email"
-                type="email"
-                autoComplete="email"
-                {...register("email")}
-                className={inputClass(errors.email)}
-              />
-            )}
-          </Field>
-        </fieldset>
+      <div ref={top} className="scroll-mt-44 min-w-0">
+        <ol className="mb-6 grid grid-cols-3 gap-2" aria-label="Checkout steps">
+          {STEPS.map((s, i) => {
+            const done = i < step;
+            const current = i === step;
+            return (
+              <li key={s.title}>
+                <button
+                  type="button"
+                  disabled={i > step}
+                  onClick={() => goTo(i)}
+                  aria-current={current ? "step" : undefined}
+                  className="group flex w-full flex-col gap-2 text-left disabled:cursor-default"
+                >
+                  <span className={`h-1 rounded-full ${done || current ? "bg-brand-navy-deep" : "bg-line"}`} />
+                  <span className={`flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${current ? "text-brand-navy-deep" : done ? "text-ink-muted group-hover:text-brand-blue" : "text-ink-subtle"}`}>
+                    {done ? <Check className="size-3.5" aria-hidden="true" /> : <span className="tabular">{i + 1}.</span>}
+                    <span className={current ? "" : "hidden sm:inline"}>{s.title}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
 
-        <fieldset>
-          <legend className="font-wide text-lg font-bold text-brand-navy">Delivery or collection</legend>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Choice value="delivery" register={register} checked={fulfilment === "delivery"} icon={<Truck className="size-5" aria-hidden="true" />}
-              title="Delivery" detail={formatKes(view.deliveryFeeKes)} />
-            <Choice value="collection" register={register} checked={fulfilment === "collection"} icon={<Store className="size-5" aria-hidden="true" />}
-              title="Collect from the shop" detail="Free" />
+        <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
+          <h2 data-step-heading tabIndex={-1} className="font-wide text-xl font-extrabold text-brand-navy-deep focus:outline-none">
+            {STEPS[step].title}
+          </h2>
+
+          {/* Step 1 */}
+          <div className={step === 0 ? "mt-5 space-y-4" : "hidden"}>
+            <Field label="Full name" error={errors.fullName?.message} id="fullName">
+              {(a11y) => <input {...a11y} id="fullName" autoComplete="name" {...register("fullName")} className={inputClass(errors.fullName)} />}
+            </Field>
+            <Field label="Phone number" hint="A Kenyan mobile number. We use it to confirm your order." error={errors.phone?.message} id="phone">
+              {(a11y) => (
+                <input {...a11y} id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" {...register("phone")} className={inputClass(errors.phone)} />
+              )}
+            </Field>
+            <Field label="Email address (optional)" error={errors.email?.message} id="email">
+              {(a11y) => <input {...a11y} id="email" type="email" autoComplete="email" {...register("email")} className={inputClass(errors.email)} />}
+            </Field>
+            {!customer ? (
+              <p className="text-sm text-ink-muted">
+                No account needed.{" "}
+                <Link href="/account/login?next=/checkout" className="font-semibold text-brand-blue hover:underline">
+                  Sign in
+                </Link>{" "}
+                to save your orders and addresses.
+              </p>
+            ) : null}
           </div>
-          {fulfilment === "delivery" ? (
-            <div className="mt-4">
-              <Field
-                label="Delivery location"
-                hint="Area, building or landmark."
-                error={errors.deliveryLocation?.message}
-                id="deliveryLocation"
-              >
-                {(a11y) => (
-                  <input
-                    {...a11y}
-                    id="deliveryLocation"
-                    autoComplete="street-address"
-                    placeholder="e.g. Westlands, Nairobi"
-                    {...register("deliveryLocation")}
-                    className={inputClass(errors.deliveryLocation)}
-                  />
-                )}
+
+          {/* Step 2 */}
+          <div className={step === 1 ? "mt-5" : "hidden"}>
+            <fieldset>
+              <legend className="sr-only">Store pickup or delivery</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Choice value="collection" register={register} checked={fulfilment === "collection"} icon={<Store className="size-5" aria-hidden="true" />} title="Store pickup" detail="Free" />
+                <Choice
+                  value="delivery"
+                  register={register}
+                  checked={fulfilment === "delivery"}
+                  icon={<Truck className="size-5" aria-hidden="true" />}
+                  title="Delivery"
+                  detail={view.deliveryFeeKes > 0 ? formatKes(view.deliveryFeeKes) : "Cost confirmed on WhatsApp"}
+                />
+              </div>
+            </fieldset>
+
+            {fulfilment === "collection" ? (
+              <div className="mt-5 rounded-xl bg-paper p-4 text-sm">
+                <p className="font-semibold text-brand-navy">Coral Technologies</p>
+                <p className="mt-0.5 text-ink-muted">{shopAddress}</p>
+                <p className="mt-2 text-ink-muted">We&apos;ll tell you on WhatsApp when your order is ready to collect.</p>
+              </div>
+            ) : (
+              <div className="mt-5 space-y-4">
+                {addresses.length ? (
+                  <div>
+                    <p className="text-sm font-medium text-ink">Your saved addresses</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {addresses.map((a) => (
+                        <li key={a.id}>
+                          <button type="button" onClick={() => applyAddress(a)} className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-brand-navy hover:border-brand-navy">
+                            {a.label}: {a.area}, {a.town}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="County" error={errors.county?.message} id="county">
+                    {(a11y) => (
+                      <select {...a11y} id="county" autoComplete="address-level1" {...register("county")} className={inputClass(errors.county)}>
+                        <option value="">Choose your county</option>
+                        {KENYAN_COUNTIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </Field>
+                  <Field label="Town" error={errors.town?.message} id="town">
+                    {(a11y) => <input {...a11y} id="town" autoComplete="address-level2" placeholder="e.g. Nairobi" {...register("town")} className={inputClass(errors.town)} />}
+                  </Field>
+                  <Field label="Estate or area" error={errors.area?.message} id="area">
+                    {(a11y) => <input {...a11y} id="area" autoComplete="address-level3" placeholder="e.g. Westlands" {...register("area")} className={inputClass(errors.area)} />}
+                  </Field>
+                  <Field label="Building or street (optional)" error={errors.building?.message} id="building">
+                    {(a11y) => <input {...a11y} id="building" autoComplete="address-line1" placeholder="e.g. Mpaka Road, Block B" {...register("building")} className={inputClass(errors.building)} />}
+                  </Field>
+                </div>
+                <Field label="Additional directions (optional)" hint="A landmark or gate colour helps the rider find you." error={errors.directions?.message} id="directions">
+                  {(a11y) => <textarea {...a11y} id="directions" rows={2} {...register("directions")} className={`${inputClass(errors.directions)} h-auto py-2.5`} />}
+                </Field>
+                {customer ? (
+                  <label className="flex items-center gap-2 text-sm text-ink">
+                    <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} className="size-4 accent-brand-blue" />
+                    Save this address to my account
+                  </label>
+                ) : null}
+                <p className="text-sm text-ink-muted">
+                  {view.deliveryFeeKes > 0
+                    ? `Delivery fee: ${formatKes(view.deliveryFeeKes)}. We confirm the delivery time with you on WhatsApp.`
+                    : "We confirm the delivery cost and time with you on WhatsApp before you pay."}
+                </p>
+              </div>
+            )}
+
+            <div className="mt-5">
+              <Field label="Order notes (optional)" error={errors.instructions?.message} id="instructions">
+                {(a11y) => <textarea {...a11y} id="instructions" rows={2} {...register("instructions")} className={`${inputClass(errors.instructions)} h-auto py-2.5`} />}
               </Field>
             </div>
-          ) : (
-            <p className="mt-4 rounded-lg bg-mist px-4 py-3 text-sm text-ink-muted">
-              Collect from {shopAddress} once we&apos;ve confirmed your order.
+          </div>
+
+          {/* Step 3 */}
+          {step === 2 ? (
+            <div className="mt-5 space-y-5">
+              <ul className="divide-y divide-line rounded-xl border border-line" aria-label="Items">
+                {view.rows.map((r) => {
+                  const p = r.product;
+                  if (!p) return null;
+                  const variant = cardSpecs(p).slice(0, 3).map((x) => x.text).join(" · ");
+                  return (
+                    <li key={r.line.productId} className="flex gap-3 p-3">
+                      <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-paper">
+                        <ProductImage baseUrl={p.image?.baseUrl} publicId={p.image?.publicId} alt="" sizes="64px" kind={p.category.kind} compact className="p-1.5 mix-blend-multiply" />
+                      </span>
+                      <span className="min-w-0 flex-1 text-sm">
+                        <span className="block font-semibold text-brand-navy">{p.name}</span>
+                        {variant ? <span className="block text-xs text-ink-muted">{variant}</span> : null}
+                        <span className="mt-0.5 block text-xs text-ink-subtle">
+                          {[conditionLabel(p.condition), `Qty ${r.line.quantity}`, `${formatKes(p.priceKes)} each`].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      <span className="tabular shrink-0 text-sm font-bold text-brand-navy">{formatKes(r.lineTotalKes)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <dl className="grid gap-px overflow-hidden rounded-xl border border-line bg-line text-sm sm:grid-cols-2">
+                <Review label="Name" value={values.fullName ?? ""} onEdit={() => goTo(0)} />
+                <Review label="Phone" value={values.phone ?? ""} onEdit={() => goTo(0)} />
+                {values.email ? <Review label="Email" value={values.email} onEdit={() => goTo(0)} /> : null}
+                <Review
+                  label={fulfilment === "delivery" ? "Delivery to" : "Store pickup"}
+                  value={fulfilment === "delivery" ? deliveryAddressLine(getValues()) : shopAddress}
+                  onEdit={() => goTo(1)}
+                />
+                {fulfilment === "delivery" && values.directions ? <Review label="Directions" value={values.directions} onEdit={() => goTo(1)} /> : null}
+                {values.instructions ? <Review label="Notes" value={values.instructions} onEdit={() => goTo(1)} /> : null}
+              </dl>
+            </div>
+          ) : null}
+
+          {/* Honeypot: hidden from people and screen readers. */}
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label htmlFor="website">Leave this empty</label>
+            <input id="website" tabIndex={-1} autoComplete="off" {...register("website")} />
+          </div>
+
+          {formError ? (
+            <p role="alert" className="mt-5 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {formError}
             </p>
-          )}
-        </fieldset>
+          ) : null}
 
-        <Field label="Additional instructions (optional)" error={errors.instructions?.message} id="instructions">
-          {(a11y) => (
-            <textarea
-              {...a11y}
-              id="instructions"
-              rows={3}
-              {...register("instructions")}
-              className={`${inputClass(errors.instructions)} h-auto py-2.5`}
-            />
-          )}
-        </Field>
-
-        {/* Honeypot: hidden from people and screen readers. */}
-        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-          <label htmlFor="website">Leave this empty</label>
-          <input id="website" tabIndex={-1} autoComplete="off" {...register("website")} />
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+            {step > 0 ? (
+              <button type="button" onClick={() => goTo(step - 1)} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-navy hover:text-brand-blue">
+                <ChevronLeft className="size-4" aria-hidden="true" /> Back
+              </button>
+            ) : (
+              <Link href="/cart" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-navy hover:text-brand-blue">
+                <ChevronLeft className="size-4" aria-hidden="true" /> Back to cart
+              </Link>
+            )}
+            {step < STEPS.length - 1 ? (
+              <button type="submit" className={buttonClasses("dark", "lg", "w-full sm:w-auto")}>
+                Continue
+              </button>
+            ) : (
+              <button type="submit" disabled={pending} className={buttonClasses("whatsapp", "lg", "w-full sm:w-auto")}>
+                {pending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <WhatsAppIcon />}
+                {pending ? "Saving your order…" : "Place order on WhatsApp"}
+              </button>
+            )}
+          </div>
+          {step === STEPS.length - 1 ? (
+            <p className="mt-3 text-xs leading-relaxed text-ink-muted">
+              Your order is saved with a reference first, then WhatsApp opens with the details. Press send in WhatsApp. Nothing is
+              paid now: we confirm availability, the total and payment with you.
+            </p>
+          ) : null}
         </div>
       </div>
 
-      <aside className="rounded-2xl border border-line bg-mist p-5 lg:sticky lg:top-40">
-        <h2 className="font-wide text-lg font-bold text-brand-navy">Your order</h2>
+      <aside className="rounded-2xl border border-line bg-paper p-5 lg:sticky lg:top-44">
+        <h2 className="font-wide text-lg font-bold text-brand-navy">Order summary</h2>
         <ul className="mt-4 space-y-3 text-sm">
           {view.rows.map((r) => (
             <li key={r.line.productId} className="flex justify-between gap-3">
@@ -240,7 +453,7 @@ export function CheckoutForm({ shopAddress }: { shopAddress: string }) {
             <dd className="text-ink">{formatKes(view.subtotalKes)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-ink-muted">{fulfilment === "delivery" ? "Delivery" : "Collection"}</dt>
+            <dt className="text-ink-muted">{fulfilment === "delivery" ? "Delivery" : "Store pickup"}</dt>
             <dd className="text-ink">{deliveryFee ? formatKes(deliveryFee) : "Free"}</dd>
           </div>
           <div className="flex justify-between border-t border-line pt-2 text-base">
@@ -248,21 +461,9 @@ export function CheckoutForm({ shopAddress }: { shopAddress: string }) {
             <dd className="font-extrabold text-brand-navy">{formatKes(total)}</dd>
           </div>
         </dl>
-
-        {formError ? (
-          <p role="alert" className="mt-4 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            {formError}
-          </p>
-        ) : null}
-
-        <button type="submit" disabled={pending} className={buttonClasses("primary", "lg", "mt-5 w-full")}>
-          {pending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : null}
-          {pending ? "Placing order…" : "Place order"}
-        </button>
-        <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-          Next, you&apos;ll send your order to us on WhatsApp. Nothing is paid now. We confirm
-          availability and the total with you first.
+        <p className="mt-4 flex gap-2 text-xs text-ink-muted">
+          <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+          Prices and stock are checked again when you place the order.
         </p>
       </aside>
     </form>
@@ -311,6 +512,20 @@ function Field({
   );
 }
 
+function Review({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  return (
+    <div className="flex items-start justify-between gap-3 bg-surface p-4">
+      <div className="min-w-0">
+        <dt className="text-xs font-medium text-ink-subtle">{label}</dt>
+        <dd className="mt-0.5 break-words text-ink">{value}</dd>
+      </div>
+      <button type="button" onClick={onEdit} className="shrink-0 text-xs font-semibold text-brand-blue hover:underline" aria-label={`Change ${label.toLowerCase()}`}>
+        Change
+      </button>
+    </div>
+  );
+}
+
 function Choice({
   value,
   register,
@@ -328,12 +543,12 @@ function Choice({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${
-        checked ? "border-brand-blue bg-brand-blue-soft" : "border-line bg-surface hover:border-brand-blue"
+      className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition-colors ${
+        checked ? "border-brand-navy-deep bg-paper" : "border-line bg-surface hover:border-brand-navy/40"
       }`}
     >
-      <input type="radio" value={value} {...register("fulfilment")} className="size-4 accent-brand-blue" />
-      <span className="text-brand-blue">{icon}</span>
+      <input type="radio" value={value} {...register("fulfilment")} className="size-4 accent-brand-navy" />
+      <span className="text-brand-navy">{icon}</span>
       <span className="flex-1">
         <span className="block font-semibold text-brand-navy">{title}</span>
         <span className="tabular block text-sm text-ink-muted">{detail}</span>

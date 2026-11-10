@@ -6,7 +6,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Notice } from "./notice";
 import { Badge, inputClass, labelClass } from "./ui";
 import { useAction } from "./use-action";
-import { categoryPath } from "@/config/departments";
+import { categoryPath, SHOP_KINDS } from "@/config/departments";
 import { CATEGORY_KINDS, type CategoryKind } from "@/lib/catalog/kinds";
 import { kindLabels } from "@/lib/catalog/specs";
 
@@ -80,7 +80,12 @@ function CategoryForm({ category, onDone }: { category?: Category; onDone: () =>
         <p id="cat-kind-hint" className="text-xs text-ink-subtle">Decides the product form: phones get phone details, laptops get laptop details.</p>
         <select id="cat-kind" name="kind" defaultValue={category?.kind ?? ""} required aria-describedby="cat-kind-hint" className={`${inputClass} mt-1 md:max-w-sm`}>
           <option value="" disabled>Choose…</option>
-          {CATEGORY_KINDS.map((k) => <option key={k} value={k}>{kindLabels[k]}</option>)}
+          {CATEGORY_KINDS.filter((k) => SHOP_KINDS.includes(k) || k === category?.kind).map((k) => (
+            <option key={k} value={k}>
+              {kindLabels[k]}
+              {SHOP_KINDS.includes(k) ? "" : " (no longer sold)"}
+            </option>
+          ))}
         </select>
         {category && category.productCount > 0 ? <p className="mt-1 text-xs text-amber-800">Changing this changes the form for its {category.productCount} product{category.productCount === 1 ? "" : "s"}; details that don&apos;t fit the new kind are dropped when each is next saved.</p> : null}
         {errors.kind ? <p className="mt-1 text-xs text-brand-red">{errors.kind}</p> : null}
