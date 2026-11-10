@@ -32,6 +32,8 @@ export type Subcategory = {
   /** One line under the name on the department page. */
   blurb: string;
   rules: SubRule[];
+  /** For a one-brand section: the brand as customers say it ("Apple iPhone"), for empty-section messages. */
+  brand?: string;
 };
 
 /** A filter group on a department page, in the order shown. */
@@ -136,7 +138,7 @@ export const departments: Department[] = [
       { slug: "gaming", name: "Gaming laptops", blurb: "Dedicated graphics, fast screens", rules: [{ category: ["gaming-laptops"] }, { attr: "useType", values: ["Gaming"] }] },
       { slug: "workstations", name: "Workstations", blurb: "For design, CAD and video work", rules: [{ attr: "useType", values: ["Workstation"] }, { name: "zbook|precision|thinkpad p[0-9]|workstation" }] },
       { slug: "ultrabooks", name: "Ultrabooks", blurb: "Thin, light and long-lasting", rules: [{ attr: "useType", values: ["Ultrabook"] }] },
-      { slug: "macbooks", name: "MacBooks", blurb: "MacBook Air and MacBook Pro", rules: [{ brand: ["apple"] }] },
+      { slug: "macbooks", name: "MacBooks", brand: "Apple MacBook", blurb: "MacBook Air and MacBook Pro", rules: [{ brand: ["apple"] }] },
       { slug: "student", name: "Student laptops", blurb: "Dependable picks for school and college", rules: [{ attr: "useType", values: ["Student"] }] },
       { slug: "2-in-1", name: "2-in-1 laptops", blurb: "Fold into a tablet, touchscreen", rules: [{ attr: "convertible", values: [true] }, { attr: "useType", values: ["2-in-1"] }] },
     ],
@@ -177,13 +179,13 @@ export const departments: Department[] = [
     noun: "smartphone",
     kinds: ["phone"],
     subcategories: [
-      { slug: "iphone", name: "Apple iPhones", blurb: "iPhone models", rules: brandRule("apple") },
-      { slug: "samsung-galaxy", name: "Samsung Galaxy", blurb: "Galaxy S, A and Z series", rules: brandRule("samsung") },
-      { slug: "google-pixel", name: "Google Pixel", blurb: "Pixel phones", rules: brandRule("google") },
-      { slug: "tecno", name: "Tecno", blurb: "Spark, Camon and Phantom", rules: brandRule("tecno") },
-      { slug: "infinix", name: "Infinix", blurb: "Hot, Note and Zero", rules: brandRule("infinix") },
-      { slug: "xiaomi", name: "Xiaomi and Redmi", blurb: "Redmi, Redmi Note and Xiaomi", rules: brandRule("xiaomi", "redmi", "poco") },
-      { slug: "oppo", name: "Oppo", blurb: "A, Reno and Find series", rules: brandRule("oppo") },
+      { slug: "iphone", name: "Apple iPhones", brand: "Apple iPhone", blurb: "iPhone models", rules: brandRule("apple") },
+      { slug: "samsung-galaxy", name: "Samsung Galaxy", brand: "Samsung", blurb: "Galaxy S, A and Z series", rules: brandRule("samsung") },
+      { slug: "google-pixel", name: "Google Pixel", brand: "Google Pixel", blurb: "Pixel phones", rules: brandRule("google") },
+      { slug: "tecno", name: "Tecno", brand: "Tecno", blurb: "Spark, Camon and Phantom", rules: brandRule("tecno") },
+      { slug: "infinix", name: "Infinix", brand: "Infinix", blurb: "Hot, Note and Zero", rules: brandRule("infinix") },
+      { slug: "xiaomi", name: "Xiaomi and Redmi", brand: "Xiaomi", blurb: "Redmi, Redmi Note and Xiaomi", rules: brandRule("xiaomi", "redmi", "poco") },
+      { slug: "oppo", name: "Oppo", brand: "Oppo", blurb: "A, Reno and Find series", rules: brandRule("oppo") },
       {
         slug: "other",
         name: "Other smartphones",
@@ -392,10 +394,10 @@ export const departments: Department[] = [
     noun: "all-in-one",
     kinds: ["aio"],
     subcategories: [
-      { slug: "hp", name: "HP All-in-One", blurb: "HP ProOne and Pavilion", rules: brandRule("hp") },
-      { slug: "dell", name: "Dell All-in-One", blurb: "Dell OptiPlex and Inspiron", rules: brandRule("dell") },
-      { slug: "lenovo", name: "Lenovo All-in-One", blurb: "ThinkCentre and IdeaCentre", rules: brandRule("lenovo") },
-      { slug: "imac", name: "Apple iMac", blurb: "iMac models", rules: brandRule("apple") },
+      { slug: "hp", name: "HP All-in-One", brand: "HP", blurb: "HP ProOne and Pavilion", rules: brandRule("hp") },
+      { slug: "dell", name: "Dell All-in-One", brand: "Dell", blurb: "Dell OptiPlex and Inspiron", rules: brandRule("dell") },
+      { slug: "lenovo", name: "Lenovo All-in-One", brand: "Lenovo", blurb: "ThinkCentre and IdeaCentre", rules: brandRule("lenovo") },
+      { slug: "imac", name: "Apple iMac", brand: "Apple iMac", blurb: "iMac models", rules: brandRule("apple") },
       { slug: "other", name: "Other All-in-One computers", blurb: "ASUS, Acer and more", rules: [{ notBrand: ["hp", "dell", "lenovo", "apple"] }] },
     ],
     facets: [
@@ -426,10 +428,10 @@ export const departments: Department[] = [
     noun: "sound bar",
     kinds: ["audio"],
     subcategories: [
-      { slug: "samsung", name: "Samsung sound bars", blurb: "Samsung", rules: brandRule("samsung") },
-      { slug: "lg", name: "LG sound bars", blurb: "LG", rules: brandRule("lg") },
-      { slug: "sony", name: "Sony sound bars", blurb: "Sony", rules: brandRule("sony") },
-      { slug: "jbl", name: "JBL sound bars", blurb: "JBL", rules: brandRule("jbl") },
+      { slug: "samsung", name: "Samsung sound bars", brand: "Samsung", blurb: "Samsung", rules: brandRule("samsung") },
+      { slug: "lg", name: "LG sound bars", brand: "LG", blurb: "LG", rules: brandRule("lg") },
+      { slug: "sony", name: "Sony sound bars", brand: "Sony", blurb: "Sony", rules: brandRule("sony") },
+      { slug: "jbl", name: "JBL sound bars", brand: "JBL", blurb: "JBL", rules: brandRule("jbl") },
       { slug: "other", name: "Other sound bars", blurb: "Hisense, TCL, Vitron and more", rules: [{ notBrand: ["samsung", "lg", "sony", "jbl"] }] },
     ],
     facets: [

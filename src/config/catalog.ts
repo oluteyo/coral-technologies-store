@@ -106,7 +106,7 @@ export function withArticle(brand: string): string {
  * just "Apple iPhone" / "Google Pixel", whose names already say what they are.
  */
 export function brandItem(brand: string, noun: string): string {
-  return /iphone|pixel/i.test(brand) ? brand : `${brand} ${noun}`;
+  return /iphone|pixel|macbook|imac/i.test(brand) ? brand : `${brand} ${noun}`;
 }
 
 /** Turns a product's brand into a web-address slug, e.g. "Dynabook" → "dynabook". */

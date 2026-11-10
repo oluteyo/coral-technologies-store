@@ -126,6 +126,7 @@ export async function DepartmentView({
             path={path}
             scope={{ department: d.slug, sub: sub?.slug, kind: d.kinds[0] }}
             subject={sub ? sub.name : d.name}
+            brandName={sub?.brand}
             noun={d.noun}
           />
         </Suspense>

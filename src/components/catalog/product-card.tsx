@@ -66,9 +66,13 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </h3>
 
         {specs.length ? (
-          <p className="mt-1.5 line-clamp-2 text-xs leading-[1.1rem] text-ink-muted" aria-label="Key details">
-            {specs.map((s) => s.text).join(" · ")}
-          </p>
+          <ul className="mt-1.5 line-clamp-2 text-xs leading-[1.1rem] text-ink-muted" aria-label="Key details">
+            {specs.map((s) => (
+              <li key={s.key} title={s.label} className="inline after:mx-1 after:content-['·'] last:after:content-none">
+                {s.text}
+              </li>
+            ))}
+          </ul>
         ) : null}
 
         <div className="mt-auto pt-3">

@@ -378,7 +378,7 @@ export async function getFacetOptions(scope: CatalogScope = {}): Promise<FacetOp
 
   const c = [...visibleConditions(), ...scopeConditions(scope)];
   const majors = majorsFor(scope);
-  const phones = scope.categorySlug === PHONES_CATEGORY;
+  const phones = scope.categorySlug === PHONES_CATEGORY || scope.department === "smartphones";
 
   let rows: {
     brand: string;

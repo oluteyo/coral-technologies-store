@@ -16,13 +16,18 @@ export async function generateMetadata({ params }: PageProps<"/[department]">): 
 }
 
 /** /laptops, /smartphones, /accessories, /tvs, /monitors, /desktops, /all-in-one, /sound-bars. */
-export default async function DepartmentPage({ params, searchParams }: PageProps<"/[department]">) {
-  // Known at build time (generateStaticParams), so anything else is a real 404.
-  const d = findDepartment((await params).department);
-  if (!d) notFound();
+export default function DepartmentPage({ params, searchParams }: PageProps<"/[department]">) {
+  // The address is read inside <Suspense>: any other single-word address also
+  // reaches this route, and must not block the page while it's checked.
   return (
     <Suspense fallback={<CollectionSkeleton />}>
-      <DepartmentView department={d} searchParams={searchParams} />
+      <Content params={params} searchParams={searchParams} />
     </Suspense>
   );
+}
+
+async function Content({ params, searchParams }: Pick<PageProps<"/[department]">, "params" | "searchParams">) {
+  const d = findDepartment((await params).department);
+  if (!d) notFound();
+  return <DepartmentView department={d} searchParams={searchParams} />;
 }
