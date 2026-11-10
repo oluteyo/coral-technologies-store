@@ -1,8 +1,7 @@
-import { ViewTransition } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
-/** Shop pages share the header (search, cart, categories) and footer; the content in between cross-fades. */
+/** Shop pages share the header (search, cart, categories) and footer. */
 export default function ShopLayout({ children }: LayoutProps<"/">) {
   return (
     <>
@@ -14,13 +13,7 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       </a>
       <SiteHeader />
       <main id="main" className="flex flex-1 flex-col">
-        {/*
-          Page changes cross-fade this area (see "Smooth page changes" in
-          globals.css). Header and footer sit outside it, so they never move.
-        */}
-        <ViewTransition update="page-fade" enter="page-fade" exit="page-fade" default="none">
-          <div className="flex flex-1 flex-col">{children}</div>
-        </ViewTransition>
+        {children}
       </main>
       <SiteFooter />
     </>

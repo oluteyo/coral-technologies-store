@@ -90,7 +90,7 @@ export async function CatalogListing({
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
             {chips.map((chip) => (
               <li key={chip.key}>
-                <Link
+                <Link prefetch
                   href={`${path}${filtersToQuery({ ...chip.without, page: 1 })}`}
                   className="flex items-center gap-1.5 rounded-full border border-brand-blue/30 bg-brand-blue-soft px-3 py-1 text-sm text-brand-blue hover:border-brand-blue"
                   aria-label={`Remove filter: ${chip.label}`}
@@ -120,7 +120,7 @@ export async function CatalogListing({
         {pageCount > 1 ? (
           <nav aria-label="Pages" className="mt-10 flex items-center justify-center gap-2">
             {page > 1 ? (
-              <Link
+              <Link prefetch
                 href={`${path}${filtersToQuery({ ...filters, page: page - 1 })}`}
                 className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-brand-navy hover:border-brand-blue"
               >
@@ -131,7 +131,7 @@ export async function CatalogListing({
               Page {page} of {pageCount}
             </span>
             {page < pageCount ? (
-              <Link
+              <Link prefetch
                 href={`${path}${filtersToQuery({ ...filters, page: page + 1 })}`}
                 className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-brand-navy hover:border-brand-blue"
               >

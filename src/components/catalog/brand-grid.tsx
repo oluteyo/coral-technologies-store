@@ -20,7 +20,7 @@ export function BrandGrid({
     <ul className="grid grid-cols-2 gap-3 xs:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
       {brands.map((b) => (
         <li key={b.slug}>
-          <Link
+          <Link prefetch
             href={`${hrefBase}/${b.slug}`}
             className="flex h-24 flex-col items-center justify-center rounded-xl border border-line bg-surface px-2 text-center transition-colors hover:border-brand-blue sm:h-28"
           >

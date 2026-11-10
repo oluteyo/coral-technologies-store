@@ -9,7 +9,7 @@ import Link from "next/link";
 export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const sub = tone === "light" ? "text-white" : "text-brand-blue";
   return (
-    <Link
+    <Link prefetch
       href="/"
       className="flex shrink-0 items-center gap-2.5 rounded-md"
       aria-label="Coral Technologies home"

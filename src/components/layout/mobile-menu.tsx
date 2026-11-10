@@ -63,7 +63,7 @@ export function MobileMenu({
             <ul>
               {shopLinks.map((l) => (
                 <li key={l.href}>
-                  <Link
+                  <Link prefetch
                     href={l.href}
                     onClick={close}
                     className="block rounded-md px-3 py-2.5 font-medium text-brand-navy hover:bg-mist"
@@ -79,7 +79,7 @@ export function MobileMenu({
             <ul>
               {[...companyNav, ...legalNav].map((l) => (
                 <li key={l.href}>
-                  <Link
+                  <Link prefetch
                     href={l.href}
                     onClick={close}
                     className="block rounded-md px-3 py-2.5 font-medium text-brand-navy hover:bg-mist"

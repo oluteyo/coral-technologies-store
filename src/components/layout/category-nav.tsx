@@ -34,7 +34,7 @@ function CategoryNavList({ links, activePath }: { links: NavLink[]; activePath?:
           const active = activePath === link.href;
           return (
             <li key={link.href} className="shrink-0">
-              <Link
+              <Link prefetch
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={`block rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${

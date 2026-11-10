@@ -67,7 +67,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </p>
         <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm leading-5 font-semibold text-brand-navy sm:text-[0.95rem] sm:leading-snug sm:min-h-[2.75rem]">
           {/* The link covers the whole card, so the entire card is tappable. */}
-          <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-brand-blue">
+          <Link prefetch href={href} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-brand-blue">
             {product.name}
           </Link>
         </h3>
@@ -107,7 +107,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
 
           {/* Above the card-wide link (z-10), so each does its own thing. */}
           <div className="relative z-10 mt-3 flex gap-2">
-            <Link
+            <Link prefetch
               href={href}
               tabIndex={-1}
               className="flex h-10 flex-1 items-center justify-center rounded-lg border border-line text-sm font-semibold text-brand-navy transition-colors hover:border-brand-blue hover:text-brand-blue"

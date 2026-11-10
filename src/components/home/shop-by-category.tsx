@@ -36,7 +36,7 @@ export function ShopByCategory({ categories, brands }: { categories: NavCategory
             const Icon = icons[c.slug] ?? Monitor;
             return (
               <li key={c.slug}>
-                <Link
+                <Link prefetch
                   href={categoryHref(c.slug)}
                   className="group flex h-full flex-col rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand-blue sm:p-6"
                 >
@@ -56,7 +56,7 @@ export function ShopByCategory({ categories, brands }: { categories: NavCategory
         <div className="mt-10 rounded-2xl bg-mist p-5 sm:p-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-wide text-lg font-bold text-brand-navy">Shop by brand</h3>
-            <Link href="/brands" className="text-sm font-semibold text-brand-blue hover:underline">
+            <Link prefetch href="/brands" className="text-sm font-semibold text-brand-blue hover:underline">
               All brands
             </Link>
           </div>

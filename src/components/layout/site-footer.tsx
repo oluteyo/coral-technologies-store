@@ -85,7 +85,7 @@ function FooterList({
       <ul className="mt-4 space-y-2.5 text-sm">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="hover:text-white hover:underline">
+            <Link prefetch href={l.href} className="hover:text-white hover:underline">
               {l.label}
             </Link>
           </li>

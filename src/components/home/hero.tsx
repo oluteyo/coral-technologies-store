@@ -32,10 +32,10 @@ export function Hero({ settings }: { settings: StoreSettings }) {
             with repairs and warranty support from the same shop.
           </p>
           <div className="mt-8 flex flex-col gap-3 xs:flex-row">
-            <Link href="/shop" className={buttonClasses("primary", "lg", "bg-white !text-brand-navy hover:!bg-brand-blue-soft")}>
+            <Link prefetch href="/shop" className={buttonClasses("primary", "lg", "bg-white !text-brand-navy hover:!bg-brand-blue-soft")}>
               Browse laptops
             </Link>
-            <Link href="/repairs" className={buttonClasses("ghost-light", "lg")}>
+            <Link prefetch href="/repairs" className={buttonClasses("ghost-light", "lg")}>
               Repairs and services
             </Link>
           </div>
