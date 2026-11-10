@@ -71,7 +71,8 @@ export default async function ContactPage() {
           {channels.map((c) => (
             <li
               key={c.title}
-              className="flex flex-col rounded-2xl border border-line bg-surface p-6"
+              id={c.title === "Shop" ? "visit" : undefined}
+              className="flex scroll-mt-48 flex-col rounded-2xl border border-line bg-surface p-6"
             >
               <span className="text-brand-blue">{c.icon}</span>
               <h2 className="mt-4 font-wide text-lg font-bold text-brand-navy">{c.title}</h2>

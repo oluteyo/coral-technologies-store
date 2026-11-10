@@ -94,10 +94,6 @@ export const phoneBrands: BrandDef[] = [
 
 export type ProductKind = "laptops" | "phones";
 
-/** Where a category lives on the site. Phones have their own section. */
-export function categoryHref(slug: string): string {
-  return slug === PHONES_CATEGORY ? "/phones" : `/category/${slug}`;
-}
 
 /** "an Apple", "an HP", "an MSI", "an Honor", but "a Dell", "a Huawei", "a OnePlus". */
 export function withArticle(brand: string): string {

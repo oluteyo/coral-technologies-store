@@ -526,6 +526,37 @@ export async function getProductBySlug(slug: string) {
 
 export type ProductDetail = NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>;
 
+/**
+ * Other configurations of the same product: same category, brand and model
+ * (e.g. the same EliteBook with more RAM). Shown as choices on the product page.
+ */
+export async function getConfigurations(product: { id: string; categoryId: string; brand: string; model: string | null }) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+  const model = product.model?.trim();
+  if (!model) return [];
+  try {
+    const rows = await getDb()
+      .select(cardColumns)
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .where(
+        and(
+          ...visibleConditions(),
+          eq(products.categoryId, product.categoryId),
+          sql`lower(${products.brand}) = ${product.brand.trim().toLowerCase()}`,
+          sql`lower(trim(${products.model})) = ${model.toLowerCase()}`,
+        ),
+      )
+      .orderBy(asc(products.priceKes), asc(products.id))
+      .limit(12);
+    return rows.length > 1 ? withImages(rows) : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getRelatedProducts(productId: string, categoryId: string) {
   "use cache";
   cacheTag(CATALOG_TAG);
@@ -537,7 +568,7 @@ export async function getRelatedProducts(productId: string, categoryId: string) 
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .where(and(...visibleConditions(), eq(products.categoryId, categoryId), ne(products.id, productId)))
     .orderBy(sql`(${products.stockQuantity} > 0) DESC`, desc(products.isFeatured), asc(products.featuredRank))
-    .limit(4);
+    .limit(10);
   return withImages(rows);
 }
 

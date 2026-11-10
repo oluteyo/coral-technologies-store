@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { PHONES_CATEGORY } from "@/config/catalog";
+import { findDepartment, type FacetDef } from "@/config/departments";
 import { filtersToQuery, type CatalogFilters } from "@/lib/catalog/filters";
 import type { CatalogScope, FacetOption, FacetOptions } from "@/server/catalog";
 import { FiltersToggle } from "./filters-toggle";
@@ -32,14 +33,134 @@ export function FiltersPanel({
 }) {
   const stockedBrands = facets.brands.filter((b) => b.count > 0 || filters.brand.includes(b.value));
   const otherBrands = facets.brands.filter((b) => !stockedBrands.includes(b));
-  // Processor, generation, SSD/HDD and 2-in-1 only make sense for computers;
-  // RAM and storage for computers, phones and tablets. TVs, sound bars,
-  // monitors and accessories get brand, price and condition only.
-  // (No kind = the whole shop or a brand page: show everything.)
+  const department = scope.department ? findDepartment(scope.department) : undefined;
+  // Department pages list their own filters (src/config/departments.ts). Elsewhere
+  // (whole shop, brand pages): processor, generation, SSD/HDD and 2-in-1 only for
+  // computers; RAM and storage for computers and phones.
   const kind = scope.kind ?? (scope.categorySlug === PHONES_CATEGORY ? "phone" : undefined);
-  const computers = !kind || kind === "laptop" || kind === "desktop";
+  const computers = !kind || kind === "laptop" || kind === "desktop" || kind === "aio";
   const memory = computers || kind === "phone" || kind === "tablet";
+  const order: FacetDef[] = department
+    ? department.facets
+    : [
+        "brand",
+        "price",
+        ...(computers ? (["processor", "gen"] as const) : []),
+        ...(memory ? (["ram", "storage"] as const) : []),
+        ...(computers ? (["storageType", "feature"] as const) : []),
+        "condition",
+      ];
   const priceHref = (min?: number, max?: number) => action + filtersToQuery({ ...filters, min, max, page: 1 });
+
+  const render = (facet: FacetDef) => {
+    if (typeof facet === "object") {
+      const group = facets.attributes.find((a) => a.key === facet.attr);
+      if (!group?.options.length) return null; // never an empty control
+      return (
+        <Group
+          key={facet.attr}
+          legend={facet.label}
+          name={`f_${facet.attr}`}
+          options={group.options}
+          selected={filters.attr[facet.attr] ?? []}
+          limit={8}
+        />
+      );
+    }
+    switch (facet) {
+      case "brand":
+        return scope.brand ? null : (
+          <fieldset key="brand">
+            <legend className="text-sm font-semibold text-brand-navy">Brand</legend>
+            <Options name="brand" options={stockedBrands} selected={filters.brand} />
+            {otherBrands.length ? (
+              <details className="mt-2">
+                <summary className="cursor-pointer text-sm font-medium text-brand-blue">More brands ({otherBrands.length})</summary>
+                <Options name="brand" options={otherBrands} selected={filters.brand} />
+              </details>
+            ) : null}
+          </fieldset>
+        );
+      case "price":
+        return (
+          <fieldset key="price">
+            <legend className="text-sm font-semibold text-brand-navy">Price (KES)</legend>
+            <ul className="mt-2 space-y-1">
+              {facets.priceRanges.map((r) => {
+                const min = "min" in r ? r.min : undefined;
+                const max = "max" in r ? r.max : undefined;
+                const active = filters.min === min && filters.max === max;
+                return (
+                  <li key={r.label}>
+                    <Link
+                      href={priceHref(min, max)}
+                      scroll={false}
+                      aria-current={active ? "true" : undefined}
+                      className={`flex justify-between rounded px-1 py-0.5 text-sm hover:text-brand-blue ${active ? "font-semibold text-brand-blue" : r.count ? "text-ink" : "text-ink-subtle"}`}
+                    >
+                      <span>{r.label}</span>
+                      <Count n={r.count} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <PriceInput name="min" label="Min" value={filters.min} placeholder={facets.priceMin?.toString() ?? "0"} />
+              <PriceInput name="max" label="Max" value={filters.max} placeholder={facets.priceMax?.toString() ?? ""} />
+            </div>
+          </fieldset>
+        );
+      case "processor":
+        return <Group key="processor" legend="Processor" name="processor" options={facets.processors} selected={filters.processor} collapseEmpty />;
+      case "gen":
+        return facets.generations.length ? (
+          <Group key="gen" legend="Processor generation" name="gen" options={facets.generations} selected={filters.gen.map(String)} />
+        ) : null;
+      case "ram":
+        return <Group key="ram" legend="RAM" name="ram" options={facets.ram} selected={filters.ram.map(String)} />;
+      case "storage":
+        return <Group key="storage" legend={computers ? "Storage size" : "Storage"} name="storage" options={facets.storage} selected={filters.storage.map(String)} />;
+      case "storageType":
+        return <Group key="storageType" legend="Storage type" name="storageType" options={facets.storageTypes} selected={filters.storageType} />;
+      case "feature":
+        return <Group key="feature" legend="Features" name="feature" options={facets.features} selected={filters.feature} />;
+      case "condition":
+        return facets.conditions.length > (department ? 0 : 1) ? (
+          <Group key="condition" legend="Condition" name="condition" options={facets.conditions} selected={filters.condition} />
+        ) : null;
+      case "warranty":
+        return facets.warranty > 0 || filters.warranty ? (
+          <fieldset key="warranty">
+            <legend className="text-sm font-semibold text-brand-navy">Warranty</legend>
+            <label className="mt-2 flex items-center gap-2 text-sm text-ink">
+              <input type="checkbox" name="warranty" value="1" defaultChecked={filters.warranty} className="size-4 accent-brand-blue" />
+              <span className="flex-1">Warranty included</span>
+              <Count n={facets.warranty} />
+            </label>
+          </fieldset>
+        ) : null;
+      case "battery":
+        return facets.battery.some((b) => b.count > 0) || filters.battery !== undefined ? (
+          <fieldset key="battery">
+            <legend className="text-sm font-semibold text-brand-navy">Battery health</legend>
+            <div className="mt-2 space-y-1.5">
+              <label className="flex items-center gap-2 text-sm text-ink">
+                <input type="radio" name="battery" value="" defaultChecked={filters.battery === undefined} className="size-4 accent-brand-blue" />
+                Any
+              </label>
+              {facets.battery.map((b) => (
+                <label key={b.value} className={`flex items-center gap-2 text-sm ${b.count ? "text-ink" : "text-ink-subtle"}`}>
+                  <input type="radio" name="battery" value={b.value} defaultChecked={filters.battery === b.value} className="size-4 accent-brand-blue" />
+                  <span className="flex-1">{b.label}</span>
+                  <Count n={b.count} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null;
+    }
+  };
 
   return (
     <FiltersToggle activeCount={activeCount}>
@@ -56,67 +177,7 @@ export function FiltersPanel({
           In stock only
         </label>
 
-        {!scope.brand ? (
-          <fieldset>
-            <legend className="text-sm font-semibold text-brand-navy">Brand</legend>
-            <Options name="brand" options={stockedBrands} selected={filters.brand} />
-            {otherBrands.length ? (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-sm font-medium text-brand-blue">More brands ({otherBrands.length})</summary>
-                <Options name="brand" options={otherBrands} selected={filters.brand} />
-              </details>
-            ) : null}
-          </fieldset>
-        ) : null}
-
-        <fieldset>
-          <legend className="text-sm font-semibold text-brand-navy">Price (KES)</legend>
-          <ul className="mt-2 space-y-1">
-            {facets.priceRanges.map((r) => {
-              const min = "min" in r ? r.min : undefined;
-              const max = "max" in r ? r.max : undefined;
-              const active = filters.min === min && filters.max === max;
-              return (
-                <li key={r.label}>
-                  <Link
-                    href={priceHref(min, max)}
-                    aria-current={active ? "true" : undefined}
-                    className={`flex justify-between rounded px-1 py-0.5 text-sm hover:text-brand-blue ${active ? "font-semibold text-brand-blue" : r.count ? "text-ink" : "text-ink-subtle"}`}
-                  >
-                    <span>{r.label}</span>
-                    <Count n={r.count} />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <PriceInput name="min" label="Min" value={filters.min} placeholder={facets.priceMin?.toString() ?? "0"} />
-            <PriceInput name="max" label="Max" value={filters.max} placeholder={facets.priceMax?.toString() ?? ""} />
-          </div>
-        </fieldset>
-
-        {computers ? (
-          <Group legend="Processor" name="processor" options={facets.processors} selected={filters.processor} collapseEmpty />
-        ) : null}
-        {computers && facets.generations.length ? (
-          <Group legend="Processor generation" name="gen" options={facets.generations} selected={filters.gen.map(String)} />
-        ) : null}
-        {memory ? (
-          <>
-            <Group legend="RAM" name="ram" options={facets.ram} selected={filters.ram.map(String)} />
-            <Group legend={computers ? "Storage size" : "Storage"} name="storage" options={facets.storage} selected={filters.storage.map(String)} />
-          </>
-        ) : null}
-        {computers ? (
-          <>
-            <Group legend="Storage type" name="storageType" options={facets.storageTypes} selected={filters.storageType} />
-            <Group legend="Features" name="feature" options={facets.features} selected={filters.feature} />
-          </>
-        ) : null}
-        {facets.conditions.length > 1 ? (
-          <Group legend="Condition" name="condition" options={facets.conditions} selected={filters.condition} />
-        ) : null}
+        {order.map(render)}
 
         {/* In the phone drawer this bar stays at the bottom while the filters scroll. */}
         <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
@@ -130,13 +191,13 @@ export function FiltersPanel({
 function SubmitRow({ action, filters, activeCount }: { action: string; filters: CatalogFilters; activeCount: number }) {
   return (
     <div className="flex gap-2">
-      <button type="submit" className="h-11 flex-1 rounded-lg bg-brand-blue text-sm font-semibold text-white hover:bg-brand-blue-hover">
+      <button type="submit" className="h-11 flex-1 rounded-full bg-brand-navy-deep text-sm font-semibold text-white hover:bg-brand-blue">
         Apply filters
       </button>
       {activeCount ? (
         <Link
           href={filters.q ? `${action}?q=${encodeURIComponent(filters.q)}` : action}
-          className="flex h-11 items-center rounded-lg border border-line px-3 text-sm font-semibold text-brand-navy hover:border-brand-blue"
+          className="flex h-11 items-center rounded-full border border-line px-4 text-sm font-semibold text-brand-navy hover:border-brand-navy"
         >
           Clear all
         </Link>
@@ -194,15 +255,19 @@ function Group({
   options,
   selected,
   collapseEmpty,
+  limit,
 }: {
   legend: string;
   name: string;
   options: Opt[];
   selected: string[];
   collapseEmpty?: boolean;
+  /** Show at most this many; the rest fold under "More". */
+  limit?: number;
 }) {
   if (!options.length) return null;
-  const shown = collapseEmpty ? options.filter((o) => o.count > 0 || selected.includes(String(o.value))) : options;
+  let shown = collapseEmpty ? options.filter((o) => o.count > 0 || selected.includes(String(o.value))) : options;
+  if (limit && shown.length > limit) shown = shown.filter((o, i) => i < limit || selected.includes(String(o.value)));
   const rest = options.filter((o) => !shown.includes(o));
   return (
     <fieldset>

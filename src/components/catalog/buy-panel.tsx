@@ -78,13 +78,13 @@ export function BuyPanel({
 
   return (
     <>
-    <div ref={panel} className="rounded-2xl border border-line bg-mist p-4 sm:p-5">
+    <div ref={panel} className="rounded-2xl border border-line bg-paper p-4 sm:p-5">
       {!soldOut && canAdd > 0 ? (
         <div className="flex items-center justify-between gap-4">
           <span id="qty-label" className="text-sm font-medium text-ink">
             Quantity
           </span>
-          <div role="group" aria-labelledby="qty-label" className="flex items-center rounded-lg border border-line bg-surface">
+          <div role="group" aria-labelledby="qty-label" className="flex items-center rounded-full border border-line bg-surface">
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -115,7 +115,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-colors hover:bg-brand-blue-hover"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-navy-deep font-semibold text-white transition-colors hover:bg-brand-blue"
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
             Add to cart
@@ -143,14 +143,14 @@ export function BuyPanel({
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg font-semibold transition-colors ${
+        className={`mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full font-semibold transition-colors ${
           soldOut
             ? "bg-whatsapp text-white hover:bg-whatsapp-hover"
             : "border border-line bg-surface text-whatsapp hover:border-whatsapp"
         }`}
       >
         <WhatsAppIcon />
-        {soldOut ? "Ask when it's back" : "Ask about it on WhatsApp"}
+        {soldOut ? "Ask when it's back" : "Order or ask on WhatsApp"}
       </a>
     </div>
 
@@ -173,7 +173,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-blue-hover"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-navy-deep px-4 text-sm font-semibold text-white hover:bg-brand-blue"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             {added ? "Add another" : "Add to cart"}
@@ -184,7 +184,7 @@ export function BuyPanel({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={soldOut ? "Ask on WhatsApp when it's back" : "Ask about it on WhatsApp"}
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-whatsapp text-white hover:bg-whatsapp-hover"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-whatsapp text-white hover:bg-whatsapp-hover"
         >
           <WhatsAppIcon />
         </a>

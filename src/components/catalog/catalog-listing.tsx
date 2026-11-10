@@ -10,6 +10,7 @@ import {
   type CatalogFilters,
 } from "@/lib/catalog/filters";
 import { majorBrands } from "@/config/catalog";
+import { findDepartment, type Department } from "@/config/departments";
 import { conditionLabels, formatKes, formatStorage } from "@/lib/catalog/format";
 import { getFacetOptions, listProducts, type CatalogScope } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
@@ -48,7 +49,8 @@ export async function CatalogListing({
     getStoreSettings(),
   ]);
 
-  const chips = activeChips(filters);
+  const department = scope.department ? findDepartment(scope.department) : undefined;
+  const chips = activeChips(filters, department);
   const page = Math.min(filters.page, pageCount);
 
   // Nothing listed at all in this section yet.
@@ -146,7 +148,7 @@ export async function CatalogListing({
 }
 
 /** One removable chip per active filter value. */
-function activeChips(f: CatalogFilters) {
+function activeChips(f: CatalogFilters, department?: Department) {
   const chips: { key: string; label: string; without: CatalogFilters }[] = [];
   const drop = <K extends keyof CatalogFilters>(key: K, value: CatalogFilters[K]) => ({ ...f, [key]: value });
 
@@ -172,5 +174,20 @@ function activeChips(f: CatalogFilters) {
     chips.push({ key: `f-${x}`, label: features[x], without: drop("feature", f.feature.filter((y) => y !== x)) });
   if (f.min !== undefined) chips.push({ key: "min", label: `From ${formatKes(f.min)}`, without: drop("min", undefined) });
   if (f.max !== undefined) chips.push({ key: "max", label: `Up to ${formatKes(f.max)}`, without: drop("max", undefined) });
+  if (f.warranty) chips.push({ key: "warranty", label: "Warranty included", without: drop("warranty", false) });
+  if (f.battery !== undefined) chips.push({ key: "battery", label: `Battery ${f.battery}%+`, without: drop("battery", undefined) });
+  const facetLabels = new Map((department?.facets ?? []).flatMap((x) => (typeof x === "object" ? [[x.attr, x] as const] : [])));
+  for (const [key, values] of Object.entries(f.attr)) {
+    const def = facetLabels.get(key);
+    if (!def) continue; // not a filter on this page
+    for (const v of values) {
+      const label = v === "true" ? `${def.label}: Yes` : v === "false" ? `${def.label}: No` : `${v}${def.unit ?? ""}`;
+      const rest = values.filter((x) => x !== v);
+      const attr = { ...f.attr };
+      if (rest.length) attr[key] = rest;
+      else delete attr[key];
+      chips.push({ key: `a-${key}-${v}`, label, without: { ...f, attr } });
+    }
+  }
   return chips;
 }

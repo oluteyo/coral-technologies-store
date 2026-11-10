@@ -464,3 +464,15 @@ export function departmentForKind(kind: CategoryKind | undefined): Department | 
 
 /** Kinds the shop sells. Admins can only create categories of these kinds. */
 export const SHOP_KINDS: CategoryKind[] = departments.flatMap((d) => d.kinds);
+
+/**
+ * Where a category's products are browsed: its department, or the section
+ * that is exactly that category (Business laptops → /laptops/business).
+ * Hidden kinds (tablets, networking, other) go to the whole shop.
+ */
+export function categoryPath(kind: CategoryKind, slug: string): string {
+  const d = departmentForKind(kind);
+  if (!d) return "/shop";
+  const sub = d.subcategories.find((s) => s.rules.some((r) => "category" in r && r.category.includes(slug)));
+  return departmentHref(d.slug, sub?.slug);
+}
