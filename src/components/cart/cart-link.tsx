@@ -10,10 +10,10 @@ export function CartLink() {
   return (
     <Link
       href="/cart"
-      className="relative flex size-11 items-center justify-center rounded-lg text-brand-navy hover:bg-mist"
+      className="relative flex size-11 items-center justify-center rounded-full text-brand-navy hover:bg-mist"
       aria-label={count ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart, empty"}
     >
-      <ShoppingBag className="size-6" aria-hidden="true" />
+      <ShoppingBag className="size-[1.4rem]" aria-hidden="true" />
       {count ? (
         <span className="tabular absolute top-1 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1 text-[0.7rem] font-bold text-white">
           {count > 99 ? "99+" : count}

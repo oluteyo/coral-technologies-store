@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { products } from "./catalog";
+import { customerUsers } from "./customer-accounts";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -74,6 +75,11 @@ export const orders = pgTable(
     customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id, { onDelete: "restrict" }),
+    /**
+     * The signed-in shopper who placed it, if any. Order history is found
+     * through this link only, never by matching phone numbers.
+     */
+    accountId: uuid("account_id").references(() => customerUsers.id, { onDelete: "set null" }),
 
     // Snapshot of the details given at checkout.
     customerName: text("customer_name").notNull(),
@@ -111,6 +117,7 @@ export const orders = pgTable(
     check("orders_collection_free", sql`${t.fulfilmentMethod} = 'delivery' OR ${t.deliveryFeeKes} = 0`),
     index("orders_status_created_idx").on(t.status, t.createdAt),
     index("orders_customer_idx").on(t.customerId),
+    index("orders_account_created_idx").on(t.accountId, t.createdAt),
     index("orders_phone_created_idx").on(t.customerPhone, t.createdAt),
     index("orders_ip_created_idx").on(t.clientIpHash, t.createdAt),
   ],

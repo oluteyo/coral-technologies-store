@@ -1,20 +1,19 @@
 import Link from "next/link";
-import { siteConfig } from "@/config/site";
+import { ShieldCheck } from "lucide-react";
 import { cardSpecs } from "@/lib/catalog/card-specs";
 import { availabilityLabels, availabilityOf, conditionLabel, discountPercent, formatKes } from "@/lib/catalog/format";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import type { ProductCardData } from "@/server/catalog";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { ProductImage } from "./product-image";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 /**
- * A product in a grid. Every card has the same shape: a fixed 4:3 photo
- * area, brand and category, the name (two lines at most), up to four key
- * details chosen for its kind of product (src/lib/catalog/card-specs.ts),
- * price, stock, and two actions. The whole card opens the product page;
- * the WhatsApp button sits above that link and starts an enquiry instead.
+ * A product in a grid or rail. Every card has the same proportions: a 1:1
+ * photo well on a soft neutral background, then brand, name (two lines at
+ * most), a one-line summary of the key specifications for its kind of
+ * product, warranty (only when the shop has entered one), price and stock.
+ *
+ * The whole card opens the product page; the heart saves it to the
+ * wishlist without opening it.
  */
 export function ProductCard({ product, priority = false }: { product: ProductCardData; priority?: boolean }) {
   const availability = availabilityOf(product.stockQuantity);
@@ -22,20 +21,11 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const specs = cardSpecs(product);
   const condition = conditionLabel(product.condition);
   const href = `/product/${product.slug}`;
-  const enquiry = buildWhatsAppUrl(
-    siteConfig.whatsappNumber,
-    [
-      "Hello Coral Technologies, I'm interested in:",
-      product.name,
-      `Listed price: ${formatKes(product.priceKes)}`,
-      `${siteUrl}${href}`,
-      "Is it available?",
-    ].join("\n"),
-  );
+  const warranty = product.warranty?.trim();
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(6_20_47/0.04)] transition-[border-color,box-shadow] hover:border-brand-blue/60 hover:shadow-[0_6px_20px_-8px_rgb(6_20_47/0.25)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-white">
+    <article className="group relative flex h-full flex-col rounded-xl border border-line bg-surface transition-[border-color,box-shadow] duration-200 hover:border-brand-navy/30 hover:shadow-[var(--shadow-lift)]">
+      <div className="relative aspect-square overflow-hidden rounded-t-xl bg-paper">
         <ProductImage
           baseUrl={product.image?.baseUrl}
           publicId={product.image?.publicId}
@@ -43,58 +33,61 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           sizes="(min-width: 1280px) 290px, (min-width: 768px) 33vw, 50vw"
           priority={priority}
           kind={product.category.kind}
-          className="p-3 transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="p-4 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:p-6"
         />
-        <div className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
-          {discount ? (
-            <span className="rounded-md bg-brand-red px-2 py-0.5 text-xs font-bold text-white">Save {discount}%</span>
-          ) : null}
+        <div className="absolute top-2.5 left-2.5 flex max-w-[calc(100%-3.5rem)] flex-col items-start gap-1">
           {condition ? (
-            <span className="rounded-md border border-line bg-surface/90 px-2 py-0.5 text-[0.7rem] font-semibold text-brand-navy backdrop-blur">
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[0.7rem] font-semibold text-brand-navy ring-1 ring-line">
               {condition}
             </span>
           ) : null}
           {product.isSample ? (
-            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Sample listing</span>
+            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.7rem] font-semibold text-amber-900">Sample listing</span>
           ) : null}
+        </div>
+        {/* Above the card-wide link (z-10), so it saves instead of opening the product. */}
+        <div className="absolute top-2 right-2 z-10">
+          <WishlistButton productId={product.id} productName={product.name} />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col border-t border-line p-3 sm:p-4">
-        <p className="truncate text-[0.7rem] font-semibold tracking-wide text-ink-subtle uppercase">
-          {product.brand}
-          <span className="font-medium normal-case"> · {product.category.name}</span>
-        </p>
-        <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm leading-5 font-semibold text-brand-navy sm:text-[0.95rem] sm:leading-snug sm:min-h-[2.75rem]">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="truncate text-[0.7rem] font-semibold tracking-[0.08em] text-ink-subtle uppercase">{product.brand}</p>
+        <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm leading-5 font-semibold text-brand-navy sm:min-h-[2.75rem] sm:text-[0.95rem] sm:leading-snug">
           {/* The link covers the whole card, so the entire card is tappable. */}
-          <Link prefetch href={href} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-brand-blue">
+          <Link
+            prefetch
+            href={href}
+            className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand-blue"
+          >
             {product.name}
           </Link>
         </h3>
 
         {specs.length ? (
-          <ul aria-label="Key details" className="mt-2 flex flex-wrap gap-1">
-            {specs.map((s) => (
-              <li
-                key={s.key}
-                title={s.label}
-                className="max-w-full truncate rounded-md bg-mist px-1.5 py-0.5 text-[0.7rem] leading-4 text-ink-muted sm:text-xs"
-              >
-                {s.text}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-[1.1rem] text-ink-muted" aria-label="Key details">
+            {specs.map((s) => s.text).join(" · ")}
+          </p>
         ) : null}
 
         <div className="mt-auto pt-3">
-          <p className="tabular flex flex-wrap items-baseline gap-x-2">
-            <span className="text-base font-extrabold text-brand-navy sm:text-lg">{formatKes(product.priceKes)}</span>
+          {warranty ? (
+            <p className="mb-2 flex items-center gap-1.5 text-xs text-ink-muted">
+              <ShieldCheck className="size-3.5 shrink-0 text-brand-blue" aria-hidden="true" />
+              <span className="truncate">{warranty}</span>
+            </p>
+          ) : null}
+          <p className="tabular flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-base font-extrabold text-brand-navy-deep sm:text-lg">{formatKes(product.priceKes)}</span>
             {discount && product.compareAtPriceKes ? (
-              <s className="text-xs text-ink-subtle sm:text-sm">{formatKes(product.compareAtPriceKes)}</s>
+              <>
+                <s className="text-xs text-ink-subtle">{formatKes(product.compareAtPriceKes)}</s>
+                <span className="rounded bg-brand-red-soft px-1.5 py-0.5 text-[0.7rem] font-bold text-brand-red">−{discount}%</span>
+              </>
             ) : null}
           </p>
           <p
-            className={`mt-0.5 flex items-center gap-1.5 text-xs font-semibold ${
+            className={`mt-1 flex items-center gap-1.5 text-xs font-medium ${
               availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700" : "text-whatsapp"
             }`}
           >
@@ -104,27 +97,6 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
             />
             {availabilityLabels[availability]}
           </p>
-
-          {/* Above the card-wide link (z-10), so each does its own thing. */}
-          <div className="relative z-10 mt-3 flex gap-2">
-            <Link prefetch
-              href={href}
-              tabIndex={-1}
-              className="flex h-10 flex-1 items-center justify-center rounded-lg border border-line text-sm font-semibold text-brand-navy transition-colors hover:border-brand-blue hover:text-brand-blue"
-            >
-              View details
-            </Link>
-            <a
-              href={enquiry}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Ask about ${product.name} on WhatsApp`}
-              title="Ask on WhatsApp"
-              className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-whatsapp text-white transition-colors hover:bg-whatsapp-hover"
-            >
-              <WhatsAppIcon className="size-5" />
-            </a>
-          </div>
         </div>
       </div>
     </article>
@@ -137,6 +109,22 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
       {products.map((p, i) => (
         <li key={p.id}>
           <ProductCard product={p} priority={i < 4} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A sideways-scrolling row of cards (homepage, related products). */
+export function ProductRail({ products, label }: { products: ProductCardData[]; label: string }) {
+  return (
+    <ul
+      aria-label={label}
+      className="rail -mx-4 auto-cols-[minmax(11rem,46%)] gap-3 px-4 pb-2 sm:mx-0 sm:auto-cols-[minmax(13rem,31%)] sm:gap-4 sm:px-0 lg:auto-cols-[calc((100%-3*1rem)/4)] xl:auto-cols-[calc((100%-4*1rem)/5)]"
+    >
+      {products.map((p) => (
+        <li key={p.id} className="min-w-0">
+          <ProductCard product={p} />
         </li>
       ))}
     </ul>

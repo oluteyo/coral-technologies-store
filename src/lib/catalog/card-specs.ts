@@ -114,6 +114,9 @@ export function cardSpecs(p: CardSpecInput): CardSpec[] {
     case "desktop":
       list = [s("processor", "Processor", processorText(p)), s("ram", "RAM", ram), s("storage", "Storage", storageText(p)), s("gpu", "Graphics", gpuText(p))];
       break;
+    case "aio":
+      list = [s("screen", "Screen", screenText(p)), s("processor", "Processor", processorText(p)), s("ram", "RAM", ram), s("storage", "Storage", storageText(p))];
+      break;
     case "phone":
       list = [
         // RAM and storage together ("8 GB RAM · 256 GB"), so camera and battery fit too.

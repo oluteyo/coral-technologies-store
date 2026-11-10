@@ -2,35 +2,39 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { ChevronDown, Heart, Menu, Phone, User, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
-import { companyNav, legalNav, type NavLink } from "./nav-links";
+import type { MenuDepartment } from "./menu-data";
+import { companyNav, legalNav, supportNav } from "./nav-links";
+import { SearchForm } from "./search-form";
 
 /**
- * Slide-in menu for phones, built on the native <dialog> element so focus
- * trapping and the Escape key work without extra code.
+ * Slide-in menu for phones and tablets, built on the native <dialog>
+ * element so focus trapping and the Escape key work without extra code.
+ * Each department opens in place to show its sections and brands.
  */
 export function MobileMenu({
   phoneDisplay,
   phoneE164,
   whatsappUrl,
-  shopLinks,
+  departments,
 }: {
   phoneDisplay: string;
   phoneE164: string;
   whatsappUrl: string;
-  shopLinks: NavLink[];
+  departments: MenuDepartment[];
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Tapping any link in the menu closes it as the new page opens.
   const close = () => dialogRef.current?.close();
+  const row = "flex min-h-12 items-center rounded-lg px-3 font-medium text-brand-navy hover:bg-mist";
 
   return (
     <>
       <button
         type="button"
         onClick={() => dialogRef.current?.showModal()}
-        className="flex size-11 items-center justify-center rounded-lg text-brand-navy hover:bg-mist lg:hidden"
+        className="flex size-11 items-center justify-center rounded-full text-brand-navy hover:bg-mist lg:hidden"
         aria-label="Open menu"
       >
         <Menu className="size-6" aria-hidden="true" />
@@ -43,47 +47,93 @@ export function MobileMenu({
           // Clicking the dimmed backdrop (the dialog itself) closes it.
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-0 ml-auto h-dvh max-h-dvh w-[min(22rem,88vw)] max-w-none bg-surface p-0 text-ink backdrop:bg-brand-navy-deep/60"
+        className="drawer m-0 mr-auto h-dvh max-h-dvh w-[min(24rem,90vw)] max-w-none bg-surface p-0 text-ink backdrop:bg-brand-navy-deep/60"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <span className="font-wide font-bold text-brand-navy">Menu</span>
             <button
               type="button"
-              onClick={() => dialogRef.current?.close()}
-              className="flex size-11 items-center justify-center rounded-lg hover:bg-mist"
+              onClick={close}
+              className="flex size-11 items-center justify-center rounded-full hover:bg-mist"
               aria-label="Close menu"
             >
               <X className="size-6" aria-hidden="true" />
             </button>
           </div>
 
+          <div className="border-b border-line p-4" onSubmit={close}>
+            <SearchForm id="drawer-search" />
+          </div>
+
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-2 py-3">
-            <p className="px-3 pb-1 text-sm font-semibold text-ink-subtle">Shop</p>
+            <p className="px-3 pb-1 text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Shop</p>
             <ul>
-              {shopLinks.map((l) => (
-                <li key={l.href}>
-                  <Link prefetch
-                    href={l.href}
-                    onClick={close}
-                    className="block rounded-md px-3 py-2.5 font-medium text-brand-navy hover:bg-mist"
-                  >
-                    {l.label}
-                  </Link>
+              <li>
+                <Link prefetch href="/shop" onClick={close} className={row}>
+                  All products
+                </Link>
+              </li>
+              {departments.map((d) => (
+                <li key={d.slug}>
+                  <details className="group">
+                    <summary className={`${row} cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden`}>
+                      {d.name}
+                      <ChevronDown className="size-4 text-ink-subtle transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <div className="mb-2 ml-3 border-l border-line pl-3">
+                      <Link prefetch href={d.href} onClick={close} className="flex min-h-11 items-center px-2 text-sm font-semibold text-brand-blue">
+                        Shop all {d.name.toLowerCase().replace(/^all-in-one/, "All-in-One")}
+                      </Link>
+                      <ul>
+                        {d.subs.map((s) => (
+                          <li key={s.href}>
+                            <Link prefetch href={s.href} onClick={close} className="flex min-h-11 items-center px-2 text-sm text-brand-navy">
+                              {s.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 px-2 text-xs font-semibold text-ink-subtle">Brands</p>
+                      <ul className="flex flex-wrap gap-1.5 px-2 py-2">
+                        {d.brands.map((b) => (
+                          <li key={b.href}>
+                            <Link href={b.href} onClick={close} className="block rounded-full border border-line px-3 py-1.5 text-sm text-brand-navy">
+                              {b.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
                 </li>
               ))}
+              <li>
+                <Link prefetch href="/brands" onClick={close} className={row}>
+                  All brands
+                </Link>
+              </li>
             </ul>
-            <p className="mt-4 px-3 pb-1 text-sm font-semibold text-ink-subtle">
-              Coral Technologies
-            </p>
+
+            <p className="mt-4 px-3 pb-1 text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Your account</p>
             <ul>
-              {[...companyNav, ...legalNav].map((l) => (
-                <li key={l.href}>
-                  <Link prefetch
-                    href={l.href}
-                    onClick={close}
-                    className="block rounded-md px-3 py-2.5 font-medium text-brand-navy hover:bg-mist"
-                  >
+              <li>
+                <Link href="/account" onClick={close} className={`${row} gap-3`}>
+                  <User className="size-4" aria-hidden="true" /> Account and orders
+                </Link>
+              </li>
+              <li>
+                <Link href="/wishlist" onClick={close} className={`${row} gap-3`}>
+                  <Heart className="size-4" aria-hidden="true" /> Wishlist
+                </Link>
+              </li>
+            </ul>
+
+            <p className="mt-4 px-3 pb-1 text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Help and Coral Technologies</p>
+            <ul>
+              {[...supportNav, ...companyNav, ...legalNav].map((l) => (
+                <li key={l.href + l.label}>
+                  <Link prefetch href={l.href} onClick={close} className={row}>
                     {l.label}
                   </Link>
                 </li>
@@ -96,13 +146,13 @@ export function MobileMenu({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 items-center justify-center gap-2 rounded-lg bg-whatsapp font-semibold text-white"
+              className="flex h-12 items-center justify-center gap-2 rounded-full bg-whatsapp font-semibold text-white"
             >
               <WhatsAppIcon /> Chat on WhatsApp
             </a>
             <a
               href={`tel:${phoneE164}`}
-              className="flex h-12 items-center justify-center gap-2 rounded-lg border border-line font-semibold text-brand-navy"
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-line font-semibold text-brand-navy"
             >
               <Phone className="size-4" aria-hidden="true" /> Call {phoneDisplay}
             </a>

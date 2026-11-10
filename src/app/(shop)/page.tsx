@@ -20,7 +20,7 @@ export default async function HomePage() {
     getActivePromotions(),
     getBrands(),
   ]);
-  const hasProducts = rows.featured.length + rows.latest.length + rows.offers.length > 0;
+  const hasProducts = rows.picked.length + rows.latest.length + rows.popular.length > 0;
 
   return (
     <>
@@ -30,7 +30,7 @@ export default async function HomePage() {
       <ProductRow
         id="featured-heading"
         title="Featured laptops"
-        products={rows.featured}
+        products={rows.picked}
         link={{ href: "/shop", label: "See all products" }}
       />
 
@@ -40,7 +40,7 @@ export default async function HomePage() {
         id="offers-heading"
         title="Special offers"
         description="Reduced prices on selected stock, while it lasts."
-        products={rows.offers}
+        products={rows.popular}
         link={{ href: "/shop?sort=price_asc", label: "Shop by price" }}
         tone="offer"
       />
