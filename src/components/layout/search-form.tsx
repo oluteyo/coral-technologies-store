@@ -1,8 +1,10 @@
+import Form from "next/form";
 import { Search } from "lucide-react";
 
 /**
- * Plain HTML form: submitting goes to /shop?q=..., which works without
- * JavaScript and gives every search a shareable URL.
+ * Search box. Submitting goes to /shop?q=... in place, without reloading the
+ * page (Next.js <Form>); it still works without JavaScript, and every search
+ * has a shareable URL.
  */
 export function SearchForm({
   id,
@@ -14,7 +16,7 @@ export function SearchForm({
   defaultValue?: string;
 }) {
   return (
-    <form action="/shop" role="search" className={`relative ${className}`}>
+    <Form action="/shop" role="search" className={`relative ${className}`}>
       <label htmlFor={id} className="sr-only">
         Search products
       </label>
@@ -35,6 +37,6 @@ export function SearchForm({
       >
         <Search className="size-4" aria-hidden="true" />
       </button>
-    </form>
+    </Form>
   );
 }

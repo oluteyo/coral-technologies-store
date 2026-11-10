@@ -88,7 +88,10 @@ export function FiltersToggle({ activeCount, children }: { activeCount: number; 
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:overflow-visible">{children}</div>
+        {/* Applying the filters closes the drawer while the results update. */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:overflow-visible" onSubmit={() => setOpen(false)}>
+          {children}
+        </div>
       </div>
     </div>
   );

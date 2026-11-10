@@ -83,7 +83,7 @@ export async function CatalogListing({
               </>
             )}
           </p>
-          <SortSelect formId={FORM_ID} value={filters.sort} />
+          <SortSelect key={filters.sort} formId={FORM_ID} value={filters.sort} />
         </div>
 
         {chips.length ? (

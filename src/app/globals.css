@@ -63,7 +63,63 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * Smooth page changes
+ * --------------------------------------------------------------------------
+ * 1. Loading placeholders only appear if loading takes a moment (over 0.3 s),
+ *    so quick page changes don't flash grey boxes.
+ * 2. Moving between pages cross-fades the page content (React <ViewTransition>
+ *    in the shop layout). The header and footer stay perfectly still.
+ */
+.skeleton-delayed {
+  animation: skeleton-in 200ms ease-out 300ms both;
+}
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The page as a whole doesn't fade; only the content area does (below). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+/* Clicks during the short fade go to the new page instead of being lost. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.page-fade) {
+  animation-duration: 220ms;
+}
+::view-transition-old(.page-fade) {
+  animation: 120ms ease-out both vt-fade-out;
+}
+::view-transition-new(.page-fade) {
+  animation: 220ms ease-out 60ms both vt-fade-in;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
   *,
   *::before,
   *::after {

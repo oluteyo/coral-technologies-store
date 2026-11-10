@@ -74,7 +74,8 @@ export function ProductImage({ baseUrl, publicId, alt, sizes, priority, classNam
 
   return (
     <>
-      {state === "loading" ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-mist" /> : null}
+      {/* Appears only if the photo takes a moment, so cached photos don't flash. */}
+      {state === "loading" ? <span aria-hidden="true" className="skeleton-delayed absolute inset-0 animate-pulse bg-mist" /> : null}
       <Image
         loader={loader}
         src={publicId}

@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { PHONES_CATEGORY } from "@/config/catalog";
 import { filtersToQuery, type CatalogFilters } from "@/lib/catalog/filters";
@@ -5,8 +6,9 @@ import type { CatalogScope, FacetOption, FacetOptions } from "@/server/catalog";
 import { FiltersToggle } from "./filters-toggle";
 
 /**
- * The filter form. It is a plain GET form, so filtering works without
- * JavaScript and every filtered view has its own shareable URL.
+ * The filter form. It's a GET form (Next.js <Form>): with JavaScript it updates
+ * the products in place, without reloading the page; without JavaScript it
+ * still works as a normal form. Every filtered view has its own shareable URL.
  * On phones it folds behind a "Filters" button (FiltersToggle).
  *
  * Every option shows how many laptops match it in this section. Common
@@ -41,7 +43,8 @@ export function FiltersPanel({
 
   return (
     <FiltersToggle activeCount={activeCount}>
-      <form id={formId} action={action} className="space-y-6 px-4 pt-4 lg:p-0">
+      {/* Keyed by the current filters, so the ticks always match the URL after an in-place update. */}
+      <Form key={filtersToQuery(filters)} id={formId} action={action} scroll={false} className="space-y-6 px-4 pt-4 lg:p-0">
         {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
 
         <div className="hidden lg:block">
@@ -119,7 +122,7 @@ export function FiltersPanel({
         <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
           <SubmitRow action={action} filters={filters} activeCount={activeCount} />
         </div>
-      </form>
+      </Form>
     </FiltersToggle>
   );
 }

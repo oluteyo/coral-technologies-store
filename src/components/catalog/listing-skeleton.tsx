@@ -1,7 +1,7 @@
 /** Placeholder shown for a moment while filtered results stream in. */
 export function ListingSkeleton() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[15rem_1fr] lg:gap-10" aria-busy="true" aria-label="Loading products">
+    <div className="skeleton-delayed grid gap-6 lg:grid-cols-[15rem_1fr] lg:gap-10" aria-busy="true" aria-label="Loading products">
       <div className="h-14 animate-pulse rounded-xl bg-mist lg:h-96" />
       <div>
         <div className="h-10 w-48 animate-pulse rounded-lg bg-mist" />
@@ -18,7 +18,7 @@ export function ListingSkeleton() {
 /** Placeholder for a whole brand or category page: header band, then products. */
 export function CollectionSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading">
+    <div className="skeleton-delayed" aria-busy="true" aria-label="Loading">
       <div className="border-b border-line bg-mist">
         <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
           <div className="h-4 w-40 animate-pulse rounded bg-white" />
