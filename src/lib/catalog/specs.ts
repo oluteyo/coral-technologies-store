@@ -194,6 +194,13 @@ const laptop: KindDef = {
       fields: [
         { key: "series", label: "Series", type: "search", suggestions: { on: "brand", map: LAPTOP_SERIES }, placeholder: "e.g. EliteBook" },
         { key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. 840 G8" },
+        {
+          key: "useType",
+          label: "Good for",
+          type: "multi",
+          options: ["Business", "Gaming", "Workstation", "Ultrabook", "Student", "2-in-1"],
+          hint: "Tick all that fit. Decides which laptop sections it appears in (e.g. Ultrabooks, Student laptops).",
+        },
       ],
     },
     { title: "Processor", fields: processorFields("e.g. Intel Core i7-1185G7") },
@@ -373,6 +380,13 @@ const desktop: KindDef = {
       fields: [
         { key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. EliteDesk 800 G4" },
         { key: "formFactor", label: "Form factor", type: "select", options: ["Tower", "Small form factor (SFF)", "Mini PC", "All-in-One", "Workstation"], custom: true },
+        {
+          key: "desktopUse",
+          label: "Good for",
+          type: "multi",
+          options: ["Gaming", "Business", "Workstation", "Custom build"],
+          hint: "Tick all that fit. Decides which desktop sections it appears in.",
+        },
       ],
     },
     { title: "Processor", fields: processorFields("e.g. Intel Core i5-8500") },
@@ -389,6 +403,47 @@ const desktop: KindDef = {
     { title: "Other details", fields: [{ key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: OS_COMPUTER, custom: true }] },
   ],
   suggestName: (v) => join([v("brand"), v("model"), v("formFactor") && v("formFactor").replace(/ \(SFF\)/, "")], " ") + tail([family(v), memory(v)]),
+};
+
+const aio: KindDef = {
+  kind: "aio",
+  noun: "all-in-one",
+  brands: ["HP", "Dell", "Lenovo", "Apple", "ASUS", "Acer", "MSI"],
+  namePlaceholder: 'e.g. HP ProOne 440 G6 23.8" All-in-One',
+  sections: [
+    {
+      title: "Model",
+      fields: [{ key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. ProOne 440 G6" }],
+    },
+    {
+      title: "Screen",
+      fields: [
+        { key: "screenSize", label: "Screen size", type: "select", options: ["21.5", "22", "23.8", "24", "27", "32"].map((s) => ({ value: s, label: `${s}"` })), custom: true },
+        { key: "resolution", label: "Resolution", type: "select", options: ["HD", "Full HD", "QHD", "4K", "4.5K Retina", "5K Retina"], custom: true },
+        { key: "touchscreen", label: "Touchscreen", type: "yesno" },
+      ],
+    },
+    { title: "Processor", fields: processorFields("e.g. Intel Core i5-10500T") },
+    {
+      title: "Memory and storage",
+      fields: [
+        { key: "ramGb", column: "ramGb", label: "RAM", type: "select", options: sizes([4, 8, 16, 32, 64]), custom: true, numeric: true },
+        { key: "storageGb", column: "storageGb", label: "Storage", type: "select", options: sizes([128, 256, 512, 1024, 2048]), custom: true, numeric: true },
+        { key: "storageType", column: "storageType", label: "Storage type", type: "select", options: STORAGE_TYPE_OPTIONS, hint: "Choose NVMe only if you've checked; otherwise “SSD”." },
+        ...ramDetailFields,
+      ],
+    },
+    { title: "Graphics", fields: graphicsFields },
+    {
+      title: "Other details",
+      fields: [
+        { key: "webcam", label: "Webcam", type: "yesno" },
+        { key: "keyboardMouse", label: "Keyboard and mouse included", type: "yesno" },
+        { key: "operatingSystem", column: "operatingSystem", label: "Operating system", type: "select", options: OS_COMPUTER, custom: true },
+      ],
+    },
+  ],
+  suggestName: (v) => join([v("brand"), v("model"), v("screenSize") && `${v("screenSize")}"`, "All-in-One"], " ") + tail([family(v), memory(v)]),
 };
 
 const tablet: KindDef = {
@@ -436,12 +491,22 @@ const monitor: KindDef = {
   sections: [
     {
       title: "Model",
-      fields: [{ key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. P2419H" }],
+      fields: [
+        { key: "model", column: "model", label: "Model", type: "text", placeholder: "e.g. P2419H" },
+        {
+          key: "monitorUse",
+          label: "Good for",
+          type: "multi",
+          options: ["Gaming", "Business", "Professional"],
+          hint: "Tick all that fit. Decides which monitor sections it appears in.",
+        },
+      ],
     },
     {
       title: "Screen",
       fields: [
-        { key: "screenSize", label: "Screen size", type: "select", options: ["19", "20", "22", "23.8", "24", "27", "32", "34"].map((s) => ({ value: s, label: `${s}"` })), custom: true },
+        { key: "aspectRatio", label: "Aspect ratio", type: "select", options: ["16:9", "16:10", "21:9 ultrawide", "32:9 super ultrawide"], custom: true },
+        { key: "screenSize", label: "Screen size", type: "select", options: ["19", "20", "22", "23.8", "24", "27", "32", "34", "49"].map((s) => ({ value: s, label: `${s}"` })), custom: true },
         { key: "resolution", label: "Resolution", type: "select", options: RESOLUTIONS, custom: true },
         { key: "refreshRate", label: "Refresh rate", type: "select", options: REFRESH, custom: true },
         { key: "panelType", label: "Panel type", type: "select", options: ["IPS", "VA", "TN", "OLED"], custom: true },
@@ -452,10 +517,15 @@ const monitor: KindDef = {
   suggestName: (v) => join([v("brand"), v("model"), v("screenSize") && `${v("screenSize")}"`, v("resolution")], " "),
 };
 
-const ACCESSORY_TYPES = [
-  "Charger", "Laptop battery", "Mouse", "Keyboard", "Laptop bag", "Headset", "Earphones", "Speaker", "Power bank",
-  "Phone case", "Screen protector", "Cable", "Docking station", "Flash drive", "External hard drive", "SSD", "RAM module",
-  "Webcam", "Smartwatch", "Memory card", "Laptop stand", "Cooling pad",
+/** The first part of each line decides the Accessories section it appears in. */
+export const ACCESSORY_TYPES = [
+  "Laptop charger", "Phone charger", "Wireless charger", "Power bank",
+  "Keyboard", "Mouse", "Keyboard and mouse set",
+  "Headphones", "Headset", "Earphones", "Earbuds",
+  "Laptop bag", "USB hub", "Docking station",
+  "Flash drive", "External hard drive", "External SSD", "SSD", "Memory card",
+  "Cable", "Adapter", "Laptop stand", "Cooling pad",
+  "Laptop battery", "Speaker", "Phone case", "Screen protector", "Webcam", "Smartwatch", "RAM module", "Other",
 ];
 
 const accessory: KindDef = {
@@ -583,12 +653,13 @@ const audio: KindDef = {
   suggestName: (v) => join([v("brand"), v("model"), v("channels"), "Sound Bar"], " "),
 };
 
-export const KINDS: Record<CategoryKind, KindDef> = { laptop, phone, desktop, tablet, monitor, tv, audio, accessory, networking, other };
+export const KINDS: Record<CategoryKind, KindDef> = { laptop, phone, desktop, aio, tablet, monitor, tv, audio, accessory, networking, other };
 
 export const kindLabels: Record<CategoryKind, string> = {
   laptop: "Laptops",
   phone: "Smartphones",
   desktop: "Desktop computers",
+  aio: "All-in-One computers",
   tablet: "Tablets",
   monitor: "Monitors",
   tv: "TVs",
@@ -720,7 +791,7 @@ export function derivedColumns(kind: CategoryKind, a: Attributes, cols: { proces
     .filter(Boolean)
     .join(" ")
     .trim();
-  const computer = kind === "laptop" || kind === "desktop";
+  const computer = kind === "laptop" || kind === "desktop" || kind === "aio";
   return {
     processor: cols.processor?.trim() || (computer ? processorText(a) : "") || null,
     graphics: cols.graphics?.trim() || (computer && a.graphicsType ? String(a.graphicsType) : "") || null,

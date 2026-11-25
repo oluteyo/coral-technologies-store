@@ -11,6 +11,7 @@ import { uploadsConfigured } from "@/lib/storage/cloudinary-admin";
 import { requireAdmin } from "@/server/admin/auth";
 import { productToForm } from "@/server/admin/product-defaults";
 import { getProductForEdit, listCategoriesForAdmin } from "@/server/admin/queries";
+import { SHOP_KINDS } from "@/config/departments";
 
 export const metadata: Metadata = { title: "Edit product" };
 
@@ -30,8 +31,10 @@ async function EditProduct({
   searchParams: PageProps<"/admin/products/[id]">["searchParams"];
 }) {
   await requireAdmin("products:write");
-  const [product, categories] = await Promise.all([getProductForEdit((await params).id), listCategoriesForAdmin()]);
+  const [product, all] = await Promise.all([getProductForEdit((await params).id), listCategoriesForAdmin()]);
   if (!product) notFound();
+  // The shop's departments, plus the product's own category if it's in a retired one.
+  const categories = all.filter((c) => SHOP_KINDS.includes(c.kind) || c.id === product.categoryId);
   const created = (await searchParams).created === "1";
 
   return (

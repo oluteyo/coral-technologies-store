@@ -1,46 +1,55 @@
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { buildWhatsAppUrl, googleMapsUrl } from "@/lib/whatsapp";
-import { getActiveCategories, getBrands } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
 import { Container } from "@/components/ui/container";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { Logo } from "./logo";
-import { companyNav, legalNav, shopNav } from "./nav-links";
+import { companyNav, departmentNav, legalNav, supportNav, type NavLink } from "./nav-links";
 
+/**
+ * Footer: shop departments, customer support, company pages and how to
+ * reach the shop. (A newsletter and social links can be added here once
+ * they are set up; nothing is shown until then.)
+ */
 export async function SiteFooter() {
-  const [s, categories, brands] = await Promise.all([getStoreSettings(), getActiveCategories(), getBrands()]);
+  const s = await getStoreSettings();
 
   return (
-    <footer className="mt-auto bg-brand-navy text-white/80">
-      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:py-16">
+    <footer className="mt-auto border-t border-line bg-mist text-ink-muted">
+      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.3fr] lg:py-16">
         <div className="max-w-xs">
-          <Logo tone="light" />
-          <p className="mt-4 text-sm leading-relaxed">
-            {s.tagline}. Sales, repairs and warranty support from our shop at{" "}
-            {s.addressLine}.
+          <Logo />
+          <p className="mt-5 text-sm leading-relaxed">
+            Laptops, smartphones and electronics with clear specifications and prices in Kenya shillings, plus repairs and
+            support from our shop.
           </p>
+          <a
+            href={buildWhatsAppUrl(s.whatsappNumber, "Hello Coral Technologies, I have a question.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp px-5 text-sm font-semibold text-white hover:bg-whatsapp-hover"
+          >
+            <WhatsAppIcon className="size-5" />
+            Chat on WhatsApp
+          </a>
         </div>
 
-        <FooterList title="Shop" links={shopNav(categories, brands)} />
-        <FooterList title="Coral Technologies" links={[...companyNav, ...legalNav]} />
+        <FooterList title="Shop" links={departmentNav} />
+        <FooterList title="Customer support" links={supportNav} />
+        <FooterList title="Company" links={[...companyNav, ...legalNav]} />
 
         <div>
-          <h2 className="font-wide text-sm font-bold text-white">Visit or contact us</h2>
-          <ul className="mt-4 space-y-3 text-sm">
+          <h2 className="font-wide text-sm font-bold text-ink">Visit or contact us</h2>
+          <ul className="mt-4 space-y-3.5 text-sm">
             <li>
-              <a
-                href={googleMapsUrl(`${s.addressLine}`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex gap-2 hover:text-white"
-              >
+              <a href={googleMapsUrl(s.addressLine)} target="_blank" rel="noopener noreferrer" className="flex gap-2.5 hover:text-ink">
                 <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {s.addressLine}
               </a>
             </li>
             <li>
-              <a href={`tel:${s.phoneE164}`} className="flex gap-2 hover:text-white">
+              <a href={`tel:${s.phoneE164}`} className="flex gap-2.5 hover:text-ink">
                 <Phone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {s.phoneDisplay}
               </a>
@@ -50,7 +59,7 @@ export async function SiteFooter() {
                 href={buildWhatsAppUrl(s.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex gap-2 hover:text-white"
+                className="flex gap-2.5 hover:text-ink"
               >
                 <WhatsAppIcon className="mt-0.5 size-4 shrink-0" />
                 WhatsApp +{s.whatsappNumber}
@@ -60,32 +69,26 @@ export async function SiteFooter() {
         </div>
       </Container>
 
-      <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-2 py-5 text-xs text-white/60 sm:flex-row sm:justify-between">
+      <div className="border-t border-line">
+        <Container className="flex flex-col gap-2 py-5 text-xs text-ink-subtle sm:flex-row sm:justify-between">
           <p>
             © <CopyrightYear /> {s.storeName}. All prices in Kenya shillings (KES).
           </p>
-          <p>Brand names are trademarks of their respective owners.</p>
+          <p>Brand names and logos belong to their owners.</p>
         </Container>
       </div>
     </footer>
   );
 }
 
-function FooterList({
-  title,
-  links,
-}: {
-  title: string;
-  links: { href: string; label: string }[];
-}) {
+function FooterList({ title, links }: { title: string; links: NavLink[] }) {
   return (
     <div>
-      <h2 className="font-wide text-sm font-bold text-white">{title}</h2>
+      <h2 className="font-wide text-sm font-bold text-ink">{title}</h2>
       <ul className="mt-4 space-y-2.5 text-sm">
         {links.map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} className="hover:text-white hover:underline">
+          <li key={l.href + l.label}>
+            <Link prefetch={false} href={l.href} className="hover:text-ink hover:underline">
               {l.label}
             </Link>
           </li>

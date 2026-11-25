@@ -1,28 +1,24 @@
-import { categoryHref } from "@/config/catalog";
+import { departmentHref, departments } from "@/config/departments";
 
 export type NavLink = { href: string; label: string };
 
-/**
- * Main shopping navigation, in the order customers scan it. Brands with
- * laptops listed are linked directly; every brand is one tap away on
- * /brands. Brands and categories come from the database.
- */
-export function shopNav(
-  categories: { slug: string; name: string }[],
-  brands: { slug: string; name: string; count: number }[],
-): NavLink[] {
-  return [
-    { href: "/shop", label: "All products" },
-    ...brands.filter((b) => b.count > 0).map((b) => ({ href: `/brand/${b.slug}`, label: `${b.name} laptops` })),
-    { href: "/brands", label: "All brands" },
-    ...categories.map((c) => ({ href: categoryHref(c.slug), label: c.name })),
-  ];
-}
+/** The eight departments, for the footer and other plain link lists. */
+export const departmentNav: NavLink[] = [
+  { href: "/shop", label: "All products" },
+  ...departments.map((d) => ({ href: departmentHref(d.slug), label: d.name })),
+];
+
+export const supportNav: NavLink[] = [
+  { href: "/contact", label: "Contact us" },
+  { href: "/repairs", label: "Repairs" },
+  { href: "/warranty", label: "Warranty information" },
+  { href: "/order-enquiries", label: "Order enquiries" },
+  { href: "/delivery", label: "Delivery and collection" },
+];
 
 export const companyNav: NavLink[] = [
-  { href: "/repairs", label: "Repairs and services" },
-  { href: "/about", label: "About us" },
-  { href: "/contact", label: "Contact us" },
+  { href: "/about", label: "About Coral Technologies" },
+  { href: "/contact#visit", label: "Our store" },
 ];
 
 export const legalNav: NavLink[] = [

@@ -114,6 +114,9 @@ export function cardSpecs(p: CardSpecInput): CardSpec[] {
     case "desktop":
       list = [s("processor", "Processor", processorText(p)), s("ram", "RAM", ram), s("storage", "Storage", storageText(p)), s("gpu", "Graphics", gpuText(p))];
       break;
+    case "aio":
+      list = [s("screen", "Screen", screenText(p)), s("processor", "Processor", processorText(p)), s("ram", "RAM", ram), s("storage", "Storage", storageText(p))];
+      break;
     case "phone":
       list = [
         // RAM and storage together ("8 GB RAM · 256 GB"), so camera and battery fit too.
@@ -160,4 +163,60 @@ export function cardSpecs(p: CardSpecInput): CardSpec[] {
       list = [s("processor", "Processor", processorText(p)), s("ram", "RAM", ram), s("storage", "Storage", storageText(p))];
   }
   return list.filter((x): x is CardSpec => x !== null).slice(0, isGaming(p) ? 5 : MAX);
+}
+
+/**
+ * The details a product page shows prominently, right under the title:
+ * laptops and desktops get processor generation, exact CPU, RAM, storage,
+ * GPU and VRAM; phones get model, storage, RAM, colour and battery health;
+ * TVs get screen size, resolution and display technology. Only entered
+ * values are shown (never guessed).
+ */
+export function keySpecs(p: CardSpecInput): CardSpec[] {
+  const a = p.attributes;
+  const s = (key: string, label: string, text: string): CardSpec | null => (text ? { key, label, text } : null);
+  const gen = str(a.generation);
+  const generation = gen && GENERATIONS.includes(gen) ? `${ord(gen)} generation` : "";
+  const exactCpu = (p.processor ?? "").trim() || str(a.processorFamily);
+  const vram = Number(a.vramGb) ? gb(Number(a.vramGb)) : "";
+  const gpu = (p.graphics ?? "").trim() || str(a.graphicsType);
+  let list: (CardSpec | null)[];
+  switch (p.category.kind) {
+    case "laptop":
+    case "desktop":
+    case "aio":
+      list = [
+        s("generation", "Processor generation", generation),
+        s("cpu", "Processor", exactCpu),
+        s("ram", "RAM", p.ramGb ? gb(p.ramGb) : ""),
+        s("storage", "Storage", storageText(p)),
+        s("gpu", "Graphics", gpu),
+        s("vram", "Graphics memory (VRAM)", vram),
+        s("screen", "Screen", [screenText(p), str(a.resolution), refreshText(p)].filter(Boolean).join(" · ")),
+      ];
+      break;
+    case "phone":
+    case "tablet":
+      list = [
+        s("model", "Model", (p.model ?? "").trim()),
+        s("storage", "Storage", p.storageGb ? gb(p.storageGb) : ""),
+        s("ram", "RAM", p.ramGb ? gb(p.ramGb) : ""),
+        s("colour", "Colour", str(a.colour)),
+        s("battery", "Battery health", a.batteryHealth ? `${a.batteryHealth}%` : ""),
+        s("network", "Network", str(a.network)),
+      ];
+      break;
+    case "tv":
+      list = [
+        s("screen", "Screen size", screenText(p)),
+        s("resolution", "Resolution", str(a.resolution)),
+        s("panel", "Display technology", str(a.panelType)),
+        s("smart", "Smart system", str(a.smartPlatform) || (a.smart === true ? "Smart TV" : a.smart === false ? "Not a smart TV" : "")),
+        s("refresh", "Refresh rate", str(a.refreshRate)),
+      ];
+      break;
+    default:
+      list = cardSpecs(p);
+  }
+  return list.filter((x): x is CardSpec => x !== null);
 }

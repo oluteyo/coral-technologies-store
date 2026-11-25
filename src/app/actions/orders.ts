@@ -4,10 +4,15 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { cartLinesSchema, checkoutDetailsSchema } from "@/lib/orders/checkout-schema";
 import { hashClientIp } from "@/lib/orders/tokens";
-import { createOrder } from "@/server/orders";
+import { buildOrderMessage } from "@/lib/orders/whatsapp-message";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getCustomer } from "@/server/customer-auth";
+import { linkOrderToAccount, saveAddressFromCheckout } from "@/server/customer-data";
+import { createOrder, getOrderByAccessToken } from "@/server/orders";
+import { getStoreSettings } from "@/server/store-settings";
 
 export type PlaceOrderResult =
-  | { ok: true; accessToken: string }
+  | { ok: true; accessToken: string; reference: string; whatsappUrl: string }
   | {
       ok: false;
       message: string;
@@ -23,6 +28,8 @@ const inputSchema = z.object({
   details: checkoutDetailsSchema,
   lines: cartLinesSchema,
   expectedTotalKes: z.number().int().positive().max(100_000_000),
+  /** Signed-in customers: also save the delivery address to their account. */
+  saveAddress: z.boolean().optional(),
 });
 
 /**
@@ -61,7 +68,20 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
     clientIpHash: hashClientIp(ip),
   });
 
-  if (result.ok) return { ok: true, accessToken: result.accessToken };
+  if (result.ok) {
+    // Orders placed while signed in appear in the customer's order history.
+    const customer = await getCustomer();
+    if (customer) {
+      await linkOrderToAccount(result.reference, customer.id);
+      if (parsed.data.saveAddress && details.fulfilment === "delivery") await saveAddressFromCheckout(customer.id, details);
+    }
+    // The WhatsApp message is built from the saved order, so every figure is the database's.
+    const [order, settings] = await Promise.all([getOrderByAccessToken(result.accessToken), getStoreSettings()]);
+    const whatsappUrl = order
+      ? buildWhatsAppUrl(settings.whatsappNumber, buildOrderMessage(order, settings.addressLine))
+      : buildWhatsAppUrl(settings.whatsappNumber, `Hello Coral Technologies, I've placed order ${result.reference}.`);
+    return { ok: true, accessToken: result.accessToken, reference: result.reference, whatsappUrl };
+  }
 
   switch (result.code) {
     case "rate_limited":

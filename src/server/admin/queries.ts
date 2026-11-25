@@ -11,6 +11,7 @@ import {
   productImages,
   products,
   promotions,
+  departmentMedia,
   users,
 } from "@/lib/db/schema";
 import type { OrderStatus } from "@/lib/orders/labels";
@@ -269,6 +270,12 @@ export async function getInventory(f: { q?: string; show?: "all" | "low" | "out"
 export async function getSettingsForAdmin() {
   await connection();
   return getDb().query.storeSettings.findFirst();
+}
+
+/** The photo saved for each shop category (Admin → Website → Category photos). */
+export async function listDepartmentMediaForAdmin() {
+  await connection();
+  return getDb().select().from(departmentMedia);
 }
 
 /** Promotions plus the time they were read, to label each as showing, scheduled or ended. */

@@ -15,6 +15,27 @@ export type StoreSettings = {
   announcement: string | null;
   /** Flat delivery charge; collection is free. */
   deliveryFeeKes: number;
+  /** Homepage hero (Admin → Website); built-in wording when not set. */
+  hero: HeroSettings;
+};
+
+export type HeroSettings = {
+  title: string;
+  text: string;
+  /** Cloudinary photo chosen by the admin, if any. */
+  imagePublicId: string | null;
+  imageAlt: string;
+  primary: { label: string; href: string };
+  secondary: { label: string; href: string };
+};
+
+export const defaultHero: HeroSettings = {
+  title: "Great Tech. Better Value.",
+  text: "Discover quality laptops, smartphones and electronics at prices that make sense.",
+  imagePublicId: null,
+  imageAlt: "",
+  primary: { label: "Explore Products", href: "/shop" },
+  secondary: { label: "Shop Latest Deals", href: "/deals" },
 };
 
 /** Cache tag the admin dashboard will revalidate after editing settings. */
@@ -30,6 +51,7 @@ const fallback: StoreSettings = {
   addressLine: `${siteConfig.location.building}, ${siteConfig.location.floor}, ${siteConfig.location.shop}`,
   announcement: null,
   deliveryFeeKes: siteConfig.deliveryFeeKes,
+  hero: defaultHero,
 };
 
 /**
@@ -62,9 +84,23 @@ export async function getStoreSettings(): Promise<StoreSettings> {
       addressLine: address || fallback.addressLine,
       announcement: row.announcement,
       deliveryFeeKes: row.deliveryFeeKes,
+      hero: {
+        title: row.heroTitle || defaultHero.title,
+        text: row.heroText || defaultHero.text,
+        imagePublicId: row.heroImagePublicId || null,
+        imageAlt: row.heroImageAlt || "",
+        primary: {
+          label: row.heroPrimaryLabel || defaultHero.primary.label,
+          href: row.heroPrimaryHref || defaultHero.primary.href,
+        },
+        secondary: {
+          label: row.heroSecondaryLabel || defaultHero.secondary.label,
+          href: row.heroSecondaryHref || defaultHero.secondary.href,
+        },
+      },
     };
   } catch (error) {
-    console.error("[store-settings] falling back to defaults", error);
+    console.error("[store-settings] falling back to defaults", error instanceof Error ? error.name : "");
     return fallback;
   }
 }

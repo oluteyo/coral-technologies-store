@@ -3,7 +3,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { coralCode, violates } from "@/server/db-errors";
-import type { CartLineInput, CheckoutDetails } from "@/lib/orders/checkout-schema";
+import { deliveryAddressLine, orderNotes, type CartLineInput, type CheckoutDetails } from "@/lib/orders/checkout-schema";
 import { normalizeKenyanPhone } from "@/lib/orders/phone";
 import {
   ACCESS_TOKEN_PATTERN,
@@ -48,8 +48,8 @@ export async function createOrder(input: {
         select * from create_order(
           ${reference}, ${tokenHash}, ${details.fullName}, ${phone},
           ${details.email || null}, ${details.fulfilment}::fulfilment_method,
-          ${details.fulfilment === "delivery" ? details.deliveryLocation : null},
-          ${details.instructions || null}, ${JSON.stringify(items)}::jsonb,
+          ${details.fulfilment === "delivery" ? deliveryAddressLine(details) : null},
+          ${orderNotes(details) || null}, ${JSON.stringify(items)}::jsonb,
           ${input.expectedTotalKes}::integer, ${allowSamples()}, ${input.clientIpHash}
         )`);
       return { ok: true, accessToken, reference };

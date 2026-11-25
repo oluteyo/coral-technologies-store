@@ -31,7 +31,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
 
   if (count === 0) {
     return (
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-line">
         <ProductPlaceholder alt={name} kind={kind} />
       </div>
     );
@@ -59,7 +59,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
           type="button"
           onClick={() => go(-1)}
           aria-label="Previous photo"
-          className={`absolute top-1/2 left-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-brand-navy shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
+          className={`absolute top-1/2 left-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-ink shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
         </button>
@@ -67,7 +67,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
           type="button"
           onClick={() => go(1)}
           aria-label="Next photo"
-          className={`absolute top-1/2 right-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-brand-navy shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
+          className={`absolute top-1/2 right-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-ink shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
         >
           <ChevronRight className="size-5" aria-hidden="true" />
         </button>
@@ -77,7 +77,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
   return (
     <div>
       <div
-        className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-white"
+        className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-white"
         role="region"
         aria-roledescription="carousel"
         aria-label={`Photos of ${name}`}
@@ -135,7 +135,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
         onClose={() => setZoomed(false)}
         onClick={(e) => e.target === e.currentTarget && setZoomed(false)}
         aria-label={`${name}, photo ${active + 1} of ${count}`}
-        className="m-auto h-[min(92dvh,900px)] w-[min(96vw,1200px)] max-w-none overflow-hidden rounded-2xl bg-white p-0 backdrop:bg-brand-navy-deep/80"
+        className="m-auto h-[min(92dvh,900px)] w-[min(96vw,1200px)] max-w-none overflow-hidden rounded-lg bg-white p-0 backdrop:bg-ink/80"
       >
         {zoomed ? (
           <div className="relative h-full w-full" onKeyDown={keys} {...swipe}>
@@ -154,7 +154,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
               onClick={() => setZoomed(false)}
               aria-label="Close enlarged photo"
               autoFocus
-              className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-brand-navy shadow-sm hover:border-brand-blue"
+              className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm hover:border-brand-blue"
             >
               <X className="size-5" aria-hidden="true" />
             </button>

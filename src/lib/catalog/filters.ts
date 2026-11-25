@@ -111,6 +111,9 @@ export const conditionValues = ["brand_new", "ex_uk", "refurbished", "used"] as 
 
 export const PAGE_SIZE = 24;
 
+/** Battery health choices for phones: "at least 80%" and so on. */
+export const BATTERY_MINIMUMS = [80, 85, 90, 95] as const;
+
 /** Accepts ?x=a&x=b, ?x=a or nothing, and always returns an array. */
 /** Invalid entries are dropped, duplicates removed, and at most 12 kept. */
 const list = <T>(item: z.ZodType<T>) =>
@@ -152,6 +155,8 @@ const filterSchema = z.object({
   min: kesAmount.catch(undefined),
   max: kesAmount.catch(undefined),
   inStock: z.preprocess((v) => first(v) === "1", z.boolean()),
+  warranty: z.preprocess((v) => first(v) === "1", z.boolean()),
+  battery: z.preprocess(first, z.coerce.number().int().refine((n) => BATTERY_MINIMUMS.includes(n as never)).optional().catch(undefined)),
   sort: z.preprocess(
     first,
     z
@@ -177,15 +182,33 @@ export type CatalogFilters = {
   min?: number;
   max?: number;
   inStock: boolean;
+  /** Only products with a warranty listed. */
+  warranty: boolean;
+  /** Smartphones: battery health of at least this percentage. */
+  battery?: number;
+  /**
+   * Department details (src/config/departments.ts facets), from ?f_<detail>=…,
+   * e.g. f_refreshRate=144Hz. Only the department's own details are used.
+   */
+  attr: Record<string, string[]>;
   sort: SortKey;
   page: number;
 };
 
+const attrValue = z.string().trim().min(1).max(60);
+
 export function parseFilters(params: Record<string, string | string[] | undefined>): CatalogFilters {
   const parsed = filterSchema.safeParse(params);
   const f = parsed.success
-    ? (parsed.data as CatalogFilters)
-    : ({ brand: [], category: [], condition: [], processor: [], ram: [], storage: [], gen: [], storageType: [], feature: [], inStock: false, sort: "featured", page: 1 } as CatalogFilters);
+    ? ({ ...parsed.data, attr: {} } as CatalogFilters)
+    : ({ brand: [], category: [], condition: [], processor: [], ram: [], storage: [], gen: [], storageType: [], feature: [], inStock: false, warranty: false, attr: {}, sort: "featured", page: 1 } as CatalogFilters);
+  // Details: f_<key>, at most 8 different details.
+  for (const [name, value] of Object.entries(params)) {
+    const key = /^f_([a-zA-Z][a-zA-Z0-9]{0,29})$/.exec(name)?.[1];
+    if (!key || Object.keys(f.attr).length >= 8) continue;
+    const values = list(attrValue).parse(value);
+    if (values.length) f.attr[key] = values;
+  }
   // A minimum above the maximum is almost certainly swapped.
   if (f.min !== undefined && f.max !== undefined && f.min > f.max) {
     [f.min, f.max] = [f.max, f.min];
@@ -210,6 +233,11 @@ export function filtersToQuery(f: Partial<CatalogFilters>): string {
   if (f.min !== undefined) p.set("min", String(f.min));
   if (f.max !== undefined) p.set("max", String(f.max));
   if (f.inStock) p.set("inStock", "1");
+  if (f.warranty) p.set("warranty", "1");
+  if (f.battery !== undefined) p.set("battery", String(f.battery));
+  for (const [key, values] of Object.entries(f.attr ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+    values.forEach((v) => p.append(`f_${key}`, v));
+  }
   if (f.sort && f.sort !== "featured") p.set("sort", f.sort);
   if (f.page && f.page > 1) p.set("page", String(f.page));
   const s = p.toString();

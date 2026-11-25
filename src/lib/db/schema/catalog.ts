@@ -52,7 +52,7 @@ export const categories = pgTable(
     check("categories_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     check(
       "categories_kind_valid",
-      sql`${t.kind} IN ('laptop', 'phone', 'desktop', 'tablet', 'monitor', 'tv', 'audio', 'accessory', 'networking', 'other')`,
+      sql`${t.kind} IN ('laptop', 'phone', 'desktop', 'aio', 'tablet', 'monitor', 'tv', 'audio', 'accessory', 'networking', 'other')`,
     ),
   ],
 );
@@ -240,6 +240,14 @@ export const promotions = pgTable(
     /** Internal path such as /shop?sort=price_asc or /product/... */
     linkUrl: text("link_url"),
     linkLabel: text("link_label"),
+    /**
+     * Where it shows: "hero" = a slide in the homepage banner (needs a photo),
+     * "strip" = a seasonal promotion card further down the homepage.
+     */
+    placement: text("placement").notNull().default("strip"),
+    /** Cloudinary photo (Admin → Website), optional for strips. */
+    imagePublicId: text("image_public_id"),
+    imageAlt: text("image_alt"),
     isActive: boolean("is_active").notNull().default(true),
     startsAt: timestamp("starts_at", { withTimezone: true }),
     endsAt: timestamp("ends_at", { withTimezone: true }),
@@ -249,5 +257,27 @@ export const promotions = pgTable(
   (t) => [
     check("promotions_dates_order", sql`${t.startsAt} IS NULL OR ${t.endsAt} IS NULL OR ${t.endsAt} > ${t.startsAt}`),
     check("promotions_internal_link", sql`${t.linkUrl} IS NULL OR ${t.linkUrl} ~ '^/[^/]'`),
+    check("promotions_placement_valid", sql`${t.placement} IN ('hero', 'strip')`),
+  ],
+);
+
+/**
+ * A photo for each shop department's tile and banner (Admin → Website →
+ * Category photos). Departments themselves are fixed in code
+ * (src/config/departments.ts); this only holds their pictures.
+ */
+export const departmentMedia = pgTable(
+  "department_media",
+  {
+    slug: text("slug").primaryKey(),
+    imagePublicId: text("image_public_id").notNull(),
+    imageAlt: text("image_alt"),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      "department_media_slug_valid",
+      sql`${t.slug} IN ('laptops', 'smartphones', 'accessories', 'tvs', 'monitors', 'desktops', 'all-in-one', 'sound-bars')`,
+    ),
   ],
 );

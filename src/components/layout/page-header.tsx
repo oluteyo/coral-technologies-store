@@ -18,21 +18,21 @@ export function PageHeader({
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-subtle">
             <li>
-              <Link href="/" className="hover:text-brand-blue hover:underline">
+              <Link prefetch href="/" className="hover:text-brand-blue hover:underline">
                 Home
               </Link>
             </li>
             {crumbs.map((c) => (
               <li key={c.href} className="flex items-center gap-1.5">
                 <span aria-hidden="true">/</span>
-                <Link href={c.href} className="hover:text-brand-blue hover:underline">
+                <Link prefetch href={c.href} className="hover:text-brand-blue hover:underline">
                   {c.label}
                 </Link>
               </li>
             ))}
           </ol>
         </nav>
-        <h1 className="mt-3 font-wider text-3xl font-extrabold text-brand-navy sm:text-4xl">
+        <h1 className="mt-3 font-wider text-3xl font-extrabold text-ink sm:text-4xl">
           {title}
         </h1>
         {description ? (

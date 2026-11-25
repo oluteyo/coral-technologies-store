@@ -78,19 +78,19 @@ export function BuyPanel({
 
   return (
     <>
-    <div ref={panel} className="rounded-2xl border border-line bg-mist p-4 sm:p-5">
+    <div ref={panel} className="rounded-lg bg-mist p-4 sm:p-5">
       {!soldOut && canAdd > 0 ? (
         <div className="flex items-center justify-between gap-4">
           <span id="qty-label" className="text-sm font-medium text-ink">
             Quantity
           </span>
-          <div role="group" aria-labelledby="qty-label" className="flex items-center rounded-lg border border-line bg-surface">
+          <div role="group" aria-labelledby="qty-label" className="flex items-center rounded-full border border-line bg-surface">
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               disabled={effectiveQty <= 1}
               aria-label="Decrease quantity"
-              className="flex size-11 items-center justify-center text-brand-navy disabled:opacity-40"
+              className="flex size-11 items-center justify-center text-ink disabled:opacity-40"
             >
               <Minus className="size-4" aria-hidden="true" />
             </button>
@@ -102,7 +102,7 @@ export function BuyPanel({
               onClick={() => setQty((q) => Math.min(canAdd, q + 1))}
               disabled={effectiveQty >= canAdd}
               aria-label="Increase quantity"
-              className="flex size-11 items-center justify-center text-brand-navy disabled:opacity-40"
+              className="flex size-11 items-center justify-center text-ink disabled:opacity-40"
             >
               <Plus className="size-4" aria-hidden="true" />
             </button>
@@ -115,7 +115,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-colors hover:bg-brand-blue-hover"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue font-semibold text-white transition-colors hover:bg-brand-navy"
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
             Add to cart
@@ -143,14 +143,14 @@ export function BuyPanel({
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg font-semibold transition-colors ${
+        className={`mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full font-semibold transition-colors ${
           soldOut
             ? "bg-whatsapp text-white hover:bg-whatsapp-hover"
             : "border border-line bg-surface text-whatsapp hover:border-whatsapp"
         }`}
       >
         <WhatsAppIcon />
-        {soldOut ? "Ask when it's back" : "Ask about it on WhatsApp"}
+        {soldOut ? "Ask when it's back" : "Order or ask on WhatsApp"}
       </a>
     </div>
 
@@ -159,7 +159,7 @@ export function BuyPanel({
       aria-hidden={panelVisible}
       inert={panelVisible}
       data-sticky-buy
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-2.5 shadow-[0_-4px_16px_-6px_rgb(6_20_47/0.2)] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-2.5 shadow-[0_-4px_16px_-6px_rgb(17_19_24/0.18)] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
         panelVisible ? "translate-y-full" : "translate-y-0"
       }`}
       style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}
@@ -167,13 +167,13 @@ export function BuyPanel({
       <div className="mx-auto flex max-w-3xl items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs text-ink-muted">{name}</p>
-          <p className="tabular font-extrabold text-brand-navy">{formatKes(priceKes)}</p>
+          <p className="tabular font-extrabold text-ink">{formatKes(priceKes)}</p>
         </div>
         {!soldOut && canAdd > 0 ? (
           <button
             type="button"
             onClick={addToCart}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-blue-hover"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-navy"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             {added ? "Add another" : "Add to cart"}
@@ -184,7 +184,7 @@ export function BuyPanel({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={soldOut ? "Ask on WhatsApp when it's back" : "Ask about it on WhatsApp"}
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-whatsapp text-white hover:bg-whatsapp-hover"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-whatsapp text-white hover:bg-whatsapp-hover"
         >
           <WhatsAppIcon />
         </a>

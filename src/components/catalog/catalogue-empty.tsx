@@ -63,12 +63,12 @@ export function CatalogueEmpty({
   const Icon = noMatches || query ? SearchX : PackageOpen;
 
   return (
-    <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-line bg-surface p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
+    <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed border-line bg-surface p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
       <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand-blue-soft text-brand-blue">
         <Icon className="size-7" aria-hidden="true" />
       </span>
       <div className="flex-1">
-        <h2 className="font-wide text-lg font-bold text-brand-navy">{title}</h2>
+        <h2 className="font-wide text-lg font-bold text-ink">{title}</h2>
         <p className="mt-1 max-w-xl text-ink-muted">{body}</p>
       </div>
       <a

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BadgeCheck, MapPin, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, MessageCircle, ShieldCheck, Store, Truck } from "lucide-react";
 import { BuyPanel } from "@/components/catalog/buy-panel";
-import { ProductGrid } from "@/components/catalog/product-card";
+import { ProductRail } from "@/components/catalog/product-card";
 import { ProductGallery } from "@/components/catalog/product-gallery";
-import { PageHeader } from "@/components/layout/page-header";
+import { RecentlyViewed } from "@/components/product/recently-viewed";
+import { VariantPicker } from "@/components/product/variant-picker";
 import { Container } from "@/components/ui/container";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
+import { categoryPath, departmentForKind, departmentHref } from "@/config/departments";
+import { keySpecs } from "@/lib/catalog/card-specs";
 import {
   availabilityLabels,
   availabilityOf,
@@ -15,10 +20,9 @@ import {
   formatKes,
   formatStorage,
 } from "@/lib/catalog/format";
-import { getProductBySlug, getRelatedProducts, type ProductDetail } from "@/server/catalog";
+import { getConfigurations, getProductBySlug, getRelatedProducts, type ProductDetail } from "@/server/catalog";
 import { getStoreSettings } from "@/server/store-settings";
-import { categoryHref } from "@/config/catalog";
-import { specGroups } from "@/lib/catalog/specs";
+import { specGroups, type Attributes } from "@/lib/catalog/specs";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -50,30 +54,66 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const product = await getProductBySlug((await params).slug);
   if (!product) notFound();
 
-  const [settings, related] = await Promise.all([
+  const [settings, related, configurations] = await Promise.all([
     getStoreSettings(),
     getRelatedProducts(product.id, product.categoryId),
+    getConfigurations(product),
   ]);
 
   const availability = availabilityOf(product.stockQuantity);
   const discount = discountPercent(product.priceKes, product.compareAtPriceKes);
   const url = `${siteUrl}/product/${product.slug}`;
+  const department = departmentForKind(product.category.kind);
+  const card = { ...product, attributes: (product.attributes ?? {}) as Attributes, category: product.category };
+  const key = keySpecs(card);
+  const condition = conditionLabel(product.condition);
+  const sectionHref = categoryPath(product.category.kind, product.category.slug);
+  const crumbs = [
+    ...(department ? [{ href: departmentHref(department.slug), label: department.name }] : [{ href: "/shop", label: "Shop" }]),
+    ...(department && sectionHref !== departmentHref(department.slug) ? [{ href: sectionHref, label: product.category.name }] : []),
+  ];
+  const sections = [
+    { id: "highlights", label: "Highlights" },
+    { id: "specifications", label: "Specifications" },
+    ...(product.condition ? [{ id: "condition", label: "Condition" }] : []),
+    { id: "warranty", label: "Warranty" },
+    { id: "delivery", label: "Delivery and collection" },
+  ];
 
   return (
     <>
       {!product.isSample ? <ProductJsonLd product={product} url={url} /> : null}
 
-      <PageHeader
-        title={product.name}
-        crumbs={[
-          { href: "/shop", label: "Shop" },
-          { href: categoryHref(product.category.slug), label: product.category.name },
-          { href: `/product/${product.slug}`, label: product.name },
-        ]}
-      />
+      <Container className="pt-4 sm:pt-6">
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-subtle">
+            <li>
+              <Link prefetch href="/" className="hover:text-ink hover:underline">
+                Home
+              </Link>
+            </li>
+            {crumbs.map((c) => (
+              <li key={c.href} className="flex items-center gap-1.5">
+                <span aria-hidden="true">/</span>
+                <Link prefetch href={c.href} className="hover:text-ink hover:underline">
+                  {c.label}
+                </Link>
+              </li>
+            ))}
+            <li className="flex min-w-0 items-center gap-1.5">
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="max-w-[16rem] truncate text-ink-muted sm:max-w-md">
+                {product.name}
+              </span>
+            </li>
+          </ol>
+        </nav>
+      </Container>
 
-      <Container className="grid gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-14">
-        <ProductGallery images={product.images} name={product.name} kind={product.category.kind} />
+      <Container className="grid gap-8 py-6 sm:py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div className="lg:sticky lg:top-44 lg:self-start">
+          <ProductGallery images={product.images} name={product.name} kind={product.category.kind} />
+        </div>
 
         <div>
           {product.isSample ? (
@@ -82,45 +122,69 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             </p>
           ) : null}
 
-          <p className="text-sm font-medium text-ink-subtle">
-            {product.brand}
-            {product.model ? ` · ${product.model}` : ""}
-          </p>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold tracking-[0.08em] text-ink-subtle uppercase">{product.brand}</p>
+              <h1 className="mt-1.5 font-wider text-2xl leading-tight font-extrabold text-ink sm:text-[2rem]">{product.name}</h1>
+              {product.model ? <p className="mt-1.5 text-sm text-ink-muted">Model: {product.model}</p> : null}
+            </div>
+            <WishlistButton productId={product.id} productName={product.name} className="mt-1 shrink-0" />
+          </div>
 
-          <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="tabular font-wide text-3xl font-extrabold text-brand-navy">
-              {formatKes(product.priceKes)}
-            </p>
+          {condition || product.warranty ? (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {condition ? (
+                <li className="rounded-full bg-mist px-3 py-1 text-sm font-semibold text-ink">{condition}</li>
+              ) : null}
+              {product.warranty ? (
+                <li className="flex items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-medium text-ink">
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                  {product.warranty}
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+
+          <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="tabular font-wider text-3xl font-extrabold text-ink sm:text-4xl">{formatKes(product.priceKes)}</p>
             {discount && product.compareAtPriceKes ? (
               <>
                 <s className="tabular text-lg text-ink-subtle">{formatKes(product.compareAtPriceKes)}</s>
-                <span className="rounded-md bg-brand-red px-2 py-0.5 text-sm font-bold text-white">
+                <span className="rounded-md bg-brand-red-soft px-2 py-0.5 text-sm font-bold text-brand-red">
                   Save {formatKes(product.compareAtPriceKes - product.priceKes)} ({discount}%)
                 </span>
               </>
             ) : null}
           </div>
+          <p
+            className={`mt-2 flex items-center gap-2 text-sm font-semibold ${
+              availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700" : "text-whatsapp"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`size-2 rounded-full ${availability === "out_of_stock" ? "bg-ink-subtle" : availability === "low_stock" ? "bg-amber-600" : "bg-whatsapp"}`}
+            />
+            {availabilityLabels[availability]}
+            <span className="font-normal text-ink-muted">· at {settings.addressLine.split(",")[0]}</span>
+          </p>
 
-          <dl className="mt-6 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
-            {product.condition ? (
-              <div className="bg-surface p-4">
-                <dt className="text-xs font-medium text-ink-subtle">Condition</dt>
-                <dd className="mt-0.5 font-semibold text-brand-navy">{conditionLabel(product.condition)}</dd>
-                <dd className="mt-1 text-xs text-ink-muted">{conditionHelp[product.condition]}</dd>
-              </div>
-            ) : null}
-            <div className="bg-surface p-4">
-              <dt className="text-xs font-medium text-ink-subtle">Availability</dt>
-              <dd
-                className={`mt-0.5 font-semibold ${
-                  availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700" : "text-whatsapp"
-                }`}
-              >
-                {availabilityLabels[availability]}
-              </dd>
-              <dd className="mt-1 text-xs text-ink-muted">At {settings.addressLine}</dd>
+          {configurations.length ? (
+            <div className="mt-6">
+              <VariantPicker current={card} configurations={configurations} />
             </div>
-          </dl>
+          ) : null}
+
+          {key.length ? (
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-line">
+              {key.slice(0, 6).map((k, i, all) => (
+                <div key={k.key} className={`bg-mist px-4 py-3 ${all.length % 2 && i === all.length - 1 ? "col-span-2" : ""}`}>
+                  <dt className="text-xs text-ink-subtle">{k.label}</dt>
+                  <dd className="mt-0.5 font-semibold break-words text-ink">{k.text}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
 
           <div className="mt-6">
             <BuyPanel
@@ -134,59 +198,164 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             />
           </div>
 
-          <ul className="mt-6 space-y-3 text-sm text-ink-muted">
-            {product.warranty ? (
-              <li className="flex gap-2">
-                <ShieldCheck className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
+          <ul className="mt-6 divide-y divide-line rounded-lg border border-line text-sm text-ink-muted">
+            {condition ? (
+              <li className="flex gap-3 p-4">
+                <BadgeCheck className="size-5 shrink-0 text-ink" aria-hidden="true" />
                 <span>
-                  <strong className="text-ink">Warranty:</strong> {product.warranty}
+                  <strong className="block text-ink">{condition}</strong>
+                  {product.condition ? conditionHelp[product.condition] : null}
                 </span>
               </li>
             ) : null}
-            <li className="flex gap-2">
-              <MapPin className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
-              <span>See it in person at {settings.addressLine}.</span>
+            <li className="flex gap-3 p-4">
+              <ShieldCheck className="size-5 shrink-0 text-ink" aria-hidden="true" />
+              <span>
+                <strong className="block text-ink">{product.warranty ? product.warranty : "No warranty listed"}</strong>
+                {product.warranty ? "Keep your order reference for any claim." : "Ask us on WhatsApp before you buy."}
+              </span>
             </li>
-            <li className="flex gap-2">
-              <BadgeCheck className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
-              <span>Repairs and upgrades available at the same shop.</span>
+            <li className="flex gap-3 p-4">
+              <Store className="size-5 shrink-0 text-ink" aria-hidden="true" />
+              <span>
+                <strong className="block text-ink">Free store pickup</strong>
+                {settings.addressLine}
+              </span>
+            </li>
+            <li className="flex gap-3 p-4">
+              <Truck className="size-5 shrink-0 text-ink" aria-hidden="true" />
+              <span>
+                <strong className="block text-ink">Delivery</strong>
+                {settings.deliveryFeeKes > 0 ? `${formatKes(settings.deliveryFeeKes)} delivery fee, shown at checkout` : "Delivery cost confirmed with you on WhatsApp"}
+              </span>
+            </li>
+            <li className="flex gap-3 p-4">
+              <MessageCircle className="size-5 shrink-0 text-ink" aria-hidden="true" />
+              <span>
+                <strong className="block text-ink">Questions before you buy?</strong>
+                Message us on WhatsApp or call {settings.phoneDisplay}.
+              </span>
             </li>
           </ul>
         </div>
       </Container>
 
-      <Container className="grid gap-10 pb-12 lg:grid-cols-[1fr_1fr] lg:gap-14">
-        {product.description ? (
-          <section aria-labelledby="about-heading">
-            <h2 id="about-heading" className="font-wide text-xl font-extrabold text-brand-navy">
-              About this {product.category.slug === "accessories" ? "item" : "product"}
-            </h2>
-            <p className="mt-3 max-w-[65ch] leading-relaxed whitespace-pre-line text-ink-muted">
-              {product.description}
-            </p>
-          </section>
-        ) : null}
+      {/* In-page sections */}
+      <div className="sticky top-0 z-20 border-y border-line bg-surface/95 backdrop-blur md:static lg:sticky lg:top-40">
+        <Container>
+          <nav aria-label="On this page" className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+            {sections.map((sec) => (
+              <a key={sec.id} href={`#${sec.id}`} className="shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap text-ink-muted hover:border-ink hover:text-ink">
+                {sec.label}
+              </a>
+            ))}
+          </nav>
+        </Container>
+      </div>
 
-        <section aria-labelledby="specs-heading">
-          <h2 id="specs-heading" className="font-wide text-xl font-extrabold text-brand-navy">
+      <Container className="divide-y divide-line">
+        <section id="highlights" aria-labelledby="highlights-heading" className="scroll-mt-40 py-10 sm:py-12">
+          <h2 id="highlights-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
+            Highlights
+          </h2>
+          <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+            {product.description ? (
+              <p className="max-w-[65ch] leading-relaxed whitespace-pre-line text-ink-muted">{product.description}</p>
+            ) : (
+              <p className="text-ink-muted">The key details of this {department?.noun ?? "product"} are listed below. Ask us on WhatsApp if you want to know more.</p>
+            )}
+            {key.length ? (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {key.map((k) => (
+                  <li key={k.key} className="rounded-lg bg-mist px-4 py-3">
+                    <span className="block text-xs text-ink-subtle">{k.label}</span>
+                    <span className="mt-0.5 block font-semibold text-ink">{k.text}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </section>
+
+        <section id="specifications" aria-labelledby="specs-heading" className="scroll-mt-40 py-10 sm:py-12">
+          <h2 id="specs-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
             Specifications
           </h2>
           <SpecTable product={product} />
         </section>
-      </Container>
 
-      {related.length ? (
-        <section aria-labelledby="related-heading" className="border-t border-line bg-mist py-12">
-          <Container>
-            <h2 id="related-heading" className="font-wide text-xl font-extrabold text-brand-navy">
-              More {product.category.name.toLowerCase()}
+        {product.condition ? (
+          <section id="condition" aria-labelledby="condition-heading" className="scroll-mt-40 py-10 sm:py-12">
+            <h2 id="condition-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
+              Condition: {condition}
+            </h2>
+            <p className="mt-3 max-w-[65ch] text-ink-muted">{conditionHelp[product.condition]}</p>
+            <p className="mt-2 max-w-[65ch] text-ink-muted">You&apos;re welcome to see it at the shop before you pay, or ask us for more photos on WhatsApp.</p>
+          </section>
+        ) : null}
+
+        <section id="warranty" aria-labelledby="warranty-heading" className="scroll-mt-40 py-10 sm:py-12">
+          <h2 id="warranty-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
+            Warranty
+          </h2>
+          {product.warranty ? (
+            <p className="mt-3 flex max-w-[65ch] gap-2.5 text-ink-muted">
+              <ShieldCheck className="size-5 shrink-0 text-ink" aria-hidden="true" />
+              <span>
+                <strong className="text-ink">{product.warranty}.</strong> Keep your order reference. If something goes wrong, contact us or bring
+                it to the shop and we&apos;ll handle the claim.
+              </span>
+            </p>
+          ) : (
+            <p className="mt-3 max-w-[65ch] text-ink-muted">No warranty is listed for this product. Ask us on WhatsApp before you buy.</p>
+          )}
+          <Link href="/warranty" className="mt-3 inline-block text-sm font-semibold text-ink underline underline-offset-4 hover:text-brand-blue">
+            Warranty information
+          </Link>
+        </section>
+
+        <section id="delivery" aria-labelledby="delivery-heading" className="scroll-mt-40 py-10 sm:py-12">
+          <h2 id="delivery-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
+            Delivery and collection
+          </h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg bg-mist p-5">
+              <p className="flex items-center gap-2 font-semibold text-ink">
+                <Store className="size-5 text-ink" aria-hidden="true" /> Store pickup (free)
+              </p>
+              <p className="mt-2 text-sm text-ink-muted">
+                Collect from Coral Technologies, {settings.addressLine}. We confirm on WhatsApp when your order is ready.
+              </p>
+            </div>
+            <div className="rounded-lg bg-mist p-5">
+              <p className="flex items-center gap-2 font-semibold text-ink">
+                <Truck className="size-5 text-ink" aria-hidden="true" /> Delivery
+              </p>
+              <p className="mt-2 text-sm text-ink-muted">
+                {settings.deliveryFeeKes > 0
+                  ? `Delivery fee: ${formatKes(settings.deliveryFeeKes)}, added at checkout. We confirm the delivery time with you on WhatsApp.`
+                  : "We confirm the delivery cost and time with you on WhatsApp before you pay."}
+              </p>
+            </div>
+          </div>
+          <Link href="/delivery" className="mt-3 inline-block text-sm font-semibold text-ink underline underline-offset-4 hover:text-brand-blue">
+            Delivery and collection details
+          </Link>
+        </section>
+
+        {related.length ? (
+          <section aria-labelledby="related-heading" className="py-10 sm:py-12">
+            <h2 id="related-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
+              You may also like
             </h2>
             <div className="mt-6">
-              <ProductGrid products={related} />
+              <ProductRail products={related} label="Related products" />
             </div>
-          </Container>
-        </section>
-      ) : null}
+          </section>
+        ) : null}
+
+        <RecentlyViewed productId={product.id} />
+      </Container>
 
       {/* Room for the sticky price bar on phones, so it never covers the footer. */}
       <div aria-hidden="true" className="h-20 lg:hidden" />
@@ -208,10 +377,10 @@ function SpecTable({ product }: { product: ProductDetail }) {
   if (extra.length) groups.push({ title: "More details", rows: extra });
 
   return (
-    <div className="mt-3 space-y-5">
+    <div className="mt-5 grid gap-5 lg:grid-cols-2">
       {groups.map((g) => (
-        <table key={g.title} className="w-full overflow-hidden rounded-xl border border-line text-sm">
-          <caption className="bg-mist px-4 py-2 text-left text-xs font-bold tracking-wide text-brand-navy uppercase">{g.title}</caption>
+        <table key={g.title} className="w-full overflow-hidden rounded-lg border border-line text-sm">
+          <caption className="bg-mist px-4 py-2.5 text-left text-xs font-bold tracking-wide text-ink uppercase">{g.title}</caption>
           <tbody>
             {g.rows.map(([label, value], i) => (
               <tr key={`${label}-${i}`} className="border-t border-line first:border-t-0 sm:first:border-t">

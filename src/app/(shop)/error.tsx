@@ -16,7 +16,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
 
   return (
     <Container className="flex flex-1 flex-col items-start justify-center py-16 sm:py-24">
-      <h1 className="font-wide text-2xl font-extrabold text-brand-navy sm:text-3xl">
+      <h1 className="font-wide text-2xl font-extrabold text-ink sm:text-3xl">
         This page didn&apos;t load
       </h1>
       <p className="mt-2 max-w-md text-ink-muted">

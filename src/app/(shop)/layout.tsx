@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { WishlistSync } from "@/components/wishlist/wishlist-sync";
 
 /** Shop pages share the header (search, cart, categories) and footer. */
 export default function ShopLayout({ children }: LayoutProps<"/">) {
@@ -16,6 +17,7 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
+      <WishlistSync />
     </>
   );
 }

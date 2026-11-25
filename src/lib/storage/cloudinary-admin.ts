@@ -14,6 +14,8 @@ import { createHash } from "node:crypto";
  * details instead of trusting what the browser reports.
  */
 export const PRODUCT_FOLDER = "coral/products";
+/** Homepage hero and banner photos (Admin → Website). */
+export const BANNER_FOLDER = "coral/banners";
 export const ALLOWED_FORMATS = "jpg,jpeg,png,webp,avif";
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // Cloudinary free plan limit
 
@@ -44,12 +46,12 @@ export type UploadSignature = {
   fields: Record<string, string>;
 };
 
-export function signProductUpload(): UploadSignature | null {
+export function signProductUpload(folder: typeof PRODUCT_FOLDER | typeof BANNER_FOLDER = PRODUCT_FOLDER): UploadSignature | null {
   const c = credentials();
   if (!c) return null;
   const params = {
     allowed_formats: ALLOWED_FORMATS,
-    folder: PRODUCT_FOLDER,
+    folder,
     timestamp: Math.floor(Date.now() / 1000),
   };
   return {
@@ -65,9 +67,9 @@ export function signProductUpload(): UploadSignature | null {
 export type UploadedImage = { publicId: string; width: number; height: number; format: string; bytes: number };
 
 /** Fetches an uploaded photo's details from Cloudinary (server to server). */
-export async function getUploadedImage(publicId: string): Promise<UploadedImage | null> {
+export async function getUploadedImage(publicId: string, folder: typeof PRODUCT_FOLDER | typeof BANNER_FOLDER = PRODUCT_FOLDER): Promise<UploadedImage | null> {
   const c = credentials();
-  if (!c || !publicId.startsWith(`${PRODUCT_FOLDER}/`) || !/^[\w/-]{1,200}$/.test(publicId)) return null;
+  if (!c || !publicId.startsWith(`${folder}/`) || !/^[\w/-]{1,200}$/.test(publicId)) return null;
   const res = await fetch(
     `https://api.cloudinary.com/v1_1/${c.cloud}/resources/image/upload/${publicId.split("/").map(encodeURIComponent).join("/")}`,
     { headers: { Authorization: `Basic ${Buffer.from(`${c.key}:${c.secret}`).toString("base64")}` }, cache: "no-store" },

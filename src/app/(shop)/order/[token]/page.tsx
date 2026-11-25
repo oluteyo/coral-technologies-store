@@ -22,15 +22,15 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default function OrderPage({ params }: PageProps<"/order/[token]">) {
+export default function OrderPage({ params, searchParams }: PageProps<"/order/[token]">) {
   return (
     <Suspense fallback={<OrderSkeleton />}>
-      <OrderDetails params={params} />
+      <OrderDetails params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["params"] }) {
+async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[token]">, "params" | "searchParams">) {
   // A customer's order is private and changes over time: always read it
   // fresh at request time, never prerender or cache it.
   await connection();
@@ -42,6 +42,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
   const message = buildOrderMessage(order, settings.addressLine);
   const whatsappUrl = buildWhatsAppUrl(settings.whatsappNumber, message);
   const isPending = order.status === "pending";
+  const opened = (await searchParams).whatsapp === "opened";
 
   return (
     <>
@@ -51,7 +52,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
             <CheckCircle2 className="size-5" aria-hidden="true" />
             Order saved
           </p>
-          <h1 className="mt-2 font-wider text-3xl font-extrabold text-brand-navy sm:text-4xl">
+          <h1 className="mt-2 font-wider text-3xl font-extrabold text-ink sm:text-4xl">
             Order <span className="tabular whitespace-nowrap">{order.reference}</span>
           </h1>
           <p className="mt-2 max-w-2xl text-ink-muted">
@@ -63,10 +64,15 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
       <Container className="grid gap-8 py-8 sm:py-12 lg:grid-cols-[1fr_24rem] lg:items-start">
         <div className="space-y-8">
           {isPending ? (
-            <section aria-labelledby="next-heading" className="rounded-2xl border-2 border-whatsapp/40 bg-surface p-5 sm:p-6">
-              <h2 id="next-heading" className="font-wide text-xl font-extrabold text-brand-navy">
+            <section aria-labelledby="next-heading" className="rounded-lg border-2 border-whatsapp/40 bg-surface p-5 sm:p-6">
+              <h2 id="next-heading" className="font-wide text-xl font-extrabold text-ink">
                 Send your order to us on WhatsApp
               </h2>
+              {opened ? (
+                <p className="mt-2 rounded-lg bg-mist px-3 py-2 text-sm text-ink">
+                  WhatsApp opened in a new tab with your order. Press <strong>send</strong> there. If it didn&apos;t open, use the button below.
+                </p>
+              ) : null}
               <p className="mt-2 text-ink-muted">
                 We&apos;ve prepared the message. Tap the button, then press <strong className="text-ink">send</strong>{" "}
                 in WhatsApp. Opening WhatsApp alone doesn&apos;t send it.
@@ -94,7 +100,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
           ) : null}
 
           <section aria-labelledby="steps-heading">
-            <h2 id="steps-heading" className="font-wide text-lg font-bold text-brand-navy">
+            <h2 id="steps-heading" className="font-wide text-lg font-bold text-ink">
               What happens next
             </h2>
             <ol className="mt-4 space-y-4">
@@ -111,7 +117,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
                     {i + 1}
                   </span>
                   <div>
-                    <p className="font-semibold text-brand-navy">{title}</p>
+                    <p className="font-semibold text-ink">{title}</p>
                     <p className="text-sm text-ink-muted">{body}</p>
                   </div>
                 </li>
@@ -120,7 +126,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
           </section>
 
           <section aria-labelledby="details-heading">
-            <h2 id="details-heading" className="font-wide text-lg font-bold text-brand-navy">
+            <h2 id="details-heading" className="font-wide text-lg font-bold text-ink">
               Your details
             </h2>
             <dl className="mt-3 grid gap-px overflow-hidden rounded-xl border border-line bg-line text-sm sm:grid-cols-2">
@@ -137,11 +143,11 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-40">
-          <div className="rounded-2xl border border-line bg-mist p-5">
+          <div className="rounded-lg border border-line bg-mist p-5">
             <div className="flex items-start gap-2">
               <Clock className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-brand-navy">{status.label}</p>
+                <p className="font-semibold text-ink">{status.label}</p>
                 <p className="text-sm text-ink-muted">{status.help}</p>
               </div>
             </div>
@@ -165,8 +171,8 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
                 <dd>{order.deliveryFeeKes ? formatKes(order.deliveryFeeKes) : "Free"}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-bold text-brand-navy">Total</dt>
-                <dd className="font-extrabold text-brand-navy">{formatKes(order.totalKes)}</dd>
+                <dt className="font-bold text-ink">Total</dt>
+                <dd className="font-extrabold text-ink">{formatKes(order.totalKes)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-muted">Payment</dt>
@@ -192,7 +198,7 @@ function Detail({ label, value, wide }: { label: string; value: string; wide?: b
   return (
     <div className={`bg-surface p-4 ${wide ? "sm:col-span-2" : ""}`}>
       <dt className="text-xs font-medium text-ink-subtle">{label}</dt>
-      <dd className="mt-0.5 break-words text-ink">{value}</dd>
+      <dd className="mt-0.5 break-words whitespace-pre-line text-ink">{value}</dd>
     </div>
   );
 }
@@ -202,8 +208,8 @@ function OrderSkeleton() {
     <Container className="py-12" aria-busy="true" aria-label="Loading your order">
       <div className="h-10 w-72 animate-pulse rounded-lg bg-mist" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_24rem]">
-        <div className="h-64 animate-pulse rounded-2xl bg-mist" />
-        <div className="h-64 animate-pulse rounded-2xl bg-mist" />
+        <div className="h-64 animate-pulse rounded-lg bg-mist" />
+        <div className="h-64 animate-pulse rounded-lg bg-mist" />
       </div>
     </Container>
   );

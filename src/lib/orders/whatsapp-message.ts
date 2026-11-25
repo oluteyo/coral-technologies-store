@@ -19,12 +19,15 @@ export type OrderForMessage = {
  * from the saved order, so every figure is the one in the database.
  */
 export function buildOrderMessage(o: OrderForMessage, shopAddress: string): string {
+  const delivery = o.fulfilmentMethod === "delivery";
   const lines = [
     "Hello Coral Technologies, I'd like to confirm my order.",
     "",
     `Order reference: ${o.reference}`,
     `Name: ${o.customerName}`,
     `Phone: ${formatKenyanPhone(o.customerPhone)}`,
+    `Delivery method: ${delivery ? "Delivery" : "Store pickup"}`,
+    delivery ? `Delivery address: ${o.deliveryLocation}` : `Pickup from: ${shopAddress}`,
     "",
     "Items:",
     ...o.items.map(
@@ -33,11 +36,9 @@ export function buildOrderMessage(o: OrderForMessage, shopAddress: string): stri
     ),
     "",
     `Subtotal: ${formatKes(o.subtotalKes)}`,
-    o.fulfilmentMethod === "delivery"
-      ? `Delivery: ${formatKes(o.deliveryFeeKes)} to ${o.deliveryLocation}`
-      : `Collection: I'll collect from the shop (${shopAddress})`,
+    `Delivery fee: ${delivery ? formatKes(o.deliveryFeeKes) : "Free (store pickup)"}`,
     `Total: ${formatKes(o.totalKes)}`,
   ];
-  if (o.instructions) lines.push("", `Notes: ${o.instructions}`);
+  if (o.instructions) lines.push("", "Additional instructions:", o.instructions);
   return lines.join("\n");
 }
