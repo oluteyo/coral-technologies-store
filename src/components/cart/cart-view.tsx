@@ -17,7 +17,7 @@ export function CartView() {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center py-6 text-center">
         <ShoppingBag className="size-12 text-ink-subtle" aria-hidden="true" />
-        <h2 className="mt-4 font-wide text-xl font-bold text-brand-navy">Your cart is empty</h2>
+        <h2 className="mt-4 font-wide text-xl font-bold text-ink">Your cart is empty</h2>
         <p className="mt-2 text-ink-muted">Browse laptops, smartphones, TVs and more.</p>
         <Link href="/shop" className={buttonClasses("primary", "lg", "mt-6")}>
           Browse products
@@ -42,7 +42,7 @@ export function CartView() {
   if (view.status === "error") {
     return (
       <div className="rounded-2xl border border-line p-6">
-        <p className="font-semibold text-brand-navy">We couldn&apos;t load current prices for your cart.</p>
+        <p className="font-semibold text-ink">We couldn&apos;t load current prices for your cart.</p>
         <p className="mt-1 text-ink-muted">Check your connection and try again. Your cart is saved.</p>
         <button type="button" onClick={view.reload} className={buttonClasses("primary", "md", "mt-4")}>
           Try again
@@ -60,7 +60,7 @@ export function CartView() {
       </ul>
 
       <aside className="rounded-2xl border border-line bg-paper p-5 lg:sticky lg:top-44">
-        <h2 className="font-wide text-lg font-bold text-brand-navy">Summary</h2>
+        <h2 className="font-wide text-lg font-bold text-ink">Summary</h2>
         <dl className="tabular mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-ink-muted">
@@ -76,8 +76,8 @@ export function CartView() {
           </div>
         </dl>
         <div className="mt-3 flex justify-between border-t border-line pt-3 text-base">
-          <span className="font-bold text-brand-navy">Total before delivery</span>
-          <span className="tabular font-extrabold text-brand-navy">{formatKes(view.subtotalKes)}</span>
+          <span className="font-bold text-ink">Total before delivery</span>
+          <span className="tabular font-extrabold text-ink">{formatKes(view.subtotalKes)}</span>
         </div>
         <p className="mt-2 text-xs text-ink-muted">You choose store pickup or delivery at checkout. Prices and stock are checked again when you order.</p>
 
@@ -140,7 +140,7 @@ function CartItem({ row }: { row: CartRow }) {
                   {product.brand}{conditionLabel(product.condition) ? ` · ${conditionLabel(product.condition)}` : ""}
                   {product.isSample ? " · Sample listing" : ""}
                 </p>
-                <Link href={`/product/${product.slug}`} className="font-semibold text-brand-navy hover:underline">
+                <Link href={`/product/${product.slug}`} className="font-semibold text-ink hover:underline">
                   {product.name}
                 </Link>
                 {cardSpecs(product).length ? (
@@ -211,7 +211,7 @@ function CartItem({ row }: { row: CartRow }) {
                 </button>
               ) : (
                 <>
-                  <p className="font-bold text-brand-navy">{formatKes(row.lineTotalKes)}</p>
+                  <p className="font-bold text-ink">{formatKes(row.lineTotalKes)}</p>
                   {line.quantity > 1 ? (
                     <p className="text-xs text-ink-subtle">{formatKes(product.priceKes)} each</p>
                   ) : null}

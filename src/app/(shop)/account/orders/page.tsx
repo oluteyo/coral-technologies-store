@@ -31,17 +31,17 @@ async function Orders() {
               <Link href={`/account/orders/${o.reference}`} className="block rounded-xl border border-line p-4 hover:border-brand-navy/40 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="tabular font-semibold text-brand-navy">{o.reference}</p>
+                    <p className="tabular font-semibold text-ink">{o.reference}</p>
                     <p className="text-sm text-ink-muted">
                       {date.format(o.createdAt)} · {o.fulfilmentMethod === "delivery" ? "Delivery" : "Store pickup"}
                     </p>
                   </div>
-                  <p className="tabular font-bold text-brand-navy">{formatKes(o.totalKes)}</p>
+                  <p className="tabular font-bold text-ink">{formatKes(o.totalKes)}</p>
                 </div>
                 <p className="mt-2 text-sm text-ink">{o.items.map((i) => `${i.productName} × ${i.quantity}`).join(", ")}</p>
                 <p className="mt-2 flex flex-wrap gap-2 text-xs">
                   <span className="rounded-full bg-brand-blue-soft px-2.5 py-1 font-semibold text-brand-blue">{orderStatusLabels[o.status].label}</span>
-                  <span className="rounded-full bg-mist px-2.5 py-1 font-semibold text-brand-navy">{paymentStatusLabels[o.paymentStatus]}</span>
+                  <span className="rounded-full bg-mist px-2.5 py-1 font-semibold text-ink">{paymentStatusLabels[o.paymentStatus]}</span>
                 </p>
               </Link>
             </li>

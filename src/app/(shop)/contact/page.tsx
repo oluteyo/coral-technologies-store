@@ -75,7 +75,7 @@ export default async function ContactPage() {
               className="flex scroll-mt-48 flex-col rounded-2xl border border-line bg-surface p-6"
             >
               <span className="text-brand-blue">{c.icon}</span>
-              <h2 className="mt-4 font-wide text-lg font-bold text-brand-navy">{c.title}</h2>
+              <h2 className="mt-4 font-wide text-lg font-bold text-ink">{c.title}</h2>
               <p className="mt-1 mb-6 flex-1 text-ink-muted">{c.body}</p>
               {c.action}
             </li>

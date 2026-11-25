@@ -68,7 +68,7 @@ export function CatalogueEmpty({
         <Icon className="size-7" aria-hidden="true" />
       </span>
       <div className="flex-1">
-        <h2 className="font-wide text-lg font-bold text-brand-navy">{title}</h2>
+        <h2 className="font-wide text-lg font-bold text-ink">{title}</h2>
         <p className="mt-1 max-w-xl text-ink-muted">{body}</p>
       </div>
       <a

@@ -38,7 +38,7 @@ export function AddressManager({ addresses }: { addresses: SavedAddress[] }) {
         <ul className="grid gap-3 sm:grid-cols-2">
           {addresses.map((a) => (
             <li key={a.id} className="flex flex-col rounded-xl border border-line p-4">
-              <p className="flex items-center gap-2 font-semibold text-brand-navy">
+              <p className="flex items-center gap-2 font-semibold text-ink">
                 {a.label}
                 {a.isDefault ? <span className="rounded-full bg-brand-blue-soft px-2 py-0.5 text-xs text-brand-blue">Default</span> : null}
               </p>
@@ -85,7 +85,7 @@ export function AddressManager({ addresses }: { addresses: SavedAddress[] }) {
           );
         }}
       >
-        <h2 className="font-wide text-lg font-bold text-brand-navy-deep">Add an address</h2>
+        <h2 className="font-wide text-lg font-bold text-ink">Add an address</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {field("label", "Name for this address", <input name="label" placeholder="e.g. Home, Office" maxLength={40} className={input} />)}
           {field(

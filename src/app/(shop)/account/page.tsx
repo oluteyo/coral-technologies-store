@@ -29,7 +29,7 @@ async function Overview() {
       <div className="space-y-10">
         <section aria-labelledby="recent-orders">
           <div className="flex items-end justify-between">
-            <h2 id="recent-orders" className="font-wide text-lg font-bold text-brand-navy-deep">
+            <h2 id="recent-orders" className="font-wide text-lg font-bold text-ink">
               Recent orders
             </h2>
             {orders.length ? (
@@ -44,7 +44,7 @@ async function Overview() {
                 <li key={o.reference}>
                   <Link href={`/account/orders/${o.reference}`} className="flex items-center justify-between gap-4 p-4 hover:bg-paper">
                     <span>
-                      <span className="tabular block font-semibold text-brand-navy">{o.reference}</span>
+                      <span className="tabular block font-semibold text-ink">{o.reference}</span>
                       <span className="block text-sm text-ink-muted">{o.items.map((i) => i.productName).join(", ")}</span>
                     </span>
                     <span className="shrink-0 text-right text-sm">
@@ -66,7 +66,7 @@ async function Overview() {
         </section>
 
         <section aria-labelledby="profile-heading">
-          <h2 id="profile-heading" className="font-wide text-lg font-bold text-brand-navy-deep">
+          <h2 id="profile-heading" className="font-wide text-lg font-bold text-ink">
             Your details
           </h2>
           <div className="mt-4 rounded-xl border border-line p-5">
@@ -76,7 +76,7 @@ async function Overview() {
 
         <section aria-labelledby="addr-heading">
           <div className="flex items-end justify-between">
-            <h2 id="addr-heading" className="font-wide text-lg font-bold text-brand-navy-deep">
+            <h2 id="addr-heading" className="font-wide text-lg font-bold text-ink">
               Saved addresses
             </h2>
             <Link href="/account/addresses" className="text-sm font-semibold text-brand-blue hover:underline">

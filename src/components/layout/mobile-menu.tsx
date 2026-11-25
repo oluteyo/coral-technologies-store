@@ -27,14 +27,14 @@ export function MobileMenu({
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Tapping any link in the menu closes it as the new page opens.
   const close = () => dialogRef.current?.close();
-  const row = "flex min-h-12 items-center rounded-lg px-3 font-medium text-brand-navy hover:bg-mist";
+  const row = "flex min-h-12 items-center rounded-lg px-3 font-medium text-ink hover:bg-mist";
 
   return (
     <>
       <button
         type="button"
         onClick={() => dialogRef.current?.showModal()}
-        className="flex size-11 items-center justify-center rounded-full text-brand-navy hover:bg-mist lg:hidden"
+        className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-mist lg:hidden"
         aria-label="Open menu"
       >
         <Menu className="size-6" aria-hidden="true" />
@@ -51,7 +51,7 @@ export function MobileMenu({
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <span className="font-wide font-bold text-brand-navy">Menu</span>
+            <span className="font-wide font-bold text-ink">Menu</span>
             <button
               type="button"
               onClick={close}
@@ -88,7 +88,7 @@ export function MobileMenu({
                       <ul>
                         {d.subs.map((s) => (
                           <li key={s.href}>
-                            <Link prefetch href={s.href} onClick={close} className="flex min-h-11 items-center px-2 text-sm text-brand-navy">
+                            <Link prefetch href={s.href} onClick={close} className="flex min-h-11 items-center px-2 text-sm text-ink">
                               {s.name}
                             </Link>
                           </li>
@@ -98,7 +98,7 @@ export function MobileMenu({
                       <ul className="flex flex-wrap gap-1.5 px-2 py-2">
                         {d.brands.map((b) => (
                           <li key={b.href}>
-                            <Link href={b.href} onClick={close} className="block rounded-full border border-line px-3 py-1.5 text-sm text-brand-navy">
+                            <Link href={b.href} onClick={close} className="block rounded-full border border-line px-3 py-1.5 text-sm text-ink">
                               {b.name}
                             </Link>
                           </li>
@@ -152,7 +152,7 @@ export function MobileMenu({
             </a>
             <a
               href={`tel:${phoneE164}`}
-              className="flex h-12 items-center justify-center gap-2 rounded-full border border-line font-semibold text-brand-navy"
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-line font-semibold text-ink"
             >
               <Phone className="size-4" aria-hidden="true" /> Call {phoneDisplay}
             </a>

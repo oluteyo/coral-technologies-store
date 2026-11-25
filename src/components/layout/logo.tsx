@@ -23,11 +23,11 @@ export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
         className="size-10 rounded-full bg-white sm:size-11"
       />
       <span className="flex flex-col leading-none">
-        <span className="font-wider text-lg font-extrabold text-brand-red sm:text-xl">
+        <span className="font-logo text-lg font-extrabold text-brand-red sm:text-xl">
           CORAL
         </span>
         <span
-          className={`font-wide text-[0.68rem] font-bold tracking-[0.08em] sm:text-xs ${sub}`}
+          className={`font-logo text-[0.68rem] font-bold tracking-[0.08em] sm:text-xs ${sub}`}
         >
           TECHNOLOGIES
         </span>

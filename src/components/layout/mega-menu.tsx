@@ -81,7 +81,7 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
       }}
     >
-      <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2 py-1.5 [scrollbar-width:none] sm:px-4 lg:justify-between lg:overflow-visible lg:px-6 lg:py-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2 py-1.5 [scrollbar-width:none] sm:px-4 lg:gap-3 lg:overflow-visible lg:px-6 lg:py-0 [&::-webkit-scrollbar]:hidden">
         <li className="shrink-0 lg:hidden">
           <Link
             href="/shop"
@@ -100,7 +100,7 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
                 href={d.href}
                 aria-current={pathname === d.href ? "page" : undefined}
                 className={`${chip(isActive(d.href))} lg:rounded-none lg:border-b-2 lg:bg-transparent lg:px-2 lg:py-3.5 xl:px-3 ${
-                  isActive(d.href) || expanded ? "lg:border-brand-blue lg:text-brand-navy" : "lg:border-transparent"
+                  isActive(d.href) || expanded ? "lg:border-ink" : "lg:border-transparent"
                 }`}
               >
                 <span className="lg:hidden">{d.short}</span>
@@ -113,7 +113,7 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
                 aria-controls="mega-panel"
                 aria-label={`${d.name} menu`}
                 onClick={() => (expanded ? close() : setOpen(d.slug))}
-                className="hidden size-6 items-center justify-center rounded text-ink-subtle hover:text-brand-navy lg:flex"
+                className="hidden size-6 items-center justify-center rounded text-ink-subtle hover:text-ink lg:flex"
               >
                 <ChevronDown className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
@@ -126,15 +126,15 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
         <div
           id="mega-panel"
           onMouseEnter={clear}
-          className="menu-in absolute inset-x-0 top-full z-50 hidden border-t border-line bg-surface shadow-[var(--shadow-menu)] lg:block"
+          className="menu-in absolute inset-x-0 top-full z-50 hidden border-t border-line bg-surface shadow-[0_24px_40px_-24px_rgb(17_19_24/0.35)] lg:block"
         >
-          <div className="mx-auto grid max-w-7xl grid-cols-[1.3fr_1fr_1.1fr] gap-10 px-8 py-8">
+          <div className="mx-auto grid max-w-7xl grid-cols-[1.4fr_0.8fr_1fr] gap-12 px-8 py-8">
             <div>
-              <p className="text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Shop by type</p>
-              <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1">
+              <p className="text-sm font-bold text-ink">Shop by type</p>
+              <ul className="mt-3 grid grid-cols-2 gap-x-8">
                 {current.subs.map((s) => (
                   <li key={s.href}>
-                    <Link prefetch href={s.href} onClick={close} className="block rounded-md py-1.5 text-[0.95rem] text-brand-navy hover:text-brand-blue">
+                    <Link prefetch href={s.href} onClick={close} className="block py-2 text-[0.95rem] text-ink-muted hover:text-ink hover:underline">
                       {s.name}
                     </Link>
                   </li>
@@ -144,24 +144,19 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
                 prefetch
                 href={current.href}
                 onClick={close}
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline"
+                className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-brand-navy"
               >
                 Shop all {current.name.toLowerCase().replace(/^all-in-one/, "All-in-One")}
-                {current.count ? <span className="font-normal text-ink-subtle">({current.count})</span> : null}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
 
             <div>
-              <p className="text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Popular brands</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <p className="text-sm font-bold text-ink">Popular brands</p>
+              <ul className="mt-3">
                 {current.brands.map((b) => (
                   <li key={b.href}>
-                    <Link
-                      href={b.href}
-                      onClick={close}
-                      className="block rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-brand-navy hover:border-brand-navy"
-                    >
+                    <Link href={b.href} onClick={close} className="block py-2 text-[0.95rem] text-ink-muted hover:text-ink hover:underline">
                       {b.name}
                     </Link>
                   </li>
@@ -169,36 +164,36 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
               </ul>
             </div>
 
-            {current.highlight ? (
+            {current.photo || current.highlight?.image ? (
               <Link
-                href={current.highlight.href}
+                href={current.photo ? current.href : current.highlight!.href}
                 onClick={close}
-                className="group grid grid-cols-[7.5rem_1fr] items-center gap-4 rounded-xl bg-paper p-4 hover:bg-mist"
+                className="group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-lg bg-mist p-5"
               >
-                <span className="relative block aspect-square overflow-hidden rounded-lg bg-white">
-                  <ProductImage
-                    baseUrl={current.highlight.image?.baseUrl}
-                    publicId={current.highlight.image?.publicId}
-                    alt={current.highlight.image?.alt ?? current.highlight.name}
-                    sizes="120px"
-                    kind={current.kind}
-                    compact
-                    className="p-2"
-                  />
-                </span>
-                <span>
-                  <span className="text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Featured</span>
-                  <span className="mt-1 line-clamp-2 block font-semibold text-brand-navy group-hover:text-brand-blue">
-                    {current.highlight.name}
-                  </span>
-                  <span className="tabular mt-1 block font-bold text-brand-navy">{current.highlight.price}</span>
+                <ProductImage
+                  baseUrl={(current.photo ?? current.highlight!.image)!.baseUrl}
+                  publicId={(current.photo ?? current.highlight!.image)!.publicId}
+                  alt={current.photo ? current.photo.alt : (current.highlight!.image!.alt ?? current.highlight!.name)}
+                  sizes="380px"
+                  kind={current.kind}
+                  className={`${current.photo ? "!object-cover" : "p-8 pb-24 mix-blend-multiply"} transition-transform duration-500 group-hover:scale-[1.03]`}
+                />
+                <span className="relative rounded-lg bg-white/95 p-3 backdrop-blur">
+                  {current.photo ? (
+                    <span className="block font-bold text-ink">Shop {current.name.toLowerCase().replace(/^all-in-one/, "All-in-One")}</span>
+                  ) : (
+                    <>
+                      <span className="line-clamp-1 block text-sm font-semibold text-ink">{current.highlight!.name}</span>
+                      <span className="tabular block text-sm font-bold text-ink">{current.highlight!.price}</span>
+                    </>
+                  )}
                 </span>
               </Link>
             ) : (
-              <div className="rounded-xl bg-paper p-5">
-                <p className="font-semibold text-brand-navy">Looking for {current.noun === "all-in-one" ? "an all-in-one" : `a ${current.noun}`}?</p>
-                <p className="mt-1 text-sm text-ink-muted">{current.blurb}. Tell us what you need on WhatsApp and we&apos;ll tell you what we can get.</p>
-                <Link prefetch href={current.href} onClick={close} className="mt-3 inline-flex text-sm font-semibold text-brand-blue hover:underline">
+              <div className="rounded-lg bg-mist p-6">
+                <p className="font-bold text-ink">Looking for {current.noun === "all-in-one" ? "an all-in-one" : `a ${current.noun}`}?</p>
+                <p className="mt-1.5 text-sm text-ink-muted">Tell us what you need on WhatsApp and we&apos;ll tell you what we can get.</p>
+                <Link prefetch href={current.href} onClick={close} className="mt-4 inline-flex text-sm font-semibold text-ink underline">
                   Visit {current.name}
                 </Link>
               </div>
@@ -212,5 +207,5 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
 
 const chip = (active: boolean) =>
   `block rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-    active ? "bg-brand-navy-deep text-white lg:bg-transparent lg:text-brand-navy" : "text-ink-muted hover:bg-mist hover:text-brand-navy lg:hover:bg-transparent"
+    active ? "bg-ink text-white lg:bg-transparent lg:text-ink" : "text-ink hover:bg-mist lg:hover:bg-transparent lg:hover:underline"
   }`;

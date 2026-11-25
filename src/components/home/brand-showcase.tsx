@@ -19,7 +19,7 @@ export function BrandShowcase({ summaries }: { summaries: DepartmentSummary[] })
     .flatMap((s) => s.brands.filter((b) => b.count > 0).map((b) => ({ ...b, dept: s.slug })));
 
   return (
-    <section aria-labelledby="brands-heading" className="py-12 sm:py-16">
+    <section aria-labelledby="brands-heading" className="pt-12 sm:pt-16">
       <Container>
         <SectionHeading id="brands-heading" title="Shop by brand" link={{ href: "/brands", label: "All brands" }} />
         <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-2">
@@ -36,9 +36,9 @@ export function BrandShowcase({ summaries }: { summaries: DepartmentSummary[] })
                       <li key={b.match}>
                         <Link
                           href={`${departmentHref(g.slug)}?brand=${b.match}`}
-                          className="flex h-20 flex-col items-center justify-center rounded-xl border border-line bg-surface px-2 text-center transition-colors hover:border-brand-navy"
+                          className="flex h-20 flex-col items-center justify-center rounded-lg bg-mist px-2 text-center transition-colors hover:bg-fog"
                         >
-                          <span className="font-wider text-base font-extrabold tracking-tight text-brand-navy-deep sm:text-lg">{b.name}</span>
+                          <span className="font-wider text-base font-extrabold tracking-tight text-ink sm:text-lg">{b.name}</span>
                           <span className="mt-0.5 text-[0.7rem] text-ink-subtle">{n ? `${n} listed` : "Ask us"}</span>
                         </Link>
                       </li>
@@ -57,7 +57,7 @@ export function BrandShowcase({ summaries }: { summaries: DepartmentSummary[] })
                 <li key={`${b.dept}-${b.match}`}>
                   <Link
                     href={`${departmentHref(b.dept)}?brand=${encodeURIComponent(b.match)}`}
-                    className="block rounded-full border border-line px-4 py-2 text-sm font-medium text-brand-navy hover:border-brand-navy"
+                    className="block rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:border-brand-navy"
                   >
                     {b.name} <span className="text-ink-subtle">· {findDepartment(b.dept)?.short}</span>
                   </Link>

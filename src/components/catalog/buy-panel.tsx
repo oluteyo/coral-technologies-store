@@ -90,7 +90,7 @@ export function BuyPanel({
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               disabled={effectiveQty <= 1}
               aria-label="Decrease quantity"
-              className="flex size-11 items-center justify-center text-brand-navy disabled:opacity-40"
+              className="flex size-11 items-center justify-center text-ink disabled:opacity-40"
             >
               <Minus className="size-4" aria-hidden="true" />
             </button>
@@ -102,7 +102,7 @@ export function BuyPanel({
               onClick={() => setQty((q) => Math.min(canAdd, q + 1))}
               disabled={effectiveQty >= canAdd}
               aria-label="Increase quantity"
-              className="flex size-11 items-center justify-center text-brand-navy disabled:opacity-40"
+              className="flex size-11 items-center justify-center text-ink disabled:opacity-40"
             >
               <Plus className="size-4" aria-hidden="true" />
             </button>
@@ -167,7 +167,7 @@ export function BuyPanel({
       <div className="mx-auto flex max-w-3xl items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs text-ink-muted">{name}</p>
-          <p className="tabular font-extrabold text-brand-navy">{formatKes(priceKes)}</p>
+          <p className="tabular font-extrabold text-ink">{formatKes(priceKes)}</p>
         </div>
         {!soldOut && canAdd > 0 ? (
           <button

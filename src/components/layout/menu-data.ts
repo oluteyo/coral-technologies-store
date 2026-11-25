@@ -17,13 +17,15 @@ export type MenuDepartment = {
   subs: { name: string; href: string }[];
   brands: { name: string; href: string }[];
   highlight: { name: string; href: string; price: string; image: ImageRef | null } | null;
+  /** The department photo from Admin → Website, if one was uploaded. */
+  photo: ImageRef | null;
 };
 
 /**
  * Builds the menus from the department list plus real counts. Brands: the
  * department's main brands, then any other brand that has products listed.
  */
-export function buildMenu(summaries: DepartmentSummary[]): MenuDepartment[] {
+export function buildMenu(summaries: DepartmentSummary[], media: Record<string, ImageRef> = {}): MenuDepartment[] {
   return departments.map((d) => {
     const s = summaries.find((x) => x.slug === d.slug);
     const extra = (s?.brands ?? []).filter((b) => !d.brands.some((x) => x.match === b.match));
@@ -40,6 +42,7 @@ export function buildMenu(summaries: DepartmentSummary[]): MenuDepartment[] {
       noun: d.noun,
       kind: d.kinds[0],
       count: s?.count ?? 0,
+      photo: media[d.slug] ?? null,
       subs: d.subcategories.map((sub) => ({ name: sub.name, href: departmentHref(d.slug, sub.slug) })),
       brands,
       highlight: s?.highlight

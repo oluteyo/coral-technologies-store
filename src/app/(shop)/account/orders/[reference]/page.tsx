@@ -37,14 +37,14 @@ async function Detail({ params }: Pick<PageProps<"/account/orders/[reference]">,
     <AccountShell title={`Order ${order.reference}`} active="/account/orders" name={c.name}>
       <div className="space-y-8">
         <section aria-label="Status" className="rounded-xl border border-line p-5">
-          <p className="font-semibold text-brand-navy">{orderStatusLabels[order.status].label}</p>
+          <p className="font-semibold text-ink">{orderStatusLabels[order.status].label}</p>
           <p className="text-sm text-ink-muted">{orderStatusLabels[order.status].help}</p>
           {order.status !== "cancelled" ? (
             <ol className="mt-4 grid grid-cols-5 gap-1.5" aria-label="Progress">
               {STEPS.map((s, i) => (
                 <li key={s} className="text-[0.7rem] text-ink-subtle">
                   <span className={`block h-1.5 rounded-full ${i <= reached ? "bg-brand-navy-deep" : "bg-line"}`} />
-                  <span className={`mt-1.5 block ${i <= reached ? "font-semibold text-brand-navy" : ""}`}>{orderStatusLabels[s].label}</span>
+                  <span className={`mt-1.5 block ${i <= reached ? "font-semibold text-ink" : ""}`}>{orderStatusLabels[s].label}</span>
                 </li>
               ))}
             </ol>
@@ -65,14 +65,14 @@ async function Detail({ params }: Pick<PageProps<"/account/orders/[reference]">,
         </section>
 
         <section aria-labelledby="items-h">
-          <h2 id="items-h" className="font-wide text-lg font-bold text-brand-navy-deep">
+          <h2 id="items-h" className="font-wide text-lg font-bold text-ink">
             Items
           </h2>
           <ul className="mt-3 divide-y divide-line rounded-xl border border-line text-sm">
             {order.items.map((i) => (
               <li key={i.productSlug} className="flex justify-between gap-3 p-4">
                 <span>
-                  <Link href={`/product/${i.productSlug}`} className="font-semibold text-brand-navy hover:underline">
+                  <Link href={`/product/${i.productSlug}`} className="font-semibold text-ink hover:underline">
                     {i.productName}
                   </Link>
                   <span className="block text-ink-muted">
@@ -92,7 +92,7 @@ async function Detail({ params }: Pick<PageProps<"/account/orders/[reference]">,
               <dt className="text-ink-muted">{order.fulfilmentMethod === "delivery" ? "Delivery" : "Store pickup"}</dt>
               <dd>{order.deliveryFeeKes ? formatKes(order.deliveryFeeKes) : "Free"}</dd>
             </div>
-            <div className="flex justify-between border-t border-line pt-1.5 font-bold text-brand-navy">
+            <div className="flex justify-between border-t border-line pt-1.5 font-bold text-ink">
               <dt>Total</dt>
               <dd>{formatKes(order.totalKes)}</dd>
             </div>
@@ -100,7 +100,7 @@ async function Detail({ params }: Pick<PageProps<"/account/orders/[reference]">,
         </section>
 
         <section aria-labelledby="who-h">
-          <h2 id="who-h" className="font-wide text-lg font-bold text-brand-navy-deep">
+          <h2 id="who-h" className="font-wide text-lg font-bold text-ink">
             Details
           </h2>
           <dl className="mt-3 grid gap-px overflow-hidden rounded-xl border border-line bg-line text-sm sm:grid-cols-2">

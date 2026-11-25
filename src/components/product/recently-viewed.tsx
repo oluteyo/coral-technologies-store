@@ -48,7 +48,7 @@ export function RecentlyViewed({ productId }: { productId: string }) {
   if (!items.length) return null;
   return (
     <section aria-labelledby="recent-heading" className="py-10 sm:py-12">
-      <h2 id="recent-heading" className="font-wide text-xl font-extrabold text-brand-navy-deep sm:text-2xl">
+      <h2 id="recent-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
         Recently viewed
       </h2>
       <div className="mt-6">

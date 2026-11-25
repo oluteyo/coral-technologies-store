@@ -124,7 +124,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold tracking-[0.08em] text-ink-subtle uppercase">{product.brand}</p>
-              <h1 className="mt-1.5 font-wide text-2xl leading-tight font-extrabold text-brand-navy-deep sm:text-[2rem]">{product.name}</h1>
+              <h1 className="mt-1.5 font-wide text-2xl leading-tight font-extrabold text-ink sm:text-[2rem]">{product.name}</h1>
               {product.model ? <p className="mt-1.5 text-sm text-ink-muted">Model: {product.model}</p> : null}
             </div>
             <WishlistButton productId={product.id} productName={product.name} className="mt-1 shrink-0" />
@@ -136,7 +136,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                 <li className="rounded-full bg-brand-blue-soft px-3 py-1 text-sm font-semibold text-brand-blue">{condition}</li>
               ) : null}
               {product.warranty ? (
-                <li className="flex items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-medium text-brand-navy">
+                <li className="flex items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-medium text-ink">
                   <ShieldCheck className="size-4" aria-hidden="true" />
                   {product.warranty}
                 </li>
@@ -145,7 +145,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           ) : null}
 
           <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="tabular font-wide text-3xl font-extrabold text-brand-navy-deep sm:text-4xl">{formatKes(product.priceKes)}</p>
+            <p className="tabular font-wide text-3xl font-extrabold text-ink sm:text-4xl">{formatKes(product.priceKes)}</p>
             {discount && product.compareAtPriceKes ? (
               <>
                 <s className="tabular text-lg text-ink-subtle">{formatKes(product.compareAtPriceKes)}</s>
@@ -170,7 +170,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           {configurations.length ? (
             <div className="mt-6">
-              <p id="config-label" className="text-sm font-semibold text-brand-navy">
+              <p id="config-label" className="text-sm font-semibold text-ink">
                 Configuration
               </p>
               <ul aria-labelledby="config-label" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -189,7 +189,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                           current ? "border-brand-navy-deep bg-paper" : "border-line hover:border-brand-navy/40"
                         }`}
                       >
-                        <span className="block font-semibold text-brand-navy">{text || c.name}</span>
+                        <span className="block font-semibold text-ink">{text || c.name}</span>
                         <span className="tabular mt-0.5 block text-ink-muted">{formatKes(c.priceKes)}</span>
                         {c.stockQuantity <= 0 ? <span className="mt-0.5 block text-xs text-ink-subtle">Out of stock</span> : null}
                       </Link>
@@ -205,7 +205,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               {key.slice(0, 6).map((k, i, all) => (
                 <div key={k.key} className={`bg-surface px-4 py-3 ${all.length % 2 && i === all.length - 1 ? "col-span-2" : ""}`}>
                   <dt className="text-xs text-ink-subtle">{k.label}</dt>
-                  <dd className="mt-0.5 font-semibold break-words text-brand-navy">{k.text}</dd>
+                  <dd className="mt-0.5 font-semibold break-words text-ink">{k.text}</dd>
                 </div>
               ))}
             </dl>
@@ -247,7 +247,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <Container>
           <nav aria-label="On this page" className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {sections.map((sec) => (
-              <a key={sec.id} href={`#${sec.id}`} className="shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap text-ink-muted hover:border-brand-navy hover:text-brand-navy">
+              <a key={sec.id} href={`#${sec.id}`} className="shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap text-ink-muted hover:border-brand-navy hover:text-ink">
                 {sec.label}
               </a>
             ))}
@@ -257,7 +257,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
       <Container className="divide-y divide-line">
         <section id="highlights" aria-labelledby="highlights-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="highlights-heading" className="font-wide text-xl font-extrabold text-brand-navy-deep sm:text-2xl">
+          <h2 id="highlights-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
             Highlights
           </h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
@@ -271,7 +271,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                 {key.map((k) => (
                   <li key={k.key} className="rounded-xl bg-paper px-4 py-3">
                     <span className="block text-xs text-ink-subtle">{k.label}</span>
-                    <span className="mt-0.5 block font-semibold text-brand-navy">{k.text}</span>
+                    <span className="mt-0.5 block font-semibold text-ink">{k.text}</span>
                   </li>
                 ))}
               </ul>
@@ -280,7 +280,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </section>
 
         <section id="specifications" aria-labelledby="specs-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="specs-heading" className="font-wide text-xl font-extrabold text-brand-navy-deep sm:text-2xl">
+          <h2 id="specs-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
             Specifications
           </h2>
           <SpecTable product={product} />
@@ -288,7 +288,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
         {product.condition ? (
           <section id="condition" aria-labelledby="condition-heading" className="scroll-mt-40 py-10 sm:py-12">
-            <h2 id="condition-heading" className="font-wide text-xl font-extrabold text-brand-navy-deep sm:text-2xl">
+            <h2 id="condition-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
               Condition: {condition}
             </h2>
             <p className="mt-3 max-w-[65ch] text-ink-muted">{conditionHelp[product.condition]}</p>
@@ -297,7 +297,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         ) : null}
 
         <section id="warranty" aria-labelledby="warranty-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="warranty-heading" className="font-wide text-xl font-extrabold text-brand-navy-deep sm:text-2xl">
+          <h2 id="warranty-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
             Warranty
           </h2>
           {product.warranty ? (
@@ -317,12 +317,12 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </section>
 
         <section id="delivery" aria-labelledby="delivery-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="delivery-heading" className="font-wide text-xl font-extrabold text-brand-navy-deep sm:text-2xl">
+          <h2 id="delivery-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
             Delivery and collection
           </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-line p-5">
-              <p className="flex items-center gap-2 font-semibold text-brand-navy">
+              <p className="flex items-center gap-2 font-semibold text-ink">
                 <Store className="size-5 text-brand-blue" aria-hidden="true" /> Store pickup (free)
               </p>
               <p className="mt-2 text-sm text-ink-muted">
@@ -330,7 +330,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               </p>
             </div>
             <div className="rounded-xl border border-line p-5">
-              <p className="flex items-center gap-2 font-semibold text-brand-navy">
+              <p className="flex items-center gap-2 font-semibold text-ink">
                 <Truck className="size-5 text-brand-blue" aria-hidden="true" /> Delivery
               </p>
               <p className="mt-2 text-sm text-ink-muted">
@@ -347,7 +347,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
         {related.length ? (
           <section aria-labelledby="related-heading" className="py-10 sm:py-12">
-            <h2 id="related-heading" className="font-wide text-xl font-extrabold text-brand-navy-deep sm:text-2xl">
+            <h2 id="related-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
               You may also like
             </h2>
             <div className="mt-6">
@@ -382,7 +382,7 @@ function SpecTable({ product }: { product: ProductDetail }) {
     <div className="mt-5 grid gap-5 lg:grid-cols-2">
       {groups.map((g) => (
         <table key={g.title} className="w-full overflow-hidden rounded-xl border border-line text-sm">
-          <caption className="bg-paper px-4 py-2.5 text-left text-xs font-bold tracking-wide text-brand-navy uppercase">{g.title}</caption>
+          <caption className="bg-paper px-4 py-2.5 text-left text-xs font-bold tracking-wide text-ink uppercase">{g.title}</caption>
           <tbody>
             {g.rows.map(([label, value], i) => (
               <tr key={`${label}-${i}`} className="border-t border-line first:border-t-0 sm:first:border-t">

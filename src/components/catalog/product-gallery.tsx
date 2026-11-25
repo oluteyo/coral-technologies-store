@@ -59,7 +59,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
           type="button"
           onClick={() => go(-1)}
           aria-label="Previous photo"
-          className={`absolute top-1/2 left-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-brand-navy shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
+          className={`absolute top-1/2 left-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-ink shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
         </button>
@@ -67,7 +67,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
           type="button"
           onClick={() => go(1)}
           aria-label="Next photo"
-          className={`absolute top-1/2 right-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-brand-navy shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
+          className={`absolute top-1/2 right-2 flex -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-ink shadow-sm hover:border-brand-blue ${big ? "size-12" : "size-10"}`}
         >
           <ChevronRight className="size-5" aria-hidden="true" />
         </button>
@@ -154,7 +154,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
               onClick={() => setZoomed(false)}
               aria-label="Close enlarged photo"
               autoFocus
-              className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-brand-navy shadow-sm hover:border-brand-blue"
+              className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm hover:border-brand-blue"
             >
               <X className="size-5" aria-hidden="true" />
             </button>

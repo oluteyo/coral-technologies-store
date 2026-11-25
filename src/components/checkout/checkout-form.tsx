@@ -101,7 +101,7 @@ export function CheckoutForm({
     return (
       <div className="mx-auto flex max-w-md flex-col items-center py-6 text-center">
         <ShoppingBag className="size-12 text-ink-subtle" aria-hidden="true" />
-        <h2 className="mt-4 font-wide text-xl font-bold text-brand-navy">Your cart is empty</h2>
+        <h2 className="mt-4 font-wide text-xl font-bold text-ink">Your cart is empty</h2>
         <p className="mt-2 text-ink-muted">Add a product to your cart before checking out.</p>
         <Link href="/shop" className={buttonClasses("primary", "lg", "mt-6")}>
           Browse products
@@ -117,7 +117,7 @@ export function CheckoutForm({
   if (view.status === "error" || view.hasIssues) {
     return (
       <div className="rounded-2xl border border-line p-6">
-        <p className="flex items-center gap-2 font-semibold text-brand-navy">
+        <p className="flex items-center gap-2 font-semibold text-ink">
           <AlertTriangle className="size-5 text-amber-700" aria-hidden="true" />
           {view.status === "error" ? "We couldn't load current prices for your cart." : "Some items in your cart need attention."}
         </p>
@@ -227,7 +227,7 @@ export function CheckoutForm({
                   className="group flex w-full flex-col gap-2 text-left disabled:cursor-default"
                 >
                   <span className={`h-1 rounded-full ${done || current ? "bg-brand-navy-deep" : "bg-line"}`} />
-                  <span className={`flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${current ? "text-brand-navy-deep" : done ? "text-ink-muted group-hover:text-brand-blue" : "text-ink-subtle"}`}>
+                  <span className={`flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${current ? "text-ink" : done ? "text-ink-muted group-hover:text-brand-blue" : "text-ink-subtle"}`}>
                     {done ? <Check className="size-3.5" aria-hidden="true" /> : <span className="tabular">{i + 1}.</span>}
                     <span className={current ? "" : "hidden sm:inline"}>{s.title}</span>
                   </span>
@@ -238,7 +238,7 @@ export function CheckoutForm({
         </ol>
 
         <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
-          <h2 data-step-heading tabIndex={-1} className="font-wide text-xl font-extrabold text-brand-navy-deep focus:outline-none">
+          <h2 data-step-heading tabIndex={-1} className="font-wide text-xl font-extrabold text-ink focus:outline-none">
             {STEPS[step].title}
           </h2>
 
@@ -285,7 +285,7 @@ export function CheckoutForm({
 
             {fulfilment === "collection" ? (
               <div className="mt-5 rounded-xl bg-paper p-4 text-sm">
-                <p className="font-semibold text-brand-navy">Coral Technologies</p>
+                <p className="font-semibold text-ink">Coral Technologies</p>
                 <p className="mt-0.5 text-ink-muted">{shopAddress}</p>
                 <p className="mt-2 text-ink-muted">We&apos;ll tell you on WhatsApp when your order is ready to collect.</p>
               </div>
@@ -297,7 +297,7 @@ export function CheckoutForm({
                     <ul className="mt-2 flex flex-wrap gap-2">
                       {addresses.map((a) => (
                         <li key={a.id}>
-                          <button type="button" onClick={() => applyAddress(a)} className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-brand-navy hover:border-brand-navy">
+                          <button type="button" onClick={() => applyAddress(a)} className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-ink hover:border-brand-navy">
                             {a.label}: {a.area}, {a.town}
                           </button>
                         </li>
@@ -366,13 +366,13 @@ export function CheckoutForm({
                         <ProductImage baseUrl={p.image?.baseUrl} publicId={p.image?.publicId} alt="" sizes="64px" kind={p.category.kind} compact className="p-1.5 mix-blend-multiply" />
                       </span>
                       <span className="min-w-0 flex-1 text-sm">
-                        <span className="block font-semibold text-brand-navy">{p.name}</span>
+                        <span className="block font-semibold text-ink">{p.name}</span>
                         {variant ? <span className="block text-xs text-ink-muted">{variant}</span> : null}
                         <span className="mt-0.5 block text-xs text-ink-subtle">
                           {[conditionLabel(p.condition), `Qty ${r.line.quantity}`, `${formatKes(p.priceKes)} each`].filter(Boolean).join(" · ")}
                         </span>
                       </span>
-                      <span className="tabular shrink-0 text-sm font-bold text-brand-navy">{formatKes(r.lineTotalKes)}</span>
+                      <span className="tabular shrink-0 text-sm font-bold text-ink">{formatKes(r.lineTotalKes)}</span>
                     </li>
                   );
                 })}
@@ -407,11 +407,11 @@ export function CheckoutForm({
 
           <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
             {step > 0 ? (
-              <button type="button" onClick={() => goTo(step - 1)} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-navy hover:text-brand-blue">
+              <button type="button" onClick={() => goTo(step - 1)} className="inline-flex items-center gap-1 text-sm font-semibold text-ink hover:text-brand-blue">
                 <ChevronLeft className="size-4" aria-hidden="true" /> Back
               </button>
             ) : (
-              <Link href="/cart" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-navy hover:text-brand-blue">
+              <Link href="/cart" className="inline-flex items-center gap-1 text-sm font-semibold text-ink hover:text-brand-blue">
                 <ChevronLeft className="size-4" aria-hidden="true" /> Back to cart
               </Link>
             )}
@@ -436,7 +436,7 @@ export function CheckoutForm({
       </div>
 
       <aside className="rounded-2xl border border-line bg-paper p-5 lg:sticky lg:top-44">
-        <h2 className="font-wide text-lg font-bold text-brand-navy">Order summary</h2>
+        <h2 className="font-wide text-lg font-bold text-ink">Order summary</h2>
         <ul className="mt-4 space-y-3 text-sm">
           {view.rows.map((r) => (
             <li key={r.line.productId} className="flex justify-between gap-3">
@@ -457,8 +457,8 @@ export function CheckoutForm({
             <dd className="text-ink">{deliveryFee ? formatKes(deliveryFee) : "Free"}</dd>
           </div>
           <div className="flex justify-between border-t border-line pt-2 text-base">
-            <dt className="font-bold text-brand-navy">Total</dt>
-            <dd className="font-extrabold text-brand-navy">{formatKes(total)}</dd>
+            <dt className="font-bold text-ink">Total</dt>
+            <dd className="font-extrabold text-ink">{formatKes(total)}</dd>
           </div>
         </dl>
         <p className="mt-4 flex gap-2 text-xs text-ink-muted">
@@ -548,9 +548,9 @@ function Choice({
       }`}
     >
       <input type="radio" value={value} {...register("fulfilment")} className="size-4 accent-brand-navy" />
-      <span className="text-brand-navy">{icon}</span>
+      <span className="text-ink">{icon}</span>
       <span className="flex-1">
-        <span className="block font-semibold text-brand-navy">{title}</span>
+        <span className="block font-semibold text-ink">{title}</span>
         <span className="tabular block text-sm text-ink-muted">{detail}</span>
       </span>
     </label>

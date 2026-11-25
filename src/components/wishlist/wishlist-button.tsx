@@ -28,7 +28,7 @@ export function WishlistButton({
         aria-pressed={saved}
         onClick={() => wishlist.toggle(productId)}
         className={`inline-flex h-12 items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors ${
-          saved ? "border-brand-red/40 bg-brand-red-soft text-brand-red" : "border-line text-brand-navy hover:border-brand-navy"
+          saved ? "border-brand-red/40 bg-brand-red-soft text-brand-red" : "border-line text-ink hover:border-brand-navy"
         } ${className}`}
       >
         <Heart className={`size-4 ${saved ? "fill-current" : ""}`} aria-hidden="true" />
@@ -47,8 +47,8 @@ export function WishlistButton({
         e.preventDefault();
         wishlist.toggle(productId);
       }}
-      className={`flex size-9 items-center justify-center rounded-full bg-white/95 shadow-[var(--shadow-card)] ring-1 ring-line backdrop-blur transition-colors hover:ring-brand-navy ${
-        saved ? "text-brand-red" : "text-brand-navy"
+      className={`flex size-9 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgb(17_19_24/0.12)] transition-colors hover:bg-mist ${
+        saved ? "text-brand-red" : "text-ink"
       } ${className}`}
     >
       <Heart className={`size-[1.1rem] ${saved ? "fill-current" : ""}`} aria-hidden="true" />

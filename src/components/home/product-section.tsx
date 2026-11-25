@@ -21,10 +21,10 @@ export function ProductSection({
 }) {
   if (products.length === 0) return null;
   return (
-    <section aria-labelledby={id} className={`py-12 sm:py-16 ${tone === "paper" ? "bg-paper" : ""}`}>
+    <section aria-labelledby={id} className={tone === "paper" ? "mt-12 bg-mist py-12 sm:mt-16 sm:py-14" : "pt-12 sm:pt-16"}>
       <Container>
         <SectionHeading id={id} title={title} description={description} link={link} />
-        <div className="mt-6 sm:mt-8">
+        <div className="mt-5">
           <ProductRail products={products} label={title} />
         </div>
       </Container>

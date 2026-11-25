@@ -17,7 +17,7 @@ export function AccountShell({ title, active, name, children }: { title: string;
       <div className="border-b border-line bg-paper">
         <Container className="py-8 sm:py-10">
           <p className="text-sm text-ink-muted">Signed in as {name}</p>
-          <h1 className="mt-1 font-wider text-3xl font-extrabold text-brand-navy-deep">{title}</h1>
+          <h1 className="mt-1 font-wider text-3xl font-extrabold text-ink">{title}</h1>
         </Container>
       </div>
       <Container className="grid gap-8 py-8 sm:py-10 lg:grid-cols-[14rem_1fr] lg:gap-12">
@@ -29,7 +29,7 @@ export function AccountShell({ title, active, name, children }: { title: string;
                   href={l.href}
                   aria-current={active === l.href ? "page" : undefined}
                   className={`flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap lg:rounded-lg ${
-                    active === l.href ? "bg-brand-navy-deep text-white" : "text-brand-navy hover:bg-mist"
+                    active === l.href ? "bg-brand-navy-deep text-white" : "text-ink hover:bg-mist"
                   }`}
                 >
                   {l.label}

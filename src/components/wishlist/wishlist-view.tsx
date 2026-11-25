@@ -43,7 +43,7 @@ export function WishlistView() {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center py-8 text-center">
         <Heart className="size-12 text-ink-subtle" aria-hidden="true" />
-        <h2 className="mt-4 font-wide text-xl font-bold text-brand-navy">Nothing saved yet</h2>
+        <h2 className="mt-4 font-wide text-xl font-bold text-ink">Nothing saved yet</h2>
         <p className="mt-2 text-ink-muted">Tap the heart on any product to save it here.</p>
         <Link href="/shop" className={buttonClasses("dark", "lg", "mt-6")}>
           Browse products

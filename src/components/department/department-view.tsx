@@ -2,14 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CatalogListing } from "@/components/catalog/catalog-listing";
 import { ListingSkeleton } from "@/components/catalog/listing-skeleton";
-import { DeptVisual, deptTint } from "@/components/home/dept-visual";
+import { ProductImage } from "@/components/catalog/product-image";
 import { Container } from "@/components/ui/container";
 import { departmentHref, type Department, type Subcategory } from "@/config/departments";
-import { getDepartmentSummaries } from "@/server/catalog";
+import { getDepartmentMedia, getDepartmentSummaries } from "@/server/catalog";
 
 /**
  * A department landing page (e.g. /laptops) or one of its sections
- * (/laptops/macbooks): its own banner, sections with real counts, brands,
+ * (/laptops/macbooks): breadcrumb and title, the photo uploaded for the
+ * category in Admin → Website (if any), sections with real counts, brands,
  * then the products with the department's own filters.
  */
 export async function DepartmentView({
@@ -21,7 +22,9 @@ export async function DepartmentView({
   sub?: Subcategory;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const summary = (await getDepartmentSummaries()).find((s) => s.slug === d.slug);
+  const [summaries, media] = await Promise.all([getDepartmentSummaries(), getDepartmentMedia()]);
+  const summary = summaries.find((s) => s.slug === d.slug);
+  const photo = media[d.slug];
   const path = departmentHref(d.slug, sub?.slug);
   const brandCounts = new Map((summary?.brands ?? []).map((b) => [b.match, b.count]));
   const extraBrands = (summary?.brands ?? []).filter((b) => !d.brands.some((x) => x.match === b.match));
@@ -29,19 +32,19 @@ export async function DepartmentView({
 
   return (
     <>
-      <section className={`${deptTint[d.slug]} border-b border-line`}>
-        <Container className="grid items-center gap-6 py-6 sm:py-8 md:grid-cols-[1.5fr_1fr] lg:py-10">
+      <section>
+        <Container className={`grid items-center gap-6 pt-5 pb-2 sm:pt-8 ${photo ? "md:grid-cols-[1.4fr_1fr]" : ""}`}>
           <div>
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
                 <li>
-                  <Link prefetch href="/" className="hover:text-brand-blue hover:underline">
+                  <Link prefetch href="/" className="hover:text-ink hover:underline">
                     Home
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link prefetch href={departmentHref(d.slug)} aria-current={sub ? undefined : "page"} className="hover:text-brand-blue hover:underline">
+                  <Link prefetch href={departmentHref(d.slug)} aria-current={sub ? undefined : "page"} className="hover:text-ink hover:underline">
                     {d.name}
                   </Link>
                 </li>
@@ -49,7 +52,7 @@ export async function DepartmentView({
                   <>
                     <li aria-hidden="true">/</li>
                     <li>
-                      <Link prefetch href={path} aria-current="page" className="hover:text-brand-blue hover:underline">
+                      <Link prefetch href={path} aria-current="page" className="hover:text-ink hover:underline">
                         {sub.name}
                       </Link>
                     </li>
@@ -57,23 +60,25 @@ export async function DepartmentView({
                 ) : null}
               </ol>
             </nav>
-            <h1 className="mt-3 font-wider text-3xl leading-tight font-extrabold text-brand-navy-deep sm:text-[2.6rem]">
+            <h1 className="mt-3 font-wider text-3xl leading-tight font-extrabold text-ink sm:text-[2.6rem]">
               {sub ? sub.name : d.title}
             </h1>
-            <p className="mt-3 max-w-2xl text-ink-muted sm:text-lg">{sub ? `${sub.blurb}. ${d.description}` : d.description}</p>
+            <p className="mt-3 max-w-2xl text-ink-muted">{sub ? `${sub.blurb}. ${d.description}` : d.description}</p>
             {summary?.count ? (
-              <p className="mt-4 text-sm font-medium text-brand-navy">
+              <p className="mt-4 text-sm font-medium text-ink">
                 {summary.count} {summary.count === 1 ? d.noun : `${d.noun}s`} listed
               </p>
             ) : null}
           </div>
-          <div className="relative hidden h-48 md:block lg:h-56">
-            <DeptVisual image={summary?.image ?? null} kind={d.kinds[0]} name={d.name} sizes="(min-width: 1024px) 30vw, 40vw" className="p-2" />
-          </div>
+          {photo ? (
+            <div className="relative hidden aspect-[16/9] overflow-hidden rounded-lg bg-mist md:block">
+              <ProductImage baseUrl={photo.baseUrl} publicId={photo.publicId} alt={photo.alt} sizes="(min-width: 1024px) 30vw, 40vw" className="!object-cover" />
+            </div>
+          ) : null}
         </Container>
       </section>
 
-      <Container className="pt-6 sm:pt-8">
+      <Container className="pt-5">
         <h2 className="sr-only">Sections</h2>
         <ul className="rail -mx-4 auto-cols-max gap-2 px-4 pb-1 sm:mx-0 sm:flex sm:flex-wrap sm:px-0">
           <li>
@@ -109,7 +114,7 @@ export async function DepartmentView({
                 key={b.match}
                 href={`${path}?brand=${encodeURIComponent(b.match)}`}
                 scroll={false}
-                className="rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-brand-navy hover:border-brand-navy"
+                className="rounded-full bg-mist px-3 py-1.5 text-sm font-medium text-ink hover:bg-fog"
               >
                 {b.name}
                 {brandCounts.get(b.match) ? <span className="ml-1 text-ink-subtle">{brandCounts.get(b.match)}</span> : null}
@@ -119,7 +124,7 @@ export async function DepartmentView({
         ) : null}
       </Container>
 
-      <Container className="py-8 sm:py-10">
+      <Container className="pt-8 pb-12 sm:pb-16">
         <Suspense fallback={<ListingSkeleton />}>
           <CatalogListing
             searchParams={searchParams}
@@ -137,5 +142,5 @@ export async function DepartmentView({
 
 const pill = (active: boolean) =>
   `flex h-10 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
-    active ? "border-brand-navy-deep bg-brand-navy-deep text-white" : "border-line bg-surface text-brand-navy hover:border-brand-navy"
+    active ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink hover:border-ink"
   }`;

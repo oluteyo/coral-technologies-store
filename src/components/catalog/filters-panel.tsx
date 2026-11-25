@@ -4,7 +4,7 @@ import { PHONES_CATEGORY } from "@/config/catalog";
 import { findDepartment, type FacetDef } from "@/config/departments";
 import { filtersToQuery, type CatalogFilters } from "@/lib/catalog/filters";
 import type { CatalogScope, FacetOption, FacetOptions } from "@/server/catalog";
-import { FiltersToggle } from "./filters-toggle";
+import { FiltersToggle, type QuickFilter } from "./filters-toggle";
 
 /**
  * The filter form. It's a GET form (Next.js <Form>): with JavaScript it updates
@@ -23,6 +23,7 @@ export function FiltersPanel({
   facets,
   scope,
   activeCount,
+  aside,
 }: {
   formId: string;
   action: string;
@@ -30,6 +31,8 @@ export function FiltersPanel({
   facets: FacetOptions;
   scope: CatalogScope;
   activeCount: number;
+  /** Result count and sort menu, shown at the right of the filter bar. */
+  aside: React.ReactNode;
 }) {
   const stockedBrands = facets.brands.filter((b) => b.count > 0 || filters.brand.includes(b.value));
   const otherBrands = facets.brands.filter((b) => !stockedBrands.includes(b));
@@ -71,7 +74,7 @@ export function FiltersPanel({
       case "brand":
         return scope.brand ? null : (
           <fieldset key="brand">
-            <legend className="text-sm font-semibold text-brand-navy">Brand</legend>
+            <legend className="text-[0.95rem] font-bold text-ink">Brand</legend>
             <Options name="brand" options={stockedBrands} selected={filters.brand} />
             {otherBrands.length ? (
               <details className="mt-2">
@@ -84,7 +87,7 @@ export function FiltersPanel({
       case "price":
         return (
           <fieldset key="price">
-            <legend className="text-sm font-semibold text-brand-navy">Price (KES)</legend>
+            <legend className="text-[0.95rem] font-bold text-ink">Price (KES)</legend>
             <ul className="mt-2 space-y-1">
               {facets.priceRanges.map((r) => {
                 const min = "min" in r ? r.min : undefined;
@@ -132,7 +135,7 @@ export function FiltersPanel({
       case "warranty":
         return facets.warranty > 0 || filters.warranty ? (
           <fieldset key="warranty">
-            <legend className="text-sm font-semibold text-brand-navy">Warranty</legend>
+            <legend className="text-[0.95rem] font-bold text-ink">Warranty</legend>
             <label className="mt-2 flex items-center gap-2 text-sm text-ink">
               <input type="checkbox" name="warranty" value="1" defaultChecked={filters.warranty} className="size-4 accent-brand-blue" />
               <span className="flex-1">Warranty included</span>
@@ -143,7 +146,7 @@ export function FiltersPanel({
       case "battery":
         return facets.battery.some((b) => b.count > 0) || filters.battery !== undefined ? (
           <fieldset key="battery">
-            <legend className="text-sm font-semibold text-brand-navy">Battery health</legend>
+            <legend className="text-[0.95rem] font-bold text-ink">Battery health</legend>
             <div className="mt-2 space-y-1.5">
               <label className="flex items-center gap-2 text-sm text-ink">
                 <input type="radio" name="battery" value="" defaultChecked={filters.battery === undefined} className="size-4 accent-brand-blue" />
@@ -162,25 +165,41 @@ export function FiltersPanel({
     }
   };
 
+  // Each filter that has options, wrapped so a quick pill can open the panel at it.
+  const rendered = order.flatMap((facet) => {
+    const el = render(facet);
+    if (!el) return [];
+    const key = typeof facet === "object" ? facet.attr : facet;
+    return [{ key, facet, el }];
+  });
+  const quick: QuickFilter[] = rendered.slice(0, 5).map(({ key, facet }) => ({
+    key,
+    label: typeof facet === "object" ? facet.label : facetLabels[facet],
+    active: activeIn(filters, facet),
+  }));
+
   return (
-    <FiltersToggle activeCount={activeCount}>
+    <FiltersToggle activeCount={activeCount} quick={quick} aside={aside}>
       {/* Keyed by the current filters, so the ticks always match the URL after an in-place update. */}
-      <Form key={filtersToQuery(filters)} id={formId} action={action} scroll={false} className="space-y-6 px-4 pt-4 lg:p-0">
+      <Form key={filtersToQuery(filters)} id={formId} action={action} scroll={false}>
         {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
 
-        <div className="hidden lg:block">
-          <SubmitRow action={action} filters={filters} activeCount={activeCount} />
+        <div className="divide-y divide-line px-5">
+          <div id="facet-inStock" className="py-5">
+            <label className="flex items-center gap-2.5 text-[0.95rem] font-bold text-ink">
+              <input type="checkbox" name="inStock" value="1" defaultChecked={filters.inStock} className="size-4 accent-brand-blue" />
+              In stock only
+            </label>
+          </div>
+          {rendered.map(({ key, el }) => (
+            <div key={key} id={`facet-${key}`} className="scroll-mt-4 py-5">
+              {el}
+            </div>
+          ))}
         </div>
 
-        <label className="flex items-center gap-2 text-sm font-medium text-ink">
-          <input type="checkbox" name="inStock" value="1" defaultChecked={filters.inStock} className="size-4 accent-brand-blue" />
-          In stock only
-        </label>
-
-        {order.map(render)}
-
-        {/* In the phone drawer this bar stays at the bottom while the filters scroll. */}
-        <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+        {/* This bar stays at the bottom of the panel while the filters scroll. */}
+        <div className="sticky bottom-0 border-t border-line bg-surface px-5 py-3">
           <SubmitRow action={action} filters={filters} activeCount={activeCount} />
         </div>
       </Form>
@@ -191,15 +210,15 @@ export function FiltersPanel({
 function SubmitRow({ action, filters, activeCount }: { action: string; filters: CatalogFilters; activeCount: number }) {
   return (
     <div className="flex gap-2">
-      <button type="submit" className="h-11 flex-1 rounded-full bg-brand-navy-deep text-sm font-semibold text-white hover:bg-brand-blue">
-        Apply filters
+      <button type="submit" className="h-12 flex-1 rounded-full bg-ink text-sm font-semibold text-white hover:bg-brand-navy">
+        Show results
       </button>
       {activeCount ? (
         <Link
           href={filters.q ? `${action}?q=${encodeURIComponent(filters.q)}` : action}
-          className="flex h-11 items-center rounded-full border border-line px-4 text-sm font-semibold text-brand-navy hover:border-brand-navy"
+          className="flex h-12 items-center rounded-full border border-line px-5 text-sm font-semibold text-ink hover:border-ink"
         >
-          Clear all
+          Reset
         </Link>
       ) : null}
     </div>
@@ -271,7 +290,7 @@ function Group({
   const rest = options.filter((o) => !shown.includes(o));
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-brand-navy">{legend}</legend>
+      <legend className="text-[0.95rem] font-bold text-ink">{legend}</legend>
       <Options name={name} options={shown} selected={selected} />
       {rest.length ? (
         <details className="mt-2">
@@ -281,4 +300,33 @@ function Group({
       ) : null}
     </fieldset>
   );
+}
+
+const facetLabels: Record<Exclude<FacetDef, object>, string> = {
+  brand: "Brand",
+  price: "Price",
+  processor: "Processor",
+  gen: "Generation",
+  ram: "RAM",
+  storage: "Storage",
+  storageType: "Storage type",
+  feature: "Features",
+  condition: "Condition",
+  warranty: "Warranty",
+  battery: "Battery health",
+};
+
+/** How many values of this filter are ticked, for the pill above the products. */
+function activeIn(f: CatalogFilters, facet: FacetDef): number {
+  if (typeof facet === "object") return f.attr[facet.attr]?.length ?? 0;
+  switch (facet) {
+    case "price":
+      return f.min !== undefined || f.max !== undefined ? 1 : 0;
+    case "warranty":
+      return f.warranty ? 1 : 0;
+    case "battery":
+      return f.battery !== undefined ? 1 : 0;
+    default:
+      return (f[facet] as unknown[]).length;
+  }
 }

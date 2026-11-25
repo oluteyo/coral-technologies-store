@@ -25,17 +25,17 @@ export function SearchForm({
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder="Search laptops, phones, TVs and more"
+        placeholder="What are you looking for?"
         autoComplete="off"
         maxLength={100}
-        className="h-11 w-full rounded-full border border-line bg-paper pl-5 pr-12 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-blue focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+        className="h-12 w-full rounded-full border border-transparent bg-mist pl-12 pr-4 text-[0.95rem] text-ink placeholder:text-ink-subtle hover:bg-fog focus:border-ink focus:bg-surface focus:outline-none"
       />
       <button
         type="submit"
-        className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-full bg-brand-navy-deep text-white transition-colors hover:bg-brand-blue"
+        className="absolute inset-y-0 left-1 flex w-11 items-center justify-center rounded-full text-ink"
         aria-label="Search"
       >
-        <Search className="size-4" aria-hidden="true" />
+        <Search className="size-5" aria-hidden="true" />
       </button>
     </Form>
   );

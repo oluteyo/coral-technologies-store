@@ -32,7 +32,7 @@ export function PageHeader({
             ))}
           </ol>
         </nav>
-        <h1 className="mt-3 font-wider text-3xl font-extrabold text-brand-navy sm:text-4xl">
+        <h1 className="mt-3 font-wider text-3xl font-extrabold text-ink sm:text-4xl">
           {title}
         </h1>
         {description ? (

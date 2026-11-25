@@ -52,7 +52,7 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
             <CheckCircle2 className="size-5" aria-hidden="true" />
             Order saved
           </p>
-          <h1 className="mt-2 font-wider text-3xl font-extrabold text-brand-navy sm:text-4xl">
+          <h1 className="mt-2 font-wider text-3xl font-extrabold text-ink sm:text-4xl">
             Order <span className="tabular whitespace-nowrap">{order.reference}</span>
           </h1>
           <p className="mt-2 max-w-2xl text-ink-muted">
@@ -65,11 +65,11 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
         <div className="space-y-8">
           {isPending ? (
             <section aria-labelledby="next-heading" className="rounded-2xl border-2 border-whatsapp/40 bg-surface p-5 sm:p-6">
-              <h2 id="next-heading" className="font-wide text-xl font-extrabold text-brand-navy">
+              <h2 id="next-heading" className="font-wide text-xl font-extrabold text-ink">
                 Send your order to us on WhatsApp
               </h2>
               {opened ? (
-                <p className="mt-2 rounded-lg bg-mist px-3 py-2 text-sm text-brand-navy">
+                <p className="mt-2 rounded-lg bg-mist px-3 py-2 text-sm text-ink">
                   WhatsApp opened in a new tab with your order. Press <strong>send</strong> there. If it didn&apos;t open, use the button below.
                 </p>
               ) : null}
@@ -100,7 +100,7 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
           ) : null}
 
           <section aria-labelledby="steps-heading">
-            <h2 id="steps-heading" className="font-wide text-lg font-bold text-brand-navy">
+            <h2 id="steps-heading" className="font-wide text-lg font-bold text-ink">
               What happens next
             </h2>
             <ol className="mt-4 space-y-4">
@@ -117,7 +117,7 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
                     {i + 1}
                   </span>
                   <div>
-                    <p className="font-semibold text-brand-navy">{title}</p>
+                    <p className="font-semibold text-ink">{title}</p>
                     <p className="text-sm text-ink-muted">{body}</p>
                   </div>
                 </li>
@@ -126,7 +126,7 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
           </section>
 
           <section aria-labelledby="details-heading">
-            <h2 id="details-heading" className="font-wide text-lg font-bold text-brand-navy">
+            <h2 id="details-heading" className="font-wide text-lg font-bold text-ink">
               Your details
             </h2>
             <dl className="mt-3 grid gap-px overflow-hidden rounded-xl border border-line bg-line text-sm sm:grid-cols-2">
@@ -147,7 +147,7 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
             <div className="flex items-start gap-2">
               <Clock className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-brand-navy">{status.label}</p>
+                <p className="font-semibold text-ink">{status.label}</p>
                 <p className="text-sm text-ink-muted">{status.help}</p>
               </div>
             </div>
@@ -171,8 +171,8 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
                 <dd>{order.deliveryFeeKes ? formatKes(order.deliveryFeeKes) : "Free"}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-2 text-base">
-                <dt className="font-bold text-brand-navy">Total</dt>
-                <dd className="font-extrabold text-brand-navy">{formatKes(order.totalKes)}</dd>
+                <dt className="font-bold text-ink">Total</dt>
+                <dd className="font-extrabold text-ink">{formatKes(order.totalKes)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-muted">Payment</dt>

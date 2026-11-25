@@ -18,7 +18,7 @@ import {
 } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
-import { categories, orderItems, orders, productImages, products, productSpecifications, promotions } from "@/lib/db/schema";
+import { categories, departmentMedia, orderItems, orders, productImages, products, productSpecifications, promotions } from "@/lib/db/schema";
 import {
   brandSlug,
   categories as fallbackCategories,
@@ -579,6 +579,10 @@ export type HomepageRows = {
   popular: ProductCardData[];
   /** Latest arrivals, by the date the listing was created. */
   latest: ProductCardData[];
+  /** Genuine price drops: a higher earlier price was entered. */
+  deals: ProductCardData[];
+  /** Accessories in stock, featured first. */
+  accessories: ProductCardData[];
 };
 
 /** Orders staff have confirmed count as sales; pending and cancelled ones don't. */
@@ -607,7 +611,7 @@ export async function getHomepageRows(): Promise<HomepageRows> {
       .groupBy(orderItems.productId)
       .as("sold");
 
-    const [picked, popular, latest] = await Promise.all([
+    const [picked, popular, latest, deals, accessories] = await Promise.all([
       base()
         .where(and(...visibleConditions(), eq(products.isFeatured, true)))
         .orderBy(inStockFirst, asc(products.featuredRank), desc(products.createdAt))
@@ -624,12 +628,21 @@ export async function getHomepageRows(): Promise<HomepageRows> {
         .where(and(...visibleConditions(), gt(products.stockQuantity, 0)))
         .orderBy(desc(products.createdAt), asc(products.id))
         .limit(12),
+      base()
+        .where(and(...visibleConditions(), gt(products.stockQuantity, 0), sql`${products.compareAtPriceKes} > ${products.priceKes}`))
+        .orderBy(sql`(${products.compareAtPriceKes} - ${products.priceKes})::float / ${products.compareAtPriceKes} DESC`, asc(products.id))
+        .limit(12),
+      base()
+        .where(and(...visibleConditions(), gt(products.stockQuantity, 0), eq(categories.kind, "accessory")))
+        .orderBy(desc(products.isFeatured), asc(products.featuredRank), desc(products.createdAt))
+        .limit(12),
     ]);
 
-    return { picked: await withImages(picked), popular: await withImages(popular), latest: await withImages(latest) };
+    const [a, b, c, d, e] = await Promise.all([picked, popular, latest, deals, accessories].map(withImages));
+    return { picked: a, popular: b, latest: c, deals: d, accessories: e };
   } catch (error) {
     console.error("[catalog] homepage rows unavailable", error instanceof Error ? error.name : "");
-    return { picked: [], popular: [], latest: [] };
+    return { picked: [], popular: [], latest: [], deals: [], accessories: [] };
   }
 }
 
@@ -793,7 +806,15 @@ export async function getActiveCategories(): Promise<NavCategory[]> {
   }
 }
 
-export type ActivePromotion = { id: string; title: string; message: string | null; linkUrl: string | null; linkLabel: string | null };
+export type ActivePromotion = {
+  id: string;
+  title: string;
+  message: string | null;
+  linkUrl: string | null;
+  linkLabel: string | null;
+  placement: "hero" | "strip";
+  image: ImageRef | null;
+};
 
 /** Promotions switched on and within their dates (checked by the database clock). */
 export async function getActivePromotions(): Promise<ActivePromotion[]> {
@@ -801,8 +822,17 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
   try {
-    return await getDb()
-      .select({ id: promotions.id, title: promotions.title, message: promotions.message, linkUrl: promotions.linkUrl, linkLabel: promotions.linkLabel })
+    const rows = await getDb()
+      .select({
+        id: promotions.id,
+        title: promotions.title,
+        message: promotions.message,
+        linkUrl: promotions.linkUrl,
+        linkLabel: promotions.linkLabel,
+        placement: promotions.placement,
+        imagePublicId: promotions.imagePublicId,
+        imageAlt: promotions.imageAlt,
+      })
       .from(promotions)
       .where(
         and(
@@ -812,9 +842,33 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
         ),
       )
       .orderBy(asc(promotions.sortOrder))
-      .limit(3);
+      .limit(8);
+    return rows.map(({ imagePublicId, imageAlt, placement, ...p }) => ({
+      ...p,
+      placement: placement === "hero" ? "hero" : "strip",
+      // Shown with object-cover, so the stored size is only nominal.
+      image: imagePublicId ? toImageRef({ cloudinaryPublicId: imagePublicId, alt: imageAlt || p.title, width: 1600, height: 1000 }) : null,
+    }));
   } catch {
     return [];
+  }
+}
+
+/** Department tile photos chosen in Admin → Website (slug → photo). */
+export async function getDepartmentMedia(): Promise<Record<string, ImageRef>> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+  try {
+    const rows = await getDb().select().from(departmentMedia);
+    return Object.fromEntries(
+      rows.flatMap((r) => {
+        const ref = toImageRef({ cloudinaryPublicId: r.imagePublicId, alt: r.imageAlt || "", width: 1200, height: 1200 });
+        return ref ? [[r.slug, ref]] : [];
+      }),
+    );
+  } catch {
+    return {};
   }
 }
 

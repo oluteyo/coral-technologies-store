@@ -34,7 +34,7 @@ export function Rail({ children, label, className = "" }: { children: ReactNode;
   };
 
   const button =
-    "absolute top-[35%] z-20 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-navy shadow-[var(--shadow-lift)] ring-1 ring-line transition-opacity hover:ring-brand-navy disabled:pointer-events-none disabled:opacity-0 md:flex";
+    "absolute top-[35%] z-20 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[var(--shadow-lift)] ring-1 ring-line transition-opacity hover:ring-brand-navy disabled:pointer-events-none disabled:opacity-0 md:flex";
 
   return (
     <div className="relative">
