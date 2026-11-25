@@ -64,7 +64,7 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
       <Container className="grid gap-8 py-8 sm:py-12 lg:grid-cols-[1fr_24rem] lg:items-start">
         <div className="space-y-8">
           {isPending ? (
-            <section aria-labelledby="next-heading" className="rounded-2xl border-2 border-whatsapp/40 bg-surface p-5 sm:p-6">
+            <section aria-labelledby="next-heading" className="rounded-lg border-2 border-whatsapp/40 bg-surface p-5 sm:p-6">
               <h2 id="next-heading" className="font-wide text-xl font-extrabold text-ink">
                 Send your order to us on WhatsApp
               </h2>
@@ -143,7 +143,7 @@ async function OrderDetails({ params, searchParams }: Pick<PageProps<"/order/[to
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-40">
-          <div className="rounded-2xl border border-line bg-mist p-5">
+          <div className="rounded-lg border border-line bg-mist p-5">
             <div className="flex items-start gap-2">
               <Clock className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden="true" />
               <div>
@@ -208,8 +208,8 @@ function OrderSkeleton() {
     <Container className="py-12" aria-busy="true" aria-label="Loading your order">
       <div className="h-10 w-72 animate-pulse rounded-lg bg-mist" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_24rem]">
-        <div className="h-64 animate-pulse rounded-2xl bg-mist" />
-        <div className="h-64 animate-pulse rounded-2xl bg-mist" />
+        <div className="h-64 animate-pulse rounded-lg bg-mist" />
+        <div className="h-64 animate-pulse rounded-lg bg-mist" />
       </div>
     </Container>
   );

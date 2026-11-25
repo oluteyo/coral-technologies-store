@@ -51,7 +51,7 @@ export default async function RepairsPage() {
             <span className="font-wide text-lg font-bold">{repairQuotePromise}</span>
           </p>
           <h2 className="font-wide text-2xl font-extrabold text-ink">What we fix</h2>
-          <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+          <ul className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
             {repairServices.map((r) => (
               <li key={r.title} className="flex gap-3 bg-surface p-5">
                 <Wrench className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden="true" />
@@ -78,7 +78,7 @@ export default async function RepairsPage() {
           </ol>
         </div>
 
-        <aside className="h-fit rounded-2xl bg-brand-navy p-6 text-white sm:p-8 lg:sticky lg:top-40">
+        <aside className="h-fit rounded-lg bg-brand-navy p-6 text-white sm:p-8 lg:sticky lg:top-40">
           <h2 className="font-wide text-xl font-extrabold">Book a repair</h2>
           <p className="mt-2 text-white/75">
             Tell us the model and the problem and we&apos;ll reply on WhatsApp.

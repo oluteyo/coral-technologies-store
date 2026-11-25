@@ -111,12 +111,12 @@ export function CheckoutForm({
   }
 
   if (view.status === "loading") {
-    return <div className="h-96 animate-pulse rounded-2xl bg-mist" aria-busy="true" aria-label="Loading checkout" />;
+    return <div className="h-96 animate-pulse rounded-lg bg-mist" aria-busy="true" aria-label="Loading checkout" />;
   }
 
   if (view.status === "error" || view.hasIssues) {
     return (
-      <div className="rounded-2xl border border-line p-6">
+      <div className="rounded-lg border border-line p-6">
         <p className="flex items-center gap-2 font-semibold text-ink">
           <AlertTriangle className="size-5 text-amber-700" aria-hidden="true" />
           {view.status === "error" ? "We couldn't load current prices for your cart." : "Some items in your cart need attention."}
@@ -226,7 +226,7 @@ export function CheckoutForm({
                   aria-current={current ? "step" : undefined}
                   className="group flex w-full flex-col gap-2 text-left disabled:cursor-default"
                 >
-                  <span className={`h-1 rounded-full ${done || current ? "bg-brand-navy-deep" : "bg-line"}`} />
+                  <span className={`h-1 rounded-full ${done || current ? "bg-ink" : "bg-line"}`} />
                   <span className={`flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${current ? "text-ink" : done ? "text-ink-muted group-hover:text-brand-blue" : "text-ink-subtle"}`}>
                     {done ? <Check className="size-3.5" aria-hidden="true" /> : <span className="tabular">{i + 1}.</span>}
                     <span className={current ? "" : "hidden sm:inline"}>{s.title}</span>
@@ -237,7 +237,7 @@ export function CheckoutForm({
           })}
         </ol>
 
-        <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
+        <div className="rounded-lg border border-line bg-surface p-5 sm:p-7">
           <h2 data-step-heading tabIndex={-1} className="font-wide text-xl font-extrabold text-ink focus:outline-none">
             {STEPS[step].title}
           </h2>
@@ -284,7 +284,7 @@ export function CheckoutForm({
             </fieldset>
 
             {fulfilment === "collection" ? (
-              <div className="mt-5 rounded-xl bg-paper p-4 text-sm">
+              <div className="mt-5 rounded-lg bg-mist p-4 text-sm">
                 <p className="font-semibold text-ink">Coral Technologies</p>
                 <p className="mt-0.5 text-ink-muted">{shopAddress}</p>
                 <p className="mt-2 text-ink-muted">We&apos;ll tell you on WhatsApp when your order is ready to collect.</p>
@@ -435,7 +435,7 @@ export function CheckoutForm({
         </div>
       </div>
 
-      <aside className="rounded-2xl border border-line bg-paper p-5 lg:sticky lg:top-44">
+      <aside className="rounded-lg bg-mist p-5 lg:sticky lg:top-44">
         <h2 className="font-wide text-lg font-bold text-ink">Order summary</h2>
         <ul className="mt-4 space-y-3 text-sm">
           {view.rows.map((r) => (
@@ -544,7 +544,7 @@ function Choice({
   return (
     <label
       className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition-colors ${
-        checked ? "border-brand-navy-deep bg-paper" : "border-line bg-surface hover:border-brand-navy/40"
+        checked ? "border-ink bg-paper" : "border-line bg-surface hover:border-ink"
       }`}
     >
       <input type="radio" value={value} {...register("fulfilment")} className="size-4 accent-brand-navy" />

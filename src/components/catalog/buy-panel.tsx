@@ -78,7 +78,7 @@ export function BuyPanel({
 
   return (
     <>
-    <div ref={panel} className="rounded-2xl border border-line bg-paper p-4 sm:p-5">
+    <div ref={panel} className="rounded-lg bg-mist p-4 sm:p-5">
       {!soldOut && canAdd > 0 ? (
         <div className="flex items-center justify-between gap-4">
           <span id="qty-label" className="text-sm font-medium text-ink">
@@ -115,7 +115,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-navy-deep font-semibold text-white transition-colors hover:bg-brand-blue"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue font-semibold text-white transition-colors hover:bg-brand-navy"
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
             Add to cart
@@ -159,7 +159,7 @@ export function BuyPanel({
       aria-hidden={panelVisible}
       inert={panelVisible}
       data-sticky-buy
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-2.5 shadow-[0_-4px_16px_-6px_rgb(6_20_47/0.2)] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-2.5 shadow-[0_-4px_16px_-6px_rgb(17_19_24/0.18)] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
         panelVisible ? "translate-y-full" : "translate-y-0"
       }`}
       style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}
@@ -173,7 +173,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-navy-deep px-4 text-sm font-semibold text-white hover:bg-brand-blue"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-navy"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             {added ? "Add another" : "Add to cart"}

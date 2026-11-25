@@ -29,7 +29,7 @@ export function AccountShell({ title, active, name, children }: { title: string;
                   href={l.href}
                   aria-current={active === l.href ? "page" : undefined}
                   className={`flex h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap lg:rounded-lg ${
-                    active === l.href ? "bg-brand-navy-deep text-white" : "text-ink hover:bg-mist"
+                    active === l.href ? "bg-ink text-white" : "text-ink hover:bg-mist"
                   }`}
                 >
                   {l.label}
@@ -51,7 +51,7 @@ export function AccountSkeleton() {
   return (
     <Container className="py-12" aria-busy="true" aria-label="Loading your account">
       <div className="h-10 w-64 animate-pulse rounded-lg bg-mist" />
-      <div className="mt-8 h-64 animate-pulse rounded-2xl bg-mist" />
+      <div className="mt-8 h-64 animate-pulse rounded-lg bg-mist" />
     </Container>
   );
 }

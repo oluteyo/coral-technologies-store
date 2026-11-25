@@ -19,7 +19,7 @@ export default function Loading() {
       {/* Matches the product grid: photo (4:3) and details. */}
       <Container className="grid gap-8 py-8 sm:py-12 lg:grid-cols-2 lg:gap-14">
         <div>
-          <div className="aspect-[4/3] animate-pulse rounded-2xl bg-mist" />
+          <div className="aspect-[4/3] animate-pulse rounded-lg bg-mist" />
           <div className="mt-3 grid grid-cols-5 gap-2">
             {Array.from({ length: 4 }, (_, i) => (
               <div key={i} className="aspect-square animate-pulse rounded-lg bg-mist" />
@@ -30,7 +30,7 @@ export default function Loading() {
           <div className="h-5 w-1/3 animate-pulse rounded bg-mist" />
           <div className="h-10 w-1/2 animate-pulse rounded-lg bg-mist" />
           <div className="h-24 animate-pulse rounded-xl bg-mist" />
-          <div className="h-44 animate-pulse rounded-2xl bg-mist" />
+          <div className="h-44 animate-pulse rounded-lg bg-mist" />
         </div>
       </Container>
     </div>

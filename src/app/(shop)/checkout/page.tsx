@@ -25,7 +25,7 @@ export default function CheckoutPage() {
         ]}
       />
       <Container className="py-8 sm:py-12">
-        <Suspense fallback={<div className="skeleton-delayed h-96 animate-pulse rounded-2xl bg-mist" aria-busy="true" aria-label="Loading checkout" />}>
+        <Suspense fallback={<div className="skeleton-delayed h-96 animate-pulse rounded-lg bg-mist" aria-busy="true" aria-label="Loading checkout" />}>
           <Checkout />
         </Suspense>
       </Container>

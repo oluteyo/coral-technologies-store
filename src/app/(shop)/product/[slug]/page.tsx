@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, Store, Truck } from "lucide-react";
+import { BadgeCheck, MessageCircle, ShieldCheck, Store, Truck } from "lucide-react";
 import { BuyPanel } from "@/components/catalog/buy-panel";
 import { ProductRail } from "@/components/catalog/product-card";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
+import { VariantPicker } from "@/components/product/variant-picker";
 import { Container } from "@/components/ui/container";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { categoryPath, departmentForKind, departmentHref } from "@/config/departments";
@@ -87,14 +88,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-subtle">
             <li>
-              <Link prefetch href="/" className="hover:text-brand-blue hover:underline">
+              <Link prefetch href="/" className="hover:text-ink hover:underline">
                 Home
               </Link>
             </li>
             {crumbs.map((c) => (
               <li key={c.href} className="flex items-center gap-1.5">
                 <span aria-hidden="true">/</span>
-                <Link prefetch href={c.href} className="hover:text-brand-blue hover:underline">
+                <Link prefetch href={c.href} className="hover:text-ink hover:underline">
                   {c.label}
                 </Link>
               </li>
@@ -124,7 +125,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold tracking-[0.08em] text-ink-subtle uppercase">{product.brand}</p>
-              <h1 className="mt-1.5 font-wide text-2xl leading-tight font-extrabold text-ink sm:text-[2rem]">{product.name}</h1>
+              <h1 className="mt-1.5 font-wider text-2xl leading-tight font-extrabold text-ink sm:text-[2rem]">{product.name}</h1>
               {product.model ? <p className="mt-1.5 text-sm text-ink-muted">Model: {product.model}</p> : null}
             </div>
             <WishlistButton productId={product.id} productName={product.name} className="mt-1 shrink-0" />
@@ -133,7 +134,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           {condition || product.warranty ? (
             <ul className="mt-4 flex flex-wrap gap-2">
               {condition ? (
-                <li className="rounded-full bg-brand-blue-soft px-3 py-1 text-sm font-semibold text-brand-blue">{condition}</li>
+                <li className="rounded-full bg-mist px-3 py-1 text-sm font-semibold text-ink">{condition}</li>
               ) : null}
               {product.warranty ? (
                 <li className="flex items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-sm font-medium text-ink">
@@ -145,7 +146,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           ) : null}
 
           <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="tabular font-wide text-3xl font-extrabold text-ink sm:text-4xl">{formatKes(product.priceKes)}</p>
+            <p className="tabular font-wider text-3xl font-extrabold text-ink sm:text-4xl">{formatKes(product.priceKes)}</p>
             {discount && product.compareAtPriceKes ? (
               <>
                 <s className="tabular text-lg text-ink-subtle">{formatKes(product.compareAtPriceKes)}</s>
@@ -170,40 +171,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           {configurations.length ? (
             <div className="mt-6">
-              <p id="config-label" className="text-sm font-semibold text-ink">
-                Configuration
-              </p>
-              <ul aria-labelledby="config-label" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {configurations.map((c) => {
-                  const current = c.id === product.id;
-                  const text = [c.ramGb ? `${c.ramGb} GB RAM` : "", c.storageGb ? formatStorage(c.storageGb) : "", conditionLabel(c.condition) ?? ""]
-                    .filter(Boolean)
-                    .join(" · ");
-                  return (
-                    <li key={c.id}>
-                      <Link
-                        prefetch
-                        href={`/product/${c.slug}`}
-                        aria-current={current ? "page" : undefined}
-                        className={`block h-full rounded-xl border-2 px-3 py-2.5 text-sm transition-colors ${
-                          current ? "border-brand-navy-deep bg-paper" : "border-line hover:border-brand-navy/40"
-                        }`}
-                      >
-                        <span className="block font-semibold text-ink">{text || c.name}</span>
-                        <span className="tabular mt-0.5 block text-ink-muted">{formatKes(c.priceKes)}</span>
-                        {c.stockQuantity <= 0 ? <span className="mt-0.5 block text-xs text-ink-subtle">Out of stock</span> : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              <VariantPicker current={card} configurations={configurations} />
             </div>
           ) : null}
 
           {key.length ? (
-            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-line">
               {key.slice(0, 6).map((k, i, all) => (
-                <div key={k.key} className={`bg-surface px-4 py-3 ${all.length % 2 && i === all.length - 1 ? "col-span-2" : ""}`}>
+                <div key={k.key} className={`bg-mist px-4 py-3 ${all.length % 2 && i === all.length - 1 ? "col-span-2" : ""}`}>
                   <dt className="text-xs text-ink-subtle">{k.label}</dt>
                   <dd className="mt-0.5 font-semibold break-words text-ink">{k.text}</dd>
                 </div>
@@ -223,19 +198,42 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             />
           </div>
 
-          <ul className="mt-5 grid gap-3 text-sm text-ink-muted sm:grid-cols-2">
-            <li className="flex gap-2.5">
-              <Store className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
+          <ul className="mt-6 divide-y divide-line rounded-lg border border-line text-sm text-ink-muted">
+            {condition ? (
+              <li className="flex gap-3 p-4">
+                <BadgeCheck className="size-5 shrink-0 text-ink" aria-hidden="true" />
+                <span>
+                  <strong className="block text-ink">{condition}</strong>
+                  {product.condition ? conditionHelp[product.condition] : null}
+                </span>
+              </li>
+            ) : null}
+            <li className="flex gap-3 p-4">
+              <ShieldCheck className="size-5 shrink-0 text-ink" aria-hidden="true" />
+              <span>
+                <strong className="block text-ink">{product.warranty ? product.warranty : "No warranty listed"}</strong>
+                {product.warranty ? "Keep your order reference for any claim." : "Ask us on WhatsApp before you buy."}
+              </span>
+            </li>
+            <li className="flex gap-3 p-4">
+              <Store className="size-5 shrink-0 text-ink" aria-hidden="true" />
               <span>
                 <strong className="block text-ink">Free store pickup</strong>
                 {settings.addressLine}
               </span>
             </li>
-            <li className="flex gap-2.5">
-              <Truck className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
+            <li className="flex gap-3 p-4">
+              <Truck className="size-5 shrink-0 text-ink" aria-hidden="true" />
               <span>
                 <strong className="block text-ink">Delivery</strong>
                 {settings.deliveryFeeKes > 0 ? `${formatKes(settings.deliveryFeeKes)} delivery fee, shown at checkout` : "Delivery cost confirmed with you on WhatsApp"}
+              </span>
+            </li>
+            <li className="flex gap-3 p-4">
+              <MessageCircle className="size-5 shrink-0 text-ink" aria-hidden="true" />
+              <span>
+                <strong className="block text-ink">Questions before you buy?</strong>
+                Message us on WhatsApp or call {settings.phoneDisplay}.
               </span>
             </li>
           </ul>
@@ -247,7 +245,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <Container>
           <nav aria-label="On this page" className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {sections.map((sec) => (
-              <a key={sec.id} href={`#${sec.id}`} className="shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap text-ink-muted hover:border-brand-navy hover:text-ink">
+              <a key={sec.id} href={`#${sec.id}`} className="shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap text-ink-muted hover:border-ink hover:text-ink">
                 {sec.label}
               </a>
             ))}
@@ -257,7 +255,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
       <Container className="divide-y divide-line">
         <section id="highlights" aria-labelledby="highlights-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="highlights-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
+          <h2 id="highlights-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
             Highlights
           </h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
@@ -269,7 +267,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             {key.length ? (
               <ul className="grid gap-2 sm:grid-cols-2">
                 {key.map((k) => (
-                  <li key={k.key} className="rounded-xl bg-paper px-4 py-3">
+                  <li key={k.key} className="rounded-lg bg-mist px-4 py-3">
                     <span className="block text-xs text-ink-subtle">{k.label}</span>
                     <span className="mt-0.5 block font-semibold text-ink">{k.text}</span>
                   </li>
@@ -280,7 +278,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </section>
 
         <section id="specifications" aria-labelledby="specs-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="specs-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
+          <h2 id="specs-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
             Specifications
           </h2>
           <SpecTable product={product} />
@@ -288,7 +286,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
         {product.condition ? (
           <section id="condition" aria-labelledby="condition-heading" className="scroll-mt-40 py-10 sm:py-12">
-            <h2 id="condition-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
+            <h2 id="condition-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
               Condition: {condition}
             </h2>
             <p className="mt-3 max-w-[65ch] text-ink-muted">{conditionHelp[product.condition]}</p>
@@ -297,12 +295,12 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         ) : null}
 
         <section id="warranty" aria-labelledby="warranty-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="warranty-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
+          <h2 id="warranty-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
             Warranty
           </h2>
           {product.warranty ? (
             <p className="mt-3 flex max-w-[65ch] gap-2.5 text-ink-muted">
-              <ShieldCheck className="size-5 shrink-0 text-brand-blue" aria-hidden="true" />
+              <ShieldCheck className="size-5 shrink-0 text-ink" aria-hidden="true" />
               <span>
                 <strong className="text-ink">{product.warranty}.</strong> Keep your order reference. If something goes wrong, contact us or bring
                 it to the shop and we&apos;ll handle the claim.
@@ -311,27 +309,27 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           ) : (
             <p className="mt-3 max-w-[65ch] text-ink-muted">No warranty is listed for this product. Ask us on WhatsApp before you buy.</p>
           )}
-          <Link href="/warranty" className="mt-3 inline-block text-sm font-semibold text-brand-blue hover:underline">
+          <Link href="/warranty" className="mt-3 inline-block text-sm font-semibold text-ink underline underline-offset-4 hover:text-brand-blue">
             Warranty information
           </Link>
         </section>
 
         <section id="delivery" aria-labelledby="delivery-heading" className="scroll-mt-40 py-10 sm:py-12">
-          <h2 id="delivery-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
+          <h2 id="delivery-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
             Delivery and collection
           </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-line p-5">
+            <div className="rounded-lg bg-mist p-5">
               <p className="flex items-center gap-2 font-semibold text-ink">
-                <Store className="size-5 text-brand-blue" aria-hidden="true" /> Store pickup (free)
+                <Store className="size-5 text-ink" aria-hidden="true" /> Store pickup (free)
               </p>
               <p className="mt-2 text-sm text-ink-muted">
                 Collect from Coral Technologies, {settings.addressLine}. We confirm on WhatsApp when your order is ready.
               </p>
             </div>
-            <div className="rounded-xl border border-line p-5">
+            <div className="rounded-lg bg-mist p-5">
               <p className="flex items-center gap-2 font-semibold text-ink">
-                <Truck className="size-5 text-brand-blue" aria-hidden="true" /> Delivery
+                <Truck className="size-5 text-ink" aria-hidden="true" /> Delivery
               </p>
               <p className="mt-2 text-sm text-ink-muted">
                 {settings.deliveryFeeKes > 0
@@ -340,14 +338,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               </p>
             </div>
           </div>
-          <Link href="/delivery" className="mt-3 inline-block text-sm font-semibold text-brand-blue hover:underline">
+          <Link href="/delivery" className="mt-3 inline-block text-sm font-semibold text-ink underline underline-offset-4 hover:text-brand-blue">
             Delivery and collection details
           </Link>
         </section>
 
         {related.length ? (
           <section aria-labelledby="related-heading" className="py-10 sm:py-12">
-            <h2 id="related-heading" className="font-wide text-xl font-extrabold text-ink sm:text-2xl">
+            <h2 id="related-heading" className="font-wider text-xl font-extrabold text-ink sm:text-2xl">
               You may also like
             </h2>
             <div className="mt-6">
@@ -381,8 +379,8 @@ function SpecTable({ product }: { product: ProductDetail }) {
   return (
     <div className="mt-5 grid gap-5 lg:grid-cols-2">
       {groups.map((g) => (
-        <table key={g.title} className="w-full overflow-hidden rounded-xl border border-line text-sm">
-          <caption className="bg-paper px-4 py-2.5 text-left text-xs font-bold tracking-wide text-ink uppercase">{g.title}</caption>
+        <table key={g.title} className="w-full overflow-hidden rounded-lg border border-line text-sm">
+          <caption className="bg-mist px-4 py-2.5 text-left text-xs font-bold tracking-wide text-ink uppercase">{g.title}</caption>
           <tbody>
             {g.rows.map(([label, value], i) => (
               <tr key={`${label}-${i}`} className="border-t border-line first:border-t-0 sm:first:border-t">

@@ -34,14 +34,14 @@ export function CartView() {
             <div key={r.line.productId} className="h-28 animate-pulse rounded-xl bg-mist" />
           ))}
         </div>
-        <div className="h-56 animate-pulse rounded-2xl bg-mist" />
+        <div className="h-56 animate-pulse rounded-lg bg-mist" />
       </div>
     );
   }
 
   if (view.status === "error") {
     return (
-      <div className="rounded-2xl border border-line p-6">
+      <div className="rounded-lg border border-line p-6">
         <p className="font-semibold text-ink">We couldn&apos;t load current prices for your cart.</p>
         <p className="mt-1 text-ink-muted">Check your connection and try again. Your cart is saved.</p>
         <button type="button" onClick={view.reload} className={buttonClasses("primary", "md", "mt-4")}>
@@ -53,13 +53,13 @@ export function CartView() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-surface" aria-label="Items in your cart">
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface" aria-label="Items in your cart">
         {view.rows.map((row) => (
           <CartItem key={row.line.productId} row={row} />
         ))}
       </ul>
 
-      <aside className="rounded-2xl border border-line bg-paper p-5 lg:sticky lg:top-44">
+      <aside className="rounded-lg bg-mist p-5 lg:sticky lg:top-44">
         <h2 className="font-wide text-lg font-bold text-ink">Summary</h2>
         <dl className="tabular mt-4 space-y-2 text-sm">
           <div className="flex justify-between">

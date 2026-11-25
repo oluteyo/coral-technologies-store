@@ -43,7 +43,7 @@ async function Detail({ params }: Pick<PageProps<"/account/orders/[reference]">,
             <ol className="mt-4 grid grid-cols-5 gap-1.5" aria-label="Progress">
               {STEPS.map((s, i) => (
                 <li key={s} className="text-[0.7rem] text-ink-subtle">
-                  <span className={`block h-1.5 rounded-full ${i <= reached ? "bg-brand-navy-deep" : "bg-line"}`} />
+                  <span className={`block h-1.5 rounded-full ${i <= reached ? "bg-ink" : "bg-line"}`} />
                   <span className={`mt-1.5 block ${i <= reached ? "font-semibold text-ink" : ""}`}>{orderStatusLabels[s].label}</span>
                 </li>
               ))}

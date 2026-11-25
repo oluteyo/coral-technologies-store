@@ -30,11 +30,11 @@ export function FiltersToggle({
   const [open, setOpen] = useState<false | string>(false);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const lastOpener = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (open === false) return;
-    const openerEl = lastOpener.current;
+    // The button that opened the panel still has focus here; it gets it back on close.
+    const openerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const target = open ? body.current?.querySelector<HTMLElement>(`#facet-${CSS.escape(open)}`) : null;
@@ -54,10 +54,7 @@ export function FiltersToggle({
     };
   }, [open]);
 
-  const openAt = (key: string) => (e: React.MouseEvent<HTMLButtonElement>) => {
-    lastOpener.current = e.currentTarget;
-    setOpen(key);
-  };
+  const openAt = (key: string) => () => setOpen(key);
 
   return (
     <div>

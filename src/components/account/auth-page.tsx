@@ -31,7 +31,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
           .
         </p>
       </div>
-      <div className="order-1 rounded-2xl border border-line p-6 sm:p-8 lg:order-2">
+      <div className="order-1 rounded-lg border border-line p-6 sm:p-8 lg:order-2">
         <h1 className="font-wide text-2xl font-extrabold text-ink">{mode === "login" ? "Sign in" : "Create your account"}</h1>
         <div className="mt-6">
           <AuthForm mode={mode} />

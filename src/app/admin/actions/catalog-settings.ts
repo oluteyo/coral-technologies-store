@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { categories, products, promotions, storeSettings } from "@/lib/db/schema";
+import { categories, departmentMedia, products, promotions, storeSettings } from "@/lib/db/schema";
 import { slugify } from "@/lib/admin/product-schema";
 import { normalizeKenyanPhone, formatKenyanPhone } from "@/lib/orders/phone";
 import { ActionError, adminAction, optionalText } from "@/server/admin/action";
@@ -12,7 +12,7 @@ import { CATALOG_TAG } from "@/server/catalog";
 import { violates } from "@/server/db-errors";
 import { STORE_SETTINGS_TAG } from "@/server/store-settings";
 import { CATEGORY_KINDS } from "@/lib/catalog/kinds";
-import { SHOP_KINDS } from "@/config/departments";
+import { DEPARTMENT_SLUGS, SHOP_KINDS } from "@/config/departments";
 import { BANNER_FOLDER, getUploadedImage, MAX_UPLOAD_BYTES, signProductUpload } from "@/lib/storage/cloudinary-admin";
 
 // --------------------------------------------------------------- categories
@@ -193,6 +193,19 @@ export async function getHeroUploadSignature(input: unknown) {
   });
 }
 
+/**
+ * A website photo from a form: "" means no photo; the photo already saved
+ * is kept as it is; anything else must be a photo just uploaded to the
+ * shop's banner folder on Cloudinary.
+ */
+async function checkedBannerPhoto(publicId: string, current: string | null | undefined): Promise<string | null> {
+  if (!publicId) return null;
+  if (current && current === publicId) return publicId;
+  const img = await getUploadedImage(publicId, BANNER_FOLDER);
+  if (!img) throw new ActionError("Cloudinary doesn't have that photo. Try uploading it again.");
+  return img.publicId;
+}
+
 // --------------------------------------------------------------- promotions
 
 const nairobiDate = (field: string) =>
@@ -229,8 +242,16 @@ export async function savePromotion(input: unknown) {
         endsAt: nairobiDate("end"),
         isActive: z.boolean(),
         sortOrder: z.coerce.number().int().min(0).max(1000),
+        /** "strip": a promotion card on the homepage; "hero": a slide in the homepage banner. */
+        placement: z.enum(["strip", "hero"]).default("strip"),
+        imagePublicId: z.string().max(200).default(""),
+        /** Only sent when a photo is chosen. */
+        imageAlt: optionalText(150).optional(),
       })
       .superRefine((v, ctx) => {
+        if (v.placement === "hero" && !v.imagePublicId) {
+          ctx.addIssue({ code: "custom", path: ["imagePublicId"], message: "A banner slide needs a photo" });
+        }
         if (v.startsAt && v.endsAt && v.endsAt <= v.startsAt) {
           ctx.addIssue({ code: "custom", path: ["endsAt"], message: "The end date must be after the start date" });
         }
@@ -241,7 +262,12 @@ export async function savePromotion(input: unknown) {
       const db = getDb();
       // End dates are inclusive: a promotion ending 10 Nov runs all of 10 Nov.
       const endsAt = v.endsAt ? new Date(v.endsAt.getTime() + 24 * 60 * 60 * 1000) : null;
+      const current = v.id ? await db.query.promotions.findFirst({ where: (p, { eq }) => eq(p.id, v.id!), columns: { imagePublicId: true } }) : undefined;
+      const imagePublicId = await checkedBannerPhoto(v.imagePublicId, current?.imagePublicId);
       const values = {
+        placement: v.placement,
+        imagePublicId,
+        imageAlt: imagePublicId ? (v.imageAlt ?? null) : null,
         title: v.title,
         message: v.message,
         linkUrl: v.linkUrl || null,
@@ -271,4 +297,35 @@ export async function deletePromotion(input: unknown) {
     refresh();
     return { ok: true, message: "Promotion deleted." };
   });
+}
+
+// -------------------------------------------------------- category photos
+
+/** The photo on a category's tile (homepage "Shop by category") and its page. "" removes it. */
+export async function saveDepartmentPhoto(input: unknown) {
+  return adminAction(
+    "settings:write",
+    z.object({
+      slug: z.enum(DEPARTMENT_SLUGS),
+      imagePublicId: z.string().max(200),
+      imageAlt: optionalText(150),
+    }),
+    input,
+    async (v) => {
+      const db = getDb();
+      const current = await db.query.departmentMedia.findFirst({ where: (m, { eq }) => eq(m.slug, v.slug) });
+      const publicId = await checkedBannerPhoto(v.imagePublicId, current?.imagePublicId);
+      if (!publicId) {
+        await db.delete(departmentMedia).where(eq(departmentMedia.slug, v.slug));
+      } else {
+        await db
+          .insert(departmentMedia)
+          .values({ slug: v.slug, imagePublicId: publicId, imageAlt: v.imageAlt })
+          .onConflictDoUpdate({ target: departmentMedia.slug, set: { imagePublicId: publicId, imageAlt: v.imageAlt, updatedAt: new Date() } });
+      }
+      updateTag(CATALOG_TAG);
+      refresh();
+      return { ok: true, message: publicId ? "Category photo saved." : "Category photo removed. The tile shows a product photo instead." };
+    },
+  );
 }

@@ -72,7 +72,7 @@ export default async function ContactPage() {
             <li
               key={c.title}
               id={c.title === "Shop" ? "visit" : undefined}
-              className="flex scroll-mt-48 flex-col rounded-2xl border border-line bg-surface p-6"
+              className="flex scroll-mt-48 flex-col rounded-lg border border-line bg-surface p-6"
             >
               <span className="text-brand-blue">{c.icon}</span>
               <h2 className="mt-4 font-wide text-lg font-bold text-ink">{c.title}</h2>

@@ -42,7 +42,7 @@ async function Overview() {
             <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
               {recent.map((o) => (
                 <li key={o.reference}>
-                  <Link href={`/account/orders/${o.reference}`} className="flex items-center justify-between gap-4 p-4 hover:bg-paper">
+                  <Link href={`/account/orders/${o.reference}`} className="flex items-center justify-between gap-4 p-4 hover:bg-mist">
                     <span>
                       <span className="tabular block font-semibold text-ink">{o.reference}</span>
                       <span className="block text-sm text-ink-muted">{o.items.map((i) => i.productName).join(", ")}</span>

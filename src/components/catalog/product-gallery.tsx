@@ -31,7 +31,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
 
   if (count === 0) {
     return (
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-line">
         <ProductPlaceholder alt={name} kind={kind} />
       </div>
     );
@@ -77,7 +77,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
   return (
     <div>
       <div
-        className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-white"
+        className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-white"
         role="region"
         aria-roledescription="carousel"
         aria-label={`Photos of ${name}`}
@@ -135,7 +135,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
         onClose={() => setZoomed(false)}
         onClick={(e) => e.target === e.currentTarget && setZoomed(false)}
         aria-label={`${name}, photo ${active + 1} of ${count}`}
-        className="m-auto h-[min(92dvh,900px)] w-[min(96vw,1200px)] max-w-none overflow-hidden rounded-2xl bg-white p-0 backdrop:bg-brand-navy-deep/80"
+        className="m-auto h-[min(92dvh,900px)] w-[min(96vw,1200px)] max-w-none overflow-hidden rounded-lg bg-white p-0 backdrop:bg-ink/80"
       >
         {zoomed ? (
           <div className="relative h-full w-full" onKeyDown={keys} {...swipe}>
