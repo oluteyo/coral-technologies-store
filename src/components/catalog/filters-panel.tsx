@@ -210,7 +210,7 @@ export function FiltersPanel({
 function SubmitRow({ action, filters, activeCount }: { action: string; filters: CatalogFilters; activeCount: number }) {
   return (
     <div className="flex gap-2">
-      <button type="submit" className="h-12 flex-1 rounded-full bg-ink text-sm font-semibold text-white hover:bg-brand-navy">
+      <button type="submit" className="h-12 flex-1 rounded-full bg-ink-fixed text-sm font-semibold text-white hover:bg-brand-navy">
         Show results
       </button>
       {activeCount ? (

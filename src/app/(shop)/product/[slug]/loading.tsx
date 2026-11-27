@@ -12,8 +12,8 @@ export default function Loading() {
       {/* Matches <PageHeader>: breadcrumb and title. */}
       <div className="border-b border-line bg-mist">
         <Container className="py-8 sm:py-12">
-          <div className="h-5 w-56 max-w-full animate-pulse rounded bg-white" />
-          <div className="mt-3 h-9 w-96 max-w-full animate-pulse rounded-lg bg-white sm:h-10" />
+          <div className="h-5 w-56 max-w-full animate-pulse rounded bg-surface" />
+          <div className="mt-3 h-9 w-96 max-w-full animate-pulse rounded-lg bg-surface sm:h-10" />
         </Container>
       </div>
       {/* Matches the product grid: photo (4:3) and details. */}

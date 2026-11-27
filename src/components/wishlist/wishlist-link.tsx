@@ -13,7 +13,7 @@ export function WishlistLink({ className = "" }: { className?: string }) {
       <HeaderIconLabel
         icon={<Heart className="size-[1.35rem]" aria-hidden="true" />}
         label="Wishlist"
-        badge={count ? <span className={`${badgeClass} bg-ink`}>{count > 99 ? "99+" : count}</span> : null}
+        badge={count ? <span className={`${badgeClass} bg-ink-fixed`}>{count > 99 ? "99+" : count}</span> : null}
       />
     </Link>
   );

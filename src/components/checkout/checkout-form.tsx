@@ -118,7 +118,7 @@ export function CheckoutForm({
     return (
       <div className="rounded-lg border border-line p-6">
         <p className="flex items-center gap-2 font-semibold text-ink">
-          <AlertTriangle className="size-5 text-amber-700" aria-hidden="true" />
+          <AlertTriangle className="size-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
           {view.status === "error" ? "We couldn't load current prices for your cart." : "Some items in your cart need attention."}
         </p>
         <p className="mt-1 text-ink-muted">
@@ -362,7 +362,7 @@ export function CheckoutForm({
                   const variant = cardSpecs(p).slice(0, 3).map((x) => x.text).join(" · ");
                   return (
                     <li key={r.line.productId} className="flex gap-3 p-3">
-                      <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-paper">
+                      <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-tile">
                         <ProductImage baseUrl={p.image?.baseUrl} publicId={p.image?.publicId} alt="" sizes="64px" kind={p.category.kind} compact className="p-1.5 mix-blend-multiply" />
                       </span>
                       <span className="min-w-0 flex-1 text-sm">
@@ -399,7 +399,7 @@ export function CheckoutForm({
           </div>
 
           {formError ? (
-            <p role="alert" className="mt-5 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+            <p role="alert" className="mt-5 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-300">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {formError}
             </p>

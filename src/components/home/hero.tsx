@@ -44,7 +44,7 @@ export function Hero({
           title={hero.title}
           text={hero.text}
           actions={<SlideActions primary={hero.primary} secondary={hero.secondary} light />}
-          panel="bg-brand-blue"
+          panel="bg-brand-blue-solid"
           media={
             hero.imagePublicId && base ? (
               <BannerImage base={base} publicId={hero.imagePublicId} alt={hero.imageAlt} priority />
@@ -64,7 +64,7 @@ export function Hero({
           <SlideFrame
             title={p.title}
             text={p.message}
-            panel="bg-ink"
+            panel="bg-ink-fixed"
             actions={p.linkUrl && p.linkLabel ? <SlideActions primary={{ href: p.linkUrl, label: p.linkLabel }} light /> : null}
             media={<BannerImage base={p.image!.baseUrl} publicId={p.image!.publicId} alt={p.image!.alt} />}
           />

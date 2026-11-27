@@ -142,5 +142,5 @@ export async function DepartmentView({
 
 const pill = (active: boolean) =>
   `flex h-10 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
-    active ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink hover:border-ink"
+    active ? "border-ink-fixed bg-ink-fixed text-white" : "border-line bg-surface text-ink hover:border-ink"
   }`;

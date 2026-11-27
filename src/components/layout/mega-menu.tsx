@@ -144,7 +144,7 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
                 prefetch
                 href={current.href}
                 onClick={close}
-                className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-brand-navy"
+                className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-fixed px-5 text-sm font-semibold text-white hover:bg-brand-navy"
               >
                 Shop all {current.name.toLowerCase().replace(/^all-in-one/, "All-in-One")}
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -168,7 +168,7 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
               <Link
                 href={current.photo ? current.href : current.highlight!.href}
                 onClick={close}
-                className="group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-lg bg-mist p-5"
+                className="group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-lg bg-tile p-5"
               >
                 <ProductImage
                   baseUrl={(current.photo ?? current.highlight!.image)!.baseUrl}
@@ -180,11 +180,11 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
                 />
                 <span className="relative rounded-lg bg-white/95 p-3 backdrop-blur">
                   {current.photo ? (
-                    <span className="block font-bold text-ink">Shop {current.name.toLowerCase().replace(/^all-in-one/, "All-in-One")}</span>
+                    <span className="block font-bold text-ink-fixed">Shop {current.name.toLowerCase().replace(/^all-in-one/, "All-in-One")}</span>
                   ) : (
                     <>
-                      <span className="line-clamp-1 block text-sm font-semibold text-ink">{current.highlight!.name}</span>
-                      <span className="tabular block text-sm font-bold text-ink">{current.highlight!.price}</span>
+                      <span className="line-clamp-1 block text-sm font-semibold text-ink-fixed">{current.highlight!.name}</span>
+                      <span className="tabular block text-sm font-bold text-ink-fixed">{current.highlight!.price}</span>
                     </>
                   )}
                 </span>
@@ -207,5 +207,5 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
 
 const chip = (active: boolean) =>
   `block rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-    active ? "bg-ink text-white lg:bg-transparent lg:text-ink" : "text-ink hover:bg-mist lg:hover:bg-transparent lg:hover:underline"
+    active ? "bg-ink-fixed text-white lg:bg-transparent lg:text-ink" : "text-ink hover:bg-mist lg:hover:bg-transparent lg:hover:underline"
   }`;

@@ -115,7 +115,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue font-semibold text-white transition-colors hover:bg-brand-navy"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue-solid font-semibold text-white transition-colors hover:bg-brand-navy"
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
             Add to cart
@@ -173,7 +173,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-navy"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-blue-solid px-4 text-sm font-semibold text-white hover:bg-brand-navy"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             {added ? "Add another" : "Add to cart"}

@@ -36,6 +36,23 @@
   --color-whatsapp: #128c4a;
   --color-whatsapp-hover: #0e7a3f;
 
+  /*
+   * Fixed, theme-independent colours. Unlike every token above, these never
+   * change under [data-theme="dark"]. Use them for things that are their own
+   * colour regardless of page theme: product-photo wells (the mix-blend
+   * "multiply" trick only works on a light backdrop), the "always dark with
+   * white text" chip/button/scrim style used for selected filters, banners
+   * and overlays, and solid brand-coloured buttons/badges (bg-brand-blue /
+   * bg-brand-red paired with white text) — dark mode lightens brand-blue and
+   * brand-red themselves so they stay readable as plain text, which would
+   * leave white text on top of them too pale to read.
+   */
+  --color-ink-fixed: #111318;
+  --color-tile: #f2f2f3;
+  --color-tile-hover: #e9e9ec;
+  --color-brand-blue-solid: #06389b;
+  --color-brand-red-solid: #bd0908;
+
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --breakpoint-xs: 26rem;
@@ -43,6 +60,44 @@
   --shadow-card: 0 1px 2px rgb(6 20 47 / 0.05);
   --shadow-lift: 0 12px 32px -14px rgb(6 20 47 / 0.28);
   --shadow-menu: 0 24px 48px -20px rgb(6 20 47 / 0.35);
+}
+
+/* Lets `dark:` utilities key off [data-theme="dark"] on <html> instead of OS preference. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Dark theme. The inline script in the root layout sets data-theme to "dark"
+ * or "light" on <html> before first paint: "dark" when the visitor's device
+ * prefers it and they haven't chosen otherwise, or whatever they picked with
+ * the header's theme toggle. Admin pages never get this attribute, so the
+ * dashboard is unaffected either way.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #1c1e22;
+  --color-mist: #26282d;
+  --color-paper: #222429;
+  --color-fog: #2f323a;
+  --color-tint-blue: #26282d;
+  --color-tint-red: #26282d;
+  --color-tint-sand: #26282d;
+  --color-tint-sage: #26282d;
+  --color-tint-lilac: #26282d;
+  --color-tint-sky: #26282d;
+  --color-ink: #f3f4f6;
+  --color-ink-muted: #b9bdc6;
+  --color-ink-subtle: #999ea9;
+  --color-line: #3c3f47;
+  /*
+   * Lighter than their light-mode values, so brand-blue/brand-red stay
+   * legible used directly as text on a dark page (links, prices, badges).
+   * Solid buttons and badges use bg-brand-blue-solid / bg-brand-red-solid
+   * instead, which keep the original, richer colour behind white text.
+   */
+  --color-brand-blue: #5f93f2;
+  --color-brand-red: #ff6b66;
+  --color-brand-blue-soft: #182544;
+  --color-brand-red-soft: #3a1616;
 }
 
 /*

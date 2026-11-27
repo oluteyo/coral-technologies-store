@@ -12,7 +12,7 @@ const variants: Record<Variant, string> = {
   primary: "bg-brand-blue text-white hover:bg-brand-blue-hover",
   secondary:
     "border border-line bg-surface text-ink hover:border-brand-blue hover:text-brand-blue",
-  dark: "bg-ink text-white hover:bg-brand-navy",
+  dark: "bg-ink-fixed text-white hover:bg-brand-navy",
   light: "bg-white text-ink hover:bg-mist",
   whatsapp: "bg-whatsapp text-white hover:bg-whatsapp-hover",
   "ghost-light":
