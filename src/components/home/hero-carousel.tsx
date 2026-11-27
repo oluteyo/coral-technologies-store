@@ -62,10 +62,10 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
       {many ? (
         <>
           <div className="absolute right-4 bottom-4 flex items-center gap-2">
-            <button type="button" onClick={() => go(index - 1)} aria-label="Previous slide" className="flex size-9 items-center justify-center rounded-full bg-white text-ink shadow hover:bg-mist">
+            <button type="button" onClick={() => go(index - 1)} aria-label="Previous slide" className="flex size-9 items-center justify-center rounded-full bg-white text-ink-fixed shadow hover:bg-tile-hover">
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => go(index + 1)} aria-label="Next slide" className="flex size-9 items-center justify-center rounded-full bg-white text-ink shadow hover:bg-mist">
+            <button type="button" onClick={() => go(index + 1)} aria-label="Next slide" className="flex size-9 items-center justify-center rounded-full bg-white text-ink-fixed shadow hover:bg-tile-hover">
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>
           </div>
@@ -92,12 +92,12 @@ export function SlideActions({ primary, secondary, light }: { primary?: { href: 
   return (
     <div className="mt-7 flex flex-wrap gap-3">
       {primary ? (
-        <Link prefetch href={primary.href} className={`inline-flex h-12 items-center rounded-full px-6 font-semibold ${light ? "bg-white text-ink hover:bg-mist" : "bg-ink text-white hover:bg-brand-navy"}`}>
+        <Link prefetch href={primary.href} className={`inline-flex h-12 items-center rounded-full px-6 font-semibold ${light ? "bg-white text-ink-fixed hover:bg-tile-hover" : "bg-ink-fixed text-white hover:bg-brand-navy"}`}>
           {primary.label}
         </Link>
       ) : null}
       {secondary ? (
-        <Link prefetch href={secondary.href} className={`inline-flex h-12 items-center rounded-full border px-6 font-semibold ${light ? "border-white/60 text-white hover:bg-white/10" : "border-ink text-ink hover:bg-mist"}`}>
+        <Link prefetch href={secondary.href} className={`inline-flex h-12 items-center rounded-full border px-6 font-semibold ${light ? "border-white/60 text-white hover:bg-white/10" : "border-ink-fixed text-ink-fixed hover:bg-tile-hover"}`}>
           {secondary.label}
         </Link>
       ) : null}

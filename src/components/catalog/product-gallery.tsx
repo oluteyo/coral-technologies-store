@@ -77,7 +77,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
   return (
     <div>
       <div
-        className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-white"
+        className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-mist"
         role="region"
         aria-roledescription="carousel"
         aria-label={`Photos of ${name}`}
@@ -118,7 +118,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
                 onClick={() => setActive(i)}
                 aria-label={`Show photo ${i + 1} of ${count}`}
                 aria-current={i === active}
-                className={`relative block aspect-square w-full overflow-hidden rounded-lg border bg-white ${
+                className={`relative block aspect-square w-full overflow-hidden rounded-lg border bg-mist ${
                   i === active ? "border-brand-blue ring-2 ring-brand-blue/30" : "border-line hover:border-brand-blue"
                 }`}
               >
@@ -135,7 +135,7 @@ export function ProductGallery({ images, name, kind }: { images: GalleryImage[];
         onClose={() => setZoomed(false)}
         onClick={(e) => e.target === e.currentTarget && setZoomed(false)}
         aria-label={`${name}, photo ${active + 1} of ${count}`}
-        className="m-auto h-[min(92dvh,900px)] w-[min(96vw,1200px)] max-w-none overflow-hidden rounded-lg bg-white p-0 backdrop:bg-ink/80"
+        className="m-auto h-[min(92dvh,900px)] w-[min(96vw,1200px)] max-w-none overflow-hidden rounded-lg bg-surface p-0 backdrop:bg-ink-fixed/80"
       >
         {zoomed ? (
           <div className="relative h-full w-full" onKeyDown={keys} {...swipe}>

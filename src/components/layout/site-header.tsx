@@ -13,6 +13,7 @@ import { MegaMenu } from "./mega-menu";
 import { buildMenu } from "./menu-data";
 import { MobileMenu } from "./mobile-menu";
 import { SearchForm } from "./search-form";
+import { ThemeToggle } from "./theme-toggle";
 
 /**
  * The same header on every shop page:
@@ -29,7 +30,7 @@ export async function SiteHeader() {
   return (
     <header className="z-40 bg-surface md:sticky md:top-0 shadow-[0_1px_0_var(--color-line)]">
       {settings.announcement ? (
-        <div className="bg-ink text-white">
+        <div className="bg-ink-fixed text-white">
           <Container className="flex min-h-9 items-center justify-center py-1.5 text-center text-xs font-medium sm:text-sm">
             {settings.announcement}
           </Container>
@@ -71,6 +72,7 @@ export async function SiteHeader() {
           >
             <WhatsAppIcon className="size-[1.35rem]" />
           </a>
+          <ThemeToggle />
           {/* On phones the account link is in the menu, to leave room for the logo. */}
           <Link href="/account" aria-label="Your account" className={`${headerIconClass} max-sm:hidden`}>
             <HeaderIconLabel icon={<User className="size-[1.35rem]" aria-hidden="true" />} label="Account" />

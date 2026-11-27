@@ -117,7 +117,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
         <div>
           {product.isSample ? (
-            <p className="mb-4 rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">
+            <p className="mb-4 rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
               Sample listing for testing. This product is not for sale.
             </p>
           ) : null}
@@ -158,12 +158,12 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
           <p
             className={`mt-2 flex items-center gap-2 text-sm font-semibold ${
-              availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700" : "text-whatsapp"
+              availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700 dark:text-amber-400" : "text-whatsapp"
             }`}
           >
             <span
               aria-hidden="true"
-              className={`size-2 rounded-full ${availability === "out_of_stock" ? "bg-ink-subtle" : availability === "low_stock" ? "bg-amber-600" : "bg-whatsapp"}`}
+              className={`size-2 rounded-full ${availability === "out_of_stock" ? "bg-ink-subtle" : availability === "low_stock" ? "bg-amber-600 dark:bg-amber-400" : "bg-whatsapp"}`}
             />
             {availabilityLabels[availability]}
             <span className="font-normal text-ink-muted">· at {settings.addressLine.split(",")[0]}</span>

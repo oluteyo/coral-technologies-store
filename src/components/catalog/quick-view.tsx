@@ -59,11 +59,11 @@ export function QuickView({ product }: { product: QuickViewData }) {
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-auto w-[min(56rem,94vw)] max-w-none rounded-lg bg-surface p-0 text-ink backdrop:bg-ink/50"
+        className="m-auto w-[min(56rem,94vw)] max-w-none rounded-lg bg-surface p-0 text-ink backdrop:bg-ink-fixed/50"
       >
         {open ? (
           <div className="grid md:grid-cols-2">
-            <div className="relative aspect-square bg-mist">
+            <div className="relative aspect-square bg-tile">
               <ProductImage
                 baseUrl={product.image?.baseUrl}
                 publicId={product.image?.publicId}
@@ -143,7 +143,7 @@ export function QuickView({ product }: { product: QuickViewData }) {
                     );
                     setAdded(true);
                   }}
-                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand-blue font-semibold text-white hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:bg-fog disabled:text-ink-subtle"
+                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand-blue-solid font-semibold text-white hover:bg-brand-blue-hover disabled:cursor-not-allowed disabled:bg-fog disabled:text-ink-subtle"
                 >
                   {added ? (
                     <Check className="size-5" aria-hidden="true" />

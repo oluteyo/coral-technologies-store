@@ -26,9 +26,9 @@ export function CollectionSkeleton() {
     <div className="skeleton-delayed" aria-busy="true" aria-label="Loading">
       <div className="border-b border-line bg-mist">
         <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-          <div className="h-4 w-40 animate-pulse rounded bg-white" />
-          <div className="mt-4 h-9 w-64 animate-pulse rounded-lg bg-white" />
-          <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-white" />
+          <div className="h-4 w-40 animate-pulse rounded bg-surface" />
+          <div className="mt-4 h-9 w-64 animate-pulse rounded-lg bg-surface" />
+          <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-surface" />
         </div>
       </div>
       <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">

@@ -28,7 +28,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
 
   return (
     <article className="group relative flex h-full flex-col">
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-mist">
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-tile">
         <ProductImage
           baseUrl={product.image?.baseUrl}
           publicId={product.image?.publicId}
@@ -39,9 +39,9 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           className="p-5 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:p-7"
         />
         <div className="absolute top-2.5 left-2.5 flex max-w-[calc(100%-3.5rem)] flex-col items-start gap-1">
-          {discount ? <span className="rounded bg-brand-red px-1.5 py-0.5 text-[0.7rem] font-bold text-white">−{discount}%</span> : null}
+          {discount ? <span className="rounded bg-brand-red-solid px-1.5 py-0.5 text-[0.7rem] font-bold text-white">−{discount}%</span> : null}
           {product.isSample ? (
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.7rem] font-semibold text-amber-900">Sample listing</span>
+            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.7rem] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">Sample listing</span>
           ) : null}
         </div>
         {/* Above the card-wide link (z-10), so they act instead of opening the product. */}
@@ -110,12 +110,12 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           ) : null}
           <p
             className={`mt-1 flex items-center gap-1.5 text-xs font-medium ${
-              availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700" : "text-whatsapp"
+              availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700 dark:text-amber-400" : "text-whatsapp"
             }`}
           >
             <span
               aria-hidden="true"
-              className={`size-1.5 rounded-full ${availability === "out_of_stock" ? "bg-ink-subtle" : availability === "low_stock" ? "bg-amber-600" : "bg-whatsapp"}`}
+              className={`size-1.5 rounded-full ${availability === "out_of_stock" ? "bg-ink-subtle" : availability === "low_stock" ? "bg-amber-600 dark:bg-amber-400" : "bg-whatsapp"}`}
             />
             {availabilityLabels[availability]}
           </p>

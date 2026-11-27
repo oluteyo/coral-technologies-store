@@ -21,7 +21,7 @@ export function RepairsPromo({ whatsappNumber }: { whatsappNumber: string }) {
   return (
     <section aria-labelledby="repairs-heading" className="pt-12 sm:pt-16">
       <Container>
-        <div className="grid gap-10 overflow-hidden rounded-lg bg-ink p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:p-14">
+        <div className="grid gap-10 overflow-hidden rounded-lg bg-ink-fixed p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:p-14">
           <div>
             <p className="text-xs font-semibold tracking-[0.14em] text-white/60 uppercase">Repairs and services</p>
             <h2 id="repairs-heading" className="mt-3 font-wider text-3xl font-extrabold text-balance sm:text-4xl">

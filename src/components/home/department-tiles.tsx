@@ -26,7 +26,7 @@ export function DepartmentTiles({ summaries, media }: { summaries: DepartmentSum
             return (
               <li key={d.slug}>
                 <Link prefetch href={departmentHref(d.slug)} className="group block">
-                  <span className="relative block aspect-[5/4] overflow-hidden rounded-lg bg-mist transition-colors group-hover:bg-fog">
+                  <span className="relative block aspect-[5/4] overflow-hidden rounded-lg bg-tile transition-colors group-hover:bg-tile-hover">
                     {photo ? (
                       <ProductImage baseUrl={photo.baseUrl} publicId={photo.publicId} alt="" sizes="(min-width: 640px) 25vw, 40vw" className="!object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                     ) : product ? (
@@ -40,7 +40,7 @@ export function DepartmentTiles({ summaries, media }: { summaries: DepartmentSum
                       />
                     ) : (
                       <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-                        <Icon className="size-1/3 text-ink-subtle" strokeWidth={1.1} />
+                        <Icon className="size-1/3 text-ink-fixed/35" strokeWidth={1.1} />
                       </span>
                     )}
                   </span>

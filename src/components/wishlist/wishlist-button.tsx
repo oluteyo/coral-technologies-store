@@ -47,8 +47,8 @@ export function WishlistButton({
         e.preventDefault();
         wishlist.toggle(productId);
       }}
-      className={`flex size-9 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgb(17_19_24/0.12)] transition-colors hover:bg-mist ${
-        saved ? "text-brand-red" : "text-ink"
+      className={`flex size-9 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgb(17_19_24/0.12)] transition-colors hover:bg-tile-hover ${
+        saved ? "text-brand-red" : "text-ink-fixed"
       } ${className}`}
     >
       <Heart className={`size-[1.1rem] ${saved ? "fill-current" : ""}`} aria-hidden="true" />

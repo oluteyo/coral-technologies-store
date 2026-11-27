@@ -69,7 +69,7 @@ export function FiltersToggle({
           >
             <SlidersHorizontal className="size-4" aria-hidden="true" />
             All filters
-            {activeCount ? <span className="tabular rounded-full bg-white px-1.5 text-xs font-bold text-ink">{activeCount}</span> : null}
+            {activeCount ? <span className="tabular rounded-full bg-white px-1.5 text-xs font-bold text-ink-fixed">{activeCount}</span> : null}
           </button>
           {quick.map((q) => (
             <button
@@ -91,7 +91,7 @@ export function FiltersToggle({
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-50 bg-ink/40 transition-opacity ${open !== false ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-50 bg-ink-fixed/40 transition-opacity ${open !== false ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
 
       <div
@@ -125,5 +125,5 @@ export function FiltersToggle({
 
 const pill = (active: boolean) =>
   `flex h-10 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
-    active ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink hover:border-ink"
+    active ? "border-ink-fixed bg-ink-fixed text-white" : "border-line bg-surface text-ink hover:border-ink"
   }`;

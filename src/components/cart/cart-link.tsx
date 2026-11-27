@@ -13,7 +13,7 @@ export function CartLink() {
       <HeaderIconLabel
         icon={<ShoppingBag className="size-[1.35rem]" aria-hidden="true" />}
         label="Cart"
-        badge={count ? <span className={`${badgeClass} bg-brand-red`}>{count > 99 ? "99+" : count}</span> : null}
+        badge={count ? <span className={`${badgeClass} bg-brand-red-solid`}>{count > 99 ? "99+" : count}</span> : null}
       />
     </Link>
   );
