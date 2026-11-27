@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { ChevronDown, Heart, Menu, Phone, User, X } from "lucide-react";
+import { ChevronDown, Heart, Menu, Moon, Phone, Sun, User, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { toggleTheme, useTheme } from "@/lib/theme/store";
 import type { MenuDepartment } from "./menu-data";
 import { companyNav, legalNav, supportNav } from "./nav-links";
 import { SearchForm } from "./search-form";
@@ -28,6 +29,7 @@ export function MobileMenu({
   // Tapping any link in the menu closes it as the new page opens.
   const close = () => dialogRef.current?.close();
   const row = "flex min-h-12 items-center rounded-lg px-3 font-medium text-ink hover:bg-mist";
+  const theme = useTheme();
 
   return (
     <>
@@ -127,6 +129,14 @@ export function MobileMenu({
                   <Heart className="size-4" aria-hidden="true" /> Wishlist
                 </Link>
               </li>
+              {theme !== null ? (
+                <li>
+                  <button type="button" onClick={toggleTheme} className={`${row} w-full gap-3`}>
+                    {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
+                    {theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                  </button>
+                </li>
+              ) : null}
             </ul>
 
             <p className="mt-4 px-3 pb-1 text-xs font-semibold tracking-[0.12em] text-ink-subtle uppercase">Help and Coral Technologies</p>

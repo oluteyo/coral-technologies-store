@@ -72,8 +72,8 @@ export async function SiteHeader() {
           >
             <WhatsAppIcon className="size-[1.35rem]" />
           </a>
-          <ThemeToggle />
-          {/* On phones the account link is in the menu, to leave room for the logo. */}
+          <ThemeToggle className="max-sm:hidden" />
+          {/* On phones the account link and theme switch are in the menu, to leave room for the logo. */}
           <Link href="/account" aria-label="Your account" className={`${headerIconClass} max-sm:hidden`}>
             <HeaderIconLabel icon={<User className="size-[1.35rem]" aria-hidden="true" />} label="Account" />
           </Link>
