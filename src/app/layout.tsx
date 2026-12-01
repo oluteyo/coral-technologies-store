@@ -38,12 +38,15 @@ export const viewport: Viewport = {
 };
 
 // Sets light/dark before the page paints, so there's no flash of the wrong
-// theme. Order: a saved manual choice, else the device's own setting. Admin
-// pages are left alone — the dashboard keeps its current look either way.
+// theme. The storefront's default shopping experience is light, regardless
+// of the visitor's device setting — dark is available, but only once someone
+// has actually chosen it with the header's theme toggle (remembered after
+// that). Admin pages are left alone — the dashboard keeps its current look
+// either way.
 const themeScript = `(function(){try{
   if (location.pathname.indexOf("/admin") === 0) return;
   var saved = localStorage.getItem("coral-theme");
-  var theme = saved === "light" || saved === "dark" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  var theme = saved === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", theme);
 }catch(e){}})();`;
 
