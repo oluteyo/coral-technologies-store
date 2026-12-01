@@ -25,6 +25,11 @@ export function SeasonalPromotions({ promotions }: { promotions: ActivePromotion
                   </span>
                 ) : null}
                 <span className="flex flex-1 flex-col p-6">
+                  {p.discount ? (
+                    <span className="mb-1.5 inline-flex w-fit items-center rounded-full bg-brand-red/10 px-2.5 py-1 text-xs font-bold tracking-[0.08em] text-brand-red uppercase">
+                      {p.discount}
+                    </span>
+                  ) : null}
                   <span className="font-wider text-xl font-extrabold text-ink">{p.title}</span>
                   {p.message ? <span className="mt-1.5 text-ink-muted">{p.message}</span> : null}
                   {p.linkUrl && p.linkLabel ? (

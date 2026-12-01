@@ -162,7 +162,7 @@ function PromoCard({ promo }: { promo: ActivePromotion }) {
         </span>
       ) : null}
       <span className="flex flex-1 flex-col p-6">
-        <span className="text-xs font-bold tracking-[0.12em] text-brand-red uppercase">Offer</span>
+        <span className="text-xs font-bold tracking-[0.12em] text-brand-red uppercase">{promo.discount ?? "Offer"}</span>
         <span className="mt-2 font-wider text-2xl leading-tight font-extrabold text-ink">{promo.title}</span>
         {promo.message ? <span className="mt-2 text-ink-muted">{promo.message}</span> : null}
         {promo.linkLabel ? (

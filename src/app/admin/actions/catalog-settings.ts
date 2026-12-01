@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { categories, departmentMedia, products, promotions, storeSettings } from "@/lib/db/schema";
+import { categories, departmentMedia, products, promotionProducts, promotions, storeSettings } from "@/lib/db/schema";
 import { slugify } from "@/lib/admin/product-schema";
 import { normalizeKenyanPhone, formatKenyanPhone } from "@/lib/orders/phone";
 import { ActionError, adminAction, optionalText } from "@/server/admin/action";
@@ -247,6 +247,13 @@ export async function savePromotion(input: unknown) {
         imagePublicId: z.string().max(200).default(""),
         /** Only sent when a photo is chosen. */
         imageAlt: optionalText(150).optional(),
+        /** Informational badge only — never changes a product's real price. */
+        discountType: z.enum(["none", "percentage", "fixed_amount"]).default("none"),
+        discountValue: z.coerce.number().int().min(0).max(1_000_000).optional(),
+        /** What the promotion is about: the whole site, one category, or hand-picked products. */
+        scope: z.enum(["site", "category", "products"]).default("site"),
+        categoryId: z.uuid().optional(),
+        productIds: z.array(z.uuid()).default([]),
       })
       .superRefine((v, ctx) => {
         if (v.placement === "hero" && !v.imagePublicId) {
@@ -256,6 +263,18 @@ export async function savePromotion(input: unknown) {
           ctx.addIssue({ code: "custom", path: ["endsAt"], message: "The end date must be after the start date" });
         }
         if (v.linkUrl && !v.linkLabel) ctx.addIssue({ code: "custom", path: ["linkLabel"], message: "Add button text for the link" });
+        if (v.discountType !== "none" && !v.discountValue) {
+          ctx.addIssue({ code: "custom", path: ["discountValue"], message: "Enter a discount amount" });
+        }
+        if (v.discountType === "percentage" && v.discountValue !== undefined && v.discountValue > 100) {
+          ctx.addIssue({ code: "custom", path: ["discountValue"], message: "A percentage discount can't be over 100" });
+        }
+        if (v.scope === "category" && !v.categoryId) {
+          ctx.addIssue({ code: "custom", path: ["categoryId"], message: "Choose a category" });
+        }
+        if (v.scope === "products" && v.productIds.length === 0) {
+          ctx.addIssue({ code: "custom", path: ["productIds"], message: "Pick at least one product" });
+        }
       }),
     input,
     async (v) => {
@@ -276,12 +295,23 @@ export async function savePromotion(input: unknown) {
         endsAt,
         isActive: v.isActive,
         sortOrder: v.sortOrder,
+        discountType: v.discountType === "none" ? null : v.discountType,
+        discountValue: v.discountType === "none" ? null : (v.discountValue ?? null),
+        scope: v.scope,
+        categoryId: v.scope === "category" ? (v.categoryId ?? null) : null,
       };
+      let promotionId = v.id;
       if (v.id) {
         const r = await db.update(promotions).set(values).where(eq(promotions.id, v.id)).returning({ id: promotions.id });
         if (!r.length) throw new ActionError("This promotion no longer exists.");
       } else {
-        await db.insert(promotions).values(values);
+        const r = await db.insert(promotions).values(values).returning({ id: promotions.id });
+        promotionId = r[0].id;
+      }
+      // Keep the hand-picked product list in step with the form (eligibility).
+      await db.delete(promotionProducts).where(eq(promotionProducts.promotionId, promotionId!));
+      if (v.scope === "products" && v.productIds.length) {
+        await db.insert(promotionProducts).values(v.productIds.map((productId) => ({ promotionId: promotionId!, productId })));
       }
       updateTag(CATALOG_TAG);
       refresh();

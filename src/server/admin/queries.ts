@@ -10,6 +10,7 @@ import {
   orders,
   productImages,
   products,
+  promotionProducts,
   promotions,
   departmentMedia,
   users,
@@ -281,8 +282,27 @@ export async function listDepartmentMediaForAdmin() {
 /** Promotions plus the time they were read, to label each as showing, scheduled or ended. */
 export async function listPromotionsForAdmin() {
   await connection();
-  const rows = await getDb().select().from(promotions).orderBy(asc(promotions.sortOrder), desc(promotions.createdAt));
-  return { rows, now: Date.now() };
+  const db = getDb();
+  const [rows, links] = await Promise.all([
+    db.select().from(promotions).orderBy(asc(promotions.sortOrder), desc(promotions.createdAt)),
+    db.select({ promotionId: promotionProducts.promotionId, productId: promotionProducts.productId }).from(promotionProducts),
+  ]);
+  const byPromotion = new Map<string, string[]>();
+  for (const l of links) byPromotion.set(l.promotionId, [...(byPromotion.get(l.promotionId) ?? []), l.productId]);
+  return {
+    rows: rows.map((p) => ({ ...p, productIds: byPromotion.get(p.id) ?? [] })),
+    now: Date.now(),
+  };
+}
+
+/** Lightweight product list for the "selected products" picker on a promotion. */
+export async function listProductsForPicker() {
+  await connection();
+  return getDb()
+    .select({ id: products.id, name: products.name, brand: products.brand, categoryName: categories.name })
+    .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
+    .orderBy(asc(products.brand), asc(products.name));
 }
 
 // -------------------------------------------------------------------- staff

@@ -3,6 +3,8 @@ import {
   categories,
   inventoryMovements,
   productImages,
+  promotionProducts,
+  promotions,
   productSpecifications,
   products,
 } from "./catalog";
@@ -24,6 +26,26 @@ export const productsRelations = relations(products, ({ one, many }) => ({
   images: many(productImages),
   specifications: many(productSpecifications),
   inventoryMovements: many(inventoryMovements),
+  promotionProducts: many(promotionProducts),
+}));
+
+export const promotionsRelations = relations(promotions, ({ one, many }) => ({
+  category: one(categories, {
+    fields: [promotions.categoryId],
+    references: [categories.id],
+  }),
+  promotionProducts: many(promotionProducts),
+}));
+
+export const promotionProductsRelations = relations(promotionProducts, ({ one }) => ({
+  promotion: one(promotions, {
+    fields: [promotionProducts.promotionId],
+    references: [promotions.id],
+  }),
+  product: one(products, {
+    fields: [promotionProducts.productId],
+    references: [products.id],
+  }),
 }));
 
 export const productImagesRelations = relations(productImages, ({ one }) => ({

@@ -9,7 +9,13 @@ import { cloudinaryBaseUrl } from "@/lib/storage/cloudinary";
 import { uploadsConfigured } from "@/lib/storage/cloudinary-admin";
 import { PageTitle, Panel, Skeleton } from "@/components/admin/ui";
 import { requireAdmin } from "@/server/admin/auth";
-import { getSettingsForAdmin, listDepartmentMediaForAdmin, listPromotionsForAdmin } from "@/server/admin/queries";
+import {
+  getSettingsForAdmin,
+  listCategoriesForAdmin,
+  listDepartmentMediaForAdmin,
+  listProductsForPicker,
+  listPromotionsForAdmin,
+} from "@/server/admin/queries";
 
 export const metadata: Metadata = { title: "Website" };
 
@@ -23,7 +29,13 @@ export default function WebsitePage() {
 
 async function Website() {
   await requireAdmin("settings:write");
-  const [settings, promotions, media] = await Promise.all([getSettingsForAdmin(), listPromotionsForAdmin(), listDepartmentMediaForAdmin()]);
+  const [settings, promotions, media, categories, pickerProducts] = await Promise.all([
+    getSettingsForAdmin(),
+    listPromotionsForAdmin(),
+    listDepartmentMediaForAdmin(),
+    listCategoriesForAdmin(),
+    listProductsForPicker(),
+  ]);
   const baseUrl = cloudinaryBaseUrl();
   const uploadsReady = uploadsConfigured();
   return (
@@ -37,7 +49,14 @@ async function Website() {
           {settings ? <HeroEditor hero={settings} baseUrl={baseUrl} uploadsReady={uploadsReady} /> : null}
         </Panel>
         <Panel title="Homepage promotions">
-          <PromotionsEditor promotions={promotions.rows} now={promotions.now} baseUrl={baseUrl} uploadsReady={uploadsReady} />
+          <PromotionsEditor
+            promotions={promotions.rows}
+            now={promotions.now}
+            categories={categories.map((c) => ({ id: c.id, name: c.name }))}
+            products={pickerProducts}
+            baseUrl={baseUrl}
+            uploadsReady={uploadsReady}
+          />
         </Panel>
         <Panel title="Category photos">
           <p className="mb-4 text-sm text-ink-muted">

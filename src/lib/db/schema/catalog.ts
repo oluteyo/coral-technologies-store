@@ -9,6 +9,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -252,12 +253,56 @@ export const promotions = pgTable(
     startsAt: timestamp("starts_at", { withTimezone: true }),
     endsAt: timestamp("ends_at", { withTimezone: true }),
     sortOrder: integer("sort_order").notNull().default(0),
+
+    /**
+     * Informational discount badge shown on the card/banner (e.g. "15% off",
+     * "KES 2,000 off"). This never changes a product's actual price — real
+     * prices only ever come from products.priceKes / compareAtPriceKes — it
+     * only labels a promotion that the admin is running some other way
+     * (in-store, a voucher code, etc).
+     */
+    discountType: text("discount_type"),
+    discountValue: integer("discount_value"),
+
+    /**
+     * What the promotion is about: the whole site, one category, or a
+     * hand-picked set of products (see promotion_products below).
+     */
+    scope: text("scope").notNull().default("site"),
+    categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     ...timestamps,
   },
   (t) => [
     check("promotions_dates_order", sql`${t.startsAt} IS NULL OR ${t.endsAt} IS NULL OR ${t.endsAt} > ${t.startsAt}`),
     check("promotions_internal_link", sql`${t.linkUrl} IS NULL OR ${t.linkUrl} ~ '^/[^/]'`),
     check("promotions_placement_valid", sql`${t.placement} IN ('hero', 'strip')`),
+    check("promotions_scope_valid", sql`${t.scope} IN ('site', 'category', 'products')`),
+    check("promotions_scope_category", sql`${t.scope} <> 'category' OR ${t.categoryId} IS NOT NULL`),
+    check("promotions_discount_type_valid", sql`${t.discountType} IS NULL OR ${t.discountType} IN ('percentage', 'fixed_amount')`),
+    check("promotions_discount_paired", sql`(${t.discountType} IS NULL) = (${t.discountValue} IS NULL)`),
+    check("promotions_discount_value_positive", sql`${t.discountValue} IS NULL OR ${t.discountValue} > 0`),
+    check("promotions_discount_percentage_range", sql`${t.discountType} <> 'percentage' OR ${t.discountValue} <= 100`),
+  ],
+);
+
+/**
+ * Which products a "products"-scoped promotion applies to (eligibility).
+ * Purely a record of which products the promotion is about — it never
+ * changes stock or price, and a product can be in more than one promotion.
+ */
+export const promotionProducts = pgTable(
+  "promotion_products",
+  {
+    promotionId: uuid("promotion_id")
+      .notNull()
+      .references(() => promotions.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.promotionId, t.productId] }),
+    index("promotion_products_product_idx").on(t.productId),
   ],
 );
 

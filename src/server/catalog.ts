@@ -814,6 +814,8 @@ export type ActivePromotion = {
   linkLabel: string | null;
   placement: "hero" | "strip";
   image: ImageRef | null;
+  /** Plain-language discount label, e.g. "15% off" — informational only, never a real price change. */
+  discount: string | null;
 };
 
 /** Promotions switched on and within their dates (checked by the database clock). */
@@ -832,6 +834,8 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
         placement: promotions.placement,
         imagePublicId: promotions.imagePublicId,
         imageAlt: promotions.imageAlt,
+        discountType: promotions.discountType,
+        discountValue: promotions.discountValue,
       })
       .from(promotions)
       .where(
@@ -843,11 +847,12 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
       )
       .orderBy(asc(promotions.sortOrder))
       .limit(8);
-    return rows.map(({ imagePublicId, imageAlt, placement, ...p }) => ({
+    return rows.map(({ imagePublicId, imageAlt, placement, discountType, discountValue, ...p }) => ({
       ...p,
       placement: placement === "hero" ? "hero" : "strip",
       // Shown with object-cover, so the stored size is only nominal.
       image: imagePublicId ? toImageRef({ cloudinaryPublicId: imagePublicId, alt: imageAlt || p.title, width: 1600, height: 1000 }) : null,
+      discount: discountType && discountValue ? (discountType === "percentage" ? `${discountValue}% off` : `KES ${discountValue.toLocaleString()} off`) : null,
     }));
   } catch {
     return [];
