@@ -13,12 +13,15 @@ import type { DepartmentSummary } from "@/server/catalog";
  * product from it. Four across on large screens; a sideways row on phones.
  */
 export function DepartmentTiles({ summaries, media }: { summaries: DepartmentSummary[]; media: Record<string, ImageRef> }) {
+  const listedDepartments = departments.filter((department) => summaries.find((summary) => summary.slug === department.slug)?.count);
+  if (listedDepartments.length === 0) return null;
+
   return (
     <section aria-labelledby="departments-heading" className="pt-12 sm:pt-16">
       <Container>
         <SectionHeading id="departments-heading" title="Shop by category" link={{ href: "/shop", label: "All products" }} />
         <ul className="rail -mx-4 mt-5 auto-cols-[40%] gap-3 px-4 xs:auto-cols-[31%] sm:mx-0 sm:grid-flow-row sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-0">
-          {departments.map((d) => {
+          {listedDepartments.map((d) => {
             const s = summaries.find((x) => x.slug === d.slug);
             const photo = media[d.slug];
             const product = s?.image;
@@ -26,7 +29,7 @@ export function DepartmentTiles({ summaries, media }: { summaries: DepartmentSum
             return (
               <li key={d.slug}>
                 <Link prefetch href={departmentHref(d.slug)} className="group block">
-                  <span className="relative block aspect-[5/4] overflow-hidden rounded-lg bg-tile transition-colors group-hover:bg-tile-hover">
+                  <span className="relative block aspect-[5/4] overflow-hidden rounded-2xl border border-line bg-tile transition-colors group-hover:bg-tile-hover">
                     {photo ? (
                       <ProductImage baseUrl={photo.baseUrl} publicId={photo.publicId} alt="" sizes="(min-width: 640px) 25vw, 40vw" className="!object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                     ) : product ? (
