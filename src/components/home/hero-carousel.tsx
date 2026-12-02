@@ -92,12 +92,12 @@ export function SlideActions({ primary, secondary, light }: { primary?: { href: 
   return (
     <div className="mt-7 flex flex-wrap gap-3">
       {primary ? (
-        <Link prefetch href={primary.href} className={`inline-flex h-12 items-center rounded-full px-6 font-semibold ${light ? "bg-white text-ink-fixed hover:bg-tile-hover" : "bg-ink-fixed text-white hover:bg-brand-navy"}`}>
+        <Link prefetch href={primary.href} className={`inline-flex h-12 items-center rounded-xl px-6 font-semibold ${light ? "bg-brand-red-solid text-white hover:bg-brand-red" : "bg-ink-fixed text-white hover:bg-brand-navy"}`}>
           {primary.label}
         </Link>
       ) : null}
       {secondary ? (
-        <Link prefetch href={secondary.href} className={`inline-flex h-12 items-center rounded-full border px-6 font-semibold ${light ? "border-white/60 text-white hover:bg-white/10" : "border-ink-fixed text-ink-fixed hover:bg-tile-hover"}`}>
+        <Link prefetch href={secondary.href} className={`inline-flex h-12 items-center rounded-xl border px-6 font-semibold ${light ? "border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white" : "border-ink-fixed text-ink-fixed hover:bg-tile-hover"}`}>
           {secondary.label}
         </Link>
       ) : null}
