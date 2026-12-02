@@ -29,6 +29,7 @@
   --color-tile-hover: #e6ebe4;
   --color-brand-blue-solid: #276ef1;
   --color-brand-red-solid: #ff4d43;
+  --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --breakpoint-xs: 26rem;
   --shadow-card: 0 10px 30px -22px rgb(16 42 67 / 0.32);
