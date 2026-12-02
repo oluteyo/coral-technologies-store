@@ -53,13 +53,13 @@ export function CartView() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
-      <ul className="divide-y divide-line rounded-lg border border-line bg-surface" aria-label="Items in your cart">
+      <ul className="divide-y divide-line rounded-2xl border border-line/80 bg-surface/80 shadow-card backdrop-blur" aria-label="Items in your cart">
         {view.rows.map((row) => (
           <CartItem key={row.line.productId} row={row} />
         ))}
       </ul>
 
-      <aside className="rounded-lg bg-mist p-5 lg:sticky lg:top-44">
+      <aside className="rounded-2xl border border-line/80 bg-paper/80 p-5 shadow-card backdrop-blur lg:sticky lg:top-44">
         <h2 className="font-wide text-lg font-bold text-ink">Summary</h2>
         <dl className="tabular mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
@@ -91,12 +91,12 @@ export function CartView() {
         {view.hasIssues || view.itemCount === 0 ? (
           <span
             aria-disabled="true"
-            className={buttonClasses("dark", "lg", "mt-5 w-full cursor-not-allowed opacity-50")}
+            className={buttonClasses("primary", "lg", "mt-5 w-full cursor-not-allowed opacity-50")}
           >
             Proceed to checkout
           </span>
         ) : (
-          <Link href="/checkout" className={buttonClasses("dark", "lg", "mt-5 w-full")}>
+          <Link href="/checkout" className={buttonClasses("primary", "lg", "mt-5 w-full")}>
             Proceed to checkout
           </Link>
         )}
@@ -116,7 +116,7 @@ function CartItem({ row }: { row: CartRow }) {
     <li className={`flex gap-3 p-3 sm:gap-4 sm:p-4 ${issue ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}>
       <Link
         href={`/product/${line.slug}`}
-        className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-line bg-mist sm:size-24"
+        className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-line bg-tile sm:size-24"
         tabIndex={-1}
         aria-hidden="true"
       >
