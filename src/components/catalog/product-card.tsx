@@ -37,12 +37,12 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           sizes="(min-width: 1280px) 290px, (min-width: 768px) 33vw, 50vw"
           priority={priority}
           kind={product.category.kind}
-          className="p-5 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:p-7"
+          className="p-5 mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:p-7"
         />
         <div className="absolute top-2.5 left-2.5 flex max-w-[calc(100%-3.5rem)] flex-col items-start gap-1">
           {discount ? <span className="rounded-full bg-brand-red-solid px-2 py-0.5 text-[0.7rem] font-bold text-white">−{discount}%</span> : null}
           {product.isSample ? (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.7rem] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">Sample listing</span>
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.7rem] font-semibold text-amber-900 dark:bg-amber-900/80 dark:text-amber-100">Sample listing</span>
           ) : null}
         </div>
         {/* Above the card-wide link (z-10), so they act instead of opening the product. */}
