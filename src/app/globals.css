@@ -1,122 +1,79 @@
 @import "tailwindcss";
 
-/*
- * Coral Technologies design tokens.
- *
- * Colour roles (keep them consistent so colour carries meaning):
- *   navy  – structure: header band, headings, footer
- *   blue  – actions: primary buttons, links, focus
- *   red   – deals only: discounts, price drops, "offer" badges
- *   mist  – quiet section backgrounds
- */
 @theme {
-  --color-brand-navy: #0a1f4d;
-  --color-brand-navy-deep: #06142f;
-  --color-brand-blue: #06389b;
-  --color-brand-blue-hover: #0a2f7a;
-  --color-brand-blue-soft: #e6edfa;
-  --color-brand-red: #bd0908;
-  --color-brand-red-soft: #fdecec;
-  --color-surface: #ffffff;
-  /* Neutral greys carry the layout (tiles, photo wells, bands); brand colours are for actions. */
-  --color-mist: #f2f2f3;
-  --color-paper: #f5f5f6;
-  --color-fog: #e9e9ec;
-  /* Tile backgrounds: all neutral, so product photos stay the focus. */
-  --color-tint-blue: #f2f2f3;
-  --color-tint-red: #f2f2f3;
-  --color-tint-sand: #f2f2f3;
-  --color-tint-sage: #f2f2f3;
-  --color-tint-lilac: #f2f2f3;
-  --color-tint-sky: #f2f2f3;
-  --color-ink: #111318;
-  --color-ink-muted: #4b5160;
-  --color-ink-subtle: #6b7080;
-  --color-line: #e3e4e8;
-  --color-whatsapp: #128c4a;
-  --color-whatsapp-hover: #0e7a3f;
-
-  /*
-   * Fixed, theme-independent colours. Unlike every token above, these never
-   * change under [data-theme="dark"]. Use them for things that are their own
-   * colour regardless of page theme: product-photo wells (the mix-blend
-   * "multiply" trick only works on a light backdrop), the "always dark with
-   * white text" chip/button/scrim style used for selected filters, banners
-   * and overlays, and solid brand-coloured buttons/badges (bg-brand-blue /
-   * bg-brand-red paired with white text) — dark mode lightens brand-blue and
-   * brand-red themselves so they stay readable as plain text, which would
-   * leave white text on top of them too pale to read.
-   */
-  --color-ink-fixed: #111318;
-  --color-tile: #f2f2f3;
-  --color-tile-hover: #e9e9ec;
-  --color-brand-blue-solid: #06389b;
-  --color-brand-red-solid: #bd0908;
-
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-
+  --color-brand-navy: #102a43;
+  --color-brand-navy-deep: #0f2433;
+  --color-brand-blue: #276ef1;
+  --color-brand-blue-hover: #1557cf;
+  --color-brand-blue-soft: #eaf1ff;
+  --color-brand-red: #ff4d43;
+  --color-brand-red-soft: #fff0ed;
+  --color-surface: #fcfcfa;
+  --color-mist: #f4f5f0;
+  --color-paper: #eef5ee;
+  --color-fog: #e6e9e5;
+  --color-tint-blue: #eaf1ff;
+  --color-tint-red: #fff0ed;
+  --color-tint-sand: #fff7d8;
+  --color-tint-sage: #e9f7ed;
+  --color-tint-lilac: #f2edff;
+  --color-tint-sky: #eaf8ff;
+  --color-ink: #102a43;
+  --color-ink-muted: #52616f;
+  --color-ink-subtle: #718096;
+  --color-line: #dce2dd;
+  --color-whatsapp: #168b57;
+  --color-whatsapp-hover: #0f7045;
+  --color-ink-fixed: #102a43;
+  --color-tile: #f1f3ef;
+  --color-tile-hover: #e6ebe4;
+  --color-brand-blue-solid: #276ef1;
+  --color-brand-red-solid: #ff4d43;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --breakpoint-xs: 26rem;
-
-  --shadow-card: 0 1px 2px rgb(6 20 47 / 0.05);
-  --shadow-lift: 0 12px 32px -14px rgb(6 20 47 / 0.28);
-  --shadow-menu: 0 24px 48px -20px rgb(6 20 47 / 0.35);
+  --shadow-card: 0 10px 30px -22px rgb(16 42 67 / 0.32);
+  --shadow-lift: 0 22px 48px -24px rgb(16 42 67 / 0.34);
+  --shadow-menu: 0 28px 60px -26px rgb(16 42 67 / 0.38);
 }
 
-/* Lets `dark:` utilities key off [data-theme="dark"] on <html> instead of OS preference. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/*
- * Dark theme. The inline script in the root layout sets data-theme to "dark"
- * or "light" on <html> before first paint: "dark" when the visitor's device
- * prefers it and they haven't chosen otherwise, or whatever they picked with
- * the header's theme toggle. Admin pages never get this attribute, so the
- * dashboard is unaffected either way.
- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-surface: #1c1e22;
-  --color-mist: #26282d;
-  --color-paper: #222429;
-  --color-fog: #2f323a;
-  --color-tint-blue: #26282d;
-  --color-tint-red: #26282d;
-  --color-tint-sand: #26282d;
-  --color-tint-sage: #26282d;
-  --color-tint-lilac: #26282d;
-  --color-tint-sky: #26282d;
-  --color-ink: #f3f4f6;
-  --color-ink-muted: #b9bdc6;
-  --color-ink-subtle: #999ea9;
-  --color-line: #3c3f47;
-  /*
-   * Lighter than their light-mode values, so brand-blue/brand-red stay
-   * legible used directly as text on a dark page (links, prices, badges).
-   * Solid buttons and badges use bg-brand-blue-solid / bg-brand-red-solid
-   * instead, which keep the original, richer colour behind white text.
-   */
-  --color-brand-blue: #5f93f2;
-  --color-brand-red: #ff6b66;
-  --color-brand-blue-soft: #182544;
-  --color-brand-red-soft: #3a1616;
+  --color-surface: #1d2a2e;
+  --color-mist: #24353a;
+  --color-paper: #2a3d3c;
+  --color-fog: #31464a;
+  --color-tint-blue: #243a50;
+  --color-tint-red: #4b2f32;
+  --color-tint-sand: #4a4125;
+  --color-tint-sage: #29443b;
+  --color-tint-lilac: #37304a;
+  --color-tint-sky: #263f4a;
+  --color-ink: #f3f8f6;
+  --color-ink-muted: #c1ceca;
+  --color-ink-subtle: #9eafaa;
+  --color-line: #40565a;
+  --color-brand-blue: #8ab4ff;
+  --color-brand-red: #ff8279;
+  --color-brand-blue-soft: #243b58;
+  --color-brand-red-soft: #4c3032;
+  --color-tile: #2a3a3e;
+  --color-tile-hover: #34484b;
+  --color-brand-blue-solid: #3c7df0;
+  --color-brand-red-solid: #fa6258;
 }
 
-/*
- * Headings: compact, heavy and tightly tracked (the storefront look);
- * the wide setting is kept for the logo wordmark only.
- */
 @utility font-wide {
-  font-stretch: 100%;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 @utility font-wider {
-  font-stretch: 100%;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
 }
 
 @utility font-logo {
-  font-stretch: 125%;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.035em;
 }
 
 html {
@@ -127,51 +84,55 @@ html {
 
 body {
   overflow-x: clip;
-  background: var(--color-surface);
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 12% -10%, rgb(255 230 224 / 0.7), transparent 28rem),
+    radial-gradient(circle at 90% 8%, rgb(225 247 235 / 0.85), transparent 30rem),
+    var(--color-surface);
   color: var(--color-ink);
-  font-feature-settings: "tnum" 0;
+  font-feature-settings: "kern" 1, "liga" 1, "tnum" 0;
+  font-synthesis: none;
 }
 
-/* Prices and specs line up when set in tabular figures. */
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 10% -12%, rgb(87 124 112 / 0.22), transparent 30rem),
+    radial-gradient(circle at 92% 2%, rgb(110 87 75 / 0.2), transparent 27rem),
+    var(--color-surface);
+}
+
+.glass-panel {
+  border: 1px solid color-mix(in srgb, var(--color-line) 88%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brand-blue);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-brand-red);
+  outline-offset: 3px;
 }
 
-/*
- * Smooth page changes
- * --------------------------------------------------------------------------
- * Pages are prefetched with their content (Link prefetch), so most page
- * changes swap straight to the finished page. If loading does take a moment,
- * placeholders appear only after 0.3 s, so quick changes don't flash grey boxes.
- */
 .skeleton-delayed {
   animation: skeleton-in 200ms ease-out 300ms both;
 }
 @keyframes skeleton-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* Horizontal product rails: snap to cards, hide the scrollbar. */
 @utility rail {
   display: grid;
   grid-auto-flow: column;
@@ -179,57 +140,26 @@ body {
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  & > * {
-    scroll-snap-align: start;
-  }
+  &::-webkit-scrollbar { display: none; }
+  & > * { scroll-snap-align: start; }
 }
 
-/* Mega menu panel: a short fade and drop, none when motion is reduced. */
 @keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
 }
-.menu-in {
-  animation: menu-in 160ms ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .menu-in {
-    animation: none;
-  }
-}
+.menu-in { animation: menu-in 160ms ease-out both; }
 
-/* Mobile menu drawer: slides in from the left. */
 dialog.drawer[open] {
   animation: drawer-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-dialog.drawer[open]::backdrop {
-  animation: fade-in 220ms ease-out both;
-}
+dialog.drawer[open]::backdrop { animation: fade-in 220ms ease-out both; }
 @keyframes drawer-in {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: none;
-  }
+  from { transform: translateX(-100%); }
+  to { transform: none; }
 }
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
+@keyframes fade-in { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  dialog.drawer[open],
-  dialog.drawer[open]::backdrop {
-    animation: none;
-  }
+  .menu-in, dialog.drawer[open], dialog.drawer[open]::backdrop { animation: none; }
 }
