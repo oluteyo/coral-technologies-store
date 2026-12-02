@@ -19,7 +19,6 @@ type Props = {
   compact?: boolean;
 };
 
-
 /**
  * Shown when a product has no photo yet, or its photo can't be loaded.
  * It's clearly a placeholder (never a stand-in product photo), drawn in the
@@ -74,8 +73,8 @@ export function ProductImage({ baseUrl, publicId, alt, sizes, priority, classNam
         priority={priority}
         onLoad={() => setState("loaded")}
         onError={() => setState("error")}
-        // Always visible (even before the page's script runs); the shimmer sits behind it.
-        className={`object-contain ${className}`}
+        // The stable hook lets dark mode preserve true product colours.
+        className={`product-image object-contain ${className}`}
       />
     </>
   );
