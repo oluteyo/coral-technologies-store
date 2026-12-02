@@ -106,13 +106,13 @@ function SlideFrame({
 }) {
   const Title = heading ? "h1" : "h2";
   return (
-    <div className="relative isolate flex min-h-[26rem] items-center overflow-hidden rounded-lg bg-ink-fixed sm:min-h-[30rem]">
+    <div className="relative isolate flex min-h-[21rem] items-center overflow-hidden rounded-2xl bg-paper sm:min-h-[25rem]">
       {media ? <div className="absolute inset-0">{media}</div> : null}
       {/* A single left-to-right scrim keeps the headline readable over any photo without boxing it off as a separate panel. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink-fixed/85 via-ink-fixed/45 to-transparent sm:from-ink-fixed/80 sm:via-ink-fixed/25" />
-      <div className="relative px-6 py-10 sm:px-12 sm:py-14 lg:px-16">
-        <Title className="font-wider max-w-xl text-[2.1rem] leading-[1.05] font-extrabold text-balance text-white sm:text-5xl lg:text-[3.2rem]">{title}</Title>
-        {text ? <p className="mt-4 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">{text}</p> : null}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-surface via-surface/92 to-surface/10 sm:from-surface sm:via-surface/78 sm:to-transparent" />
+      <div className="relative max-w-xl px-6 py-10 sm:px-12 sm:py-14 lg:px-16">
+        <Title className="font-wider max-w-xl text-[2.1rem] leading-[1.02] font-extrabold text-balance text-ink sm:text-5xl lg:text-[3.2rem]">{title}</Title>
+        {text ? <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg">{text}</p> : null}
         {actions}
       </div>
     </div>
