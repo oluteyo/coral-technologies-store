@@ -13,8 +13,8 @@ export function PageHeader({
   crumbs?: { href: string; label: string }[];
 }) {
   return (
-    <div className="border-b border-line bg-mist">
-      <Container className="py-8 sm:py-12">
+    <div className="border-b border-line/80 bg-mist/70 backdrop-blur">
+      <Container className="py-7 sm:py-10">
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-subtle">
             <li>
@@ -32,7 +32,7 @@ export function PageHeader({
             ))}
           </ol>
         </nav>
-        <h1 className="mt-3 font-wider text-3xl font-extrabold text-ink sm:text-4xl">
+        <h1 className="mt-3 font-wider text-3xl font-extrabold tracking-[-0.04em] text-ink sm:text-4xl">
           {title}
         </h1>
         {description ? (
