@@ -4,6 +4,7 @@ import { cardSpecs } from "@/lib/catalog/card-specs";
 import { availabilityLabels, availabilityOf, conditionLabel, discountPercent, formatKes } from "@/lib/catalog/format";
 import type { ProductCardData } from "@/server/catalog";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
+import { CardAddToCart } from "./card-add-to-cart";
 import { ProductImage } from "./product-image";
 import { QuickView } from "./quick-view";
 import { Rail } from "./rail";
@@ -27,8 +28,8 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const saving = discount && product.compareAtPriceKes ? product.compareAtPriceKes - product.priceKes : 0;
 
   return (
-    <article className="group relative flex h-full flex-col">
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-tile">
+    <article className="group relative flex h-full flex-col rounded-2xl border border-line bg-surface p-3 shadow-card transition-shadow hover:shadow-lift">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-tile">
         <ProductImage
           baseUrl={product.image?.baseUrl}
           publicId={product.image?.publicId}
@@ -119,6 +120,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
             />
             {availabilityLabels[availability]}
           </p>
+          <CardAddToCart productId={product.id} slug={product.slug} productName={product.name} stock={product.stockQuantity} />
         </div>
       </div>
     </article>
@@ -142,7 +144,7 @@ export function ProductRail({ products, label }: { products: ProductCardData[]; 
   return (
     <Rail
       label={label}
-      className="-mx-4 auto-cols-[minmax(10.5rem,46%)] gap-3 px-4 pb-2 sm:gap-5 sm:mx-0 sm:auto-cols-[minmax(13rem,31%)] sm:gap-4 sm:px-0 lg:auto-cols-[calc((100%-3*1rem)/4)] xl:auto-cols-[calc((100%-4*1rem)/5)]"
+      className="-mx-4 auto-cols-[minmax(10.5rem,46%)] gap-3 px-4 pb-2 sm:gap-5 sm:mx-0 sm:auto-cols-[minmax(13rem,31%)] sm:gap-4 sm:px-0 lg:auto-cols-[calc((100%-3*1rem)/4)] xl:auto-cols-[calc((100%-3*1rem)/4)]"
     >
       {products.map((p) => (
         <li key={p.id} className="min-w-0 py-1">
