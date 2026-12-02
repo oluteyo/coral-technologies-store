@@ -627,7 +627,7 @@ export async function getHomepageRows(): Promise<HomepageRows> {
       base()
         .where(and(...visibleConditions(), gt(products.stockQuantity, 0)))
         .orderBy(desc(products.createdAt), asc(products.id))
-        .limit(12),
+        .limit(36),
       base()
         .where(and(...visibleConditions(), gt(products.stockQuantity, 0), sql`${products.compareAtPriceKes} > ${products.priceKes}`))
         .orderBy(sql`(${products.compareAtPriceKes} - ${products.priceKes})::float / ${products.compareAtPriceKes} DESC`, asc(products.id))
