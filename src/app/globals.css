@@ -121,10 +121,12 @@
 
 html {
   color-scheme: light;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
+  overflow-x: clip;
   background: var(--color-surface);
   color: var(--color-ink);
   font-feature-settings: "tnum" 0;
