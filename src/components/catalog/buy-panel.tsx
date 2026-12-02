@@ -78,7 +78,7 @@ export function BuyPanel({
 
   return (
     <>
-    <div ref={panel} className="rounded-lg bg-mist p-4 sm:p-5">
+    <div ref={panel} className="rounded-2xl border border-line/80 bg-paper/80 p-4 shadow-card backdrop-blur sm:p-5">
       {!soldOut && canAdd > 0 ? (
         <div className="flex items-center justify-between gap-4">
           <span id="qty-label" className="text-sm font-medium text-ink">
@@ -115,7 +115,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue-solid font-semibold text-white transition-colors hover:bg-brand-navy"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-red-solid font-semibold text-white transition-colors hover:bg-brand-red"
           >
             <ShoppingBag className="size-5" aria-hidden="true" />
             Add to cart
@@ -173,7 +173,7 @@ export function BuyPanel({
           <button
             type="button"
             onClick={addToCart}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-blue-solid px-4 text-sm font-semibold text-white hover:bg-brand-navy"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-red-solid px-4 text-sm font-semibold text-white hover:bg-brand-red"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             {added ? "Add another" : "Add to cart"}
