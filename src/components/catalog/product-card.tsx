@@ -28,8 +28,8 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const saving = discount && product.compareAtPriceKes ? product.compareAtPriceKes - product.priceKes : 0;
 
   return (
-    <article className="group relative flex h-full flex-col rounded-2xl border border-line bg-surface p-3 shadow-card transition-shadow hover:shadow-lift">
-      <div className="relative aspect-square overflow-hidden rounded-xl bg-tile">
+    <article className="group relative flex h-full flex-col rounded-[1.25rem] border border-line/80 bg-surface/80 p-3 shadow-card backdrop-blur transition-all hover:-translate-y-0.5 hover:shadow-lift">
+      <div className="relative aspect-square overflow-hidden rounded-[1rem] bg-tile">
         <ProductImage
           baseUrl={product.image?.baseUrl}
           publicId={product.image?.publicId}
@@ -40,9 +40,9 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           className="p-5 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:p-7"
         />
         <div className="absolute top-2.5 left-2.5 flex max-w-[calc(100%-3.5rem)] flex-col items-start gap-1">
-          {discount ? <span className="rounded bg-brand-red-solid px-1.5 py-0.5 text-[0.7rem] font-bold text-white">−{discount}%</span> : null}
+          {discount ? <span className="rounded-full bg-brand-red-solid px-2 py-0.5 text-[0.7rem] font-bold text-white">−{discount}%</span> : null}
           {product.isSample ? (
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.7rem] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">Sample listing</span>
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.7rem] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">Sample listing</span>
           ) : null}
         </div>
         {/* Above the card-wide link (z-10), so they act instead of opening the product. */}
@@ -103,7 +103,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         ) : null}
 
         <div className="mt-auto pt-2.5">
-          <p className="tabular text-base font-extrabold text-ink sm:text-lg">{formatKes(product.priceKes)}</p>
+          <p className="tabular text-lg font-extrabold tracking-[-0.02em] text-ink sm:text-xl">{formatKes(product.priceKes)}</p>
           {saving && product.compareAtPriceKes ? (
             <p className="tabular text-xs text-ink-subtle">
               <s>{formatKes(product.compareAtPriceKes)}</s> <span className="font-semibold text-brand-red">Save {formatKes(saving)}</span>
