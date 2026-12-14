@@ -16,7 +16,7 @@ export function DepartmentTiles({ summaries, media }: { summaries: DepartmentSum
   return (
     <section aria-labelledby="departments-heading" className="pt-12 sm:pt-16">
       <Container>
-        <SectionHeading id="departments-heading" title="Shop by category" link={{ href: "/shop", label: "All products" }} />
+        <SectionHeading id="departments-heading" title="Shop by Category" link={{ href: "/shop", label: "View All Categories" }} />
         <ul className="rail -mx-4 mt-5 auto-cols-[40%] gap-3 px-4 xs:auto-cols-[31%] sm:mx-0 sm:grid-flow-row sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-0">
           {departments.map((d) => {
             const s = summaries.find((x) => x.slug === d.slug);

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ProductImage } from "@/components/catalog/product-image";
+import { kindIcons } from "@/components/catalog/kind-icons";
 import type { MenuDepartment } from "./menu-data";
 
 /**
@@ -93,17 +94,19 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
         </li>
         {departments.map((d) => {
           const expanded = open === d.slug;
+          const Icon = kindIcons[d.kind];
           return (
             <li key={d.slug} className="flex shrink-0 items-center" onMouseEnter={() => openSoon(d.slug)}>
               <Link
                 prefetch
                 href={d.href}
                 aria-current={pathname === d.href ? "page" : undefined}
-                className={`${chip(isActive(d.href))} lg:rounded-none lg:border-b-2 lg:bg-transparent lg:px-2 lg:py-3.5 xl:px-3 ${
+                className={`${chip(isActive(d.href))} lg:gap-1.5 lg:rounded-none lg:border-b-2 lg:bg-transparent lg:px-2 lg:py-3.5 xl:px-3 ${
                   isActive(d.href) || expanded ? "lg:border-ink" : "lg:border-transparent"
                 }`}
               >
                 <span className="lg:hidden">{d.short}</span>
+                <Icon className="hidden size-4 text-brand-navy lg:inline-block" aria-hidden="true" />
                 <span className="hidden lg:inline">{d.slug === "all-in-one" ? "All-in-One" : d.name}</span>
               </Link>
               <button
@@ -206,6 +209,6 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
 }
 
 const chip = (active: boolean) =>
-  `block rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+  `inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
     active ? "bg-ink-fixed text-white lg:bg-transparent lg:text-ink" : "text-ink hover:bg-mist lg:hover:bg-transparent lg:hover:underline"
   }`;

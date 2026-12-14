@@ -145,7 +145,7 @@ export async function CatalogListing({
 
         <div className="mt-6">
           {items.length ? (
-            <ProductGrid products={items} />
+            <ProductGrid products={items} whatsappNumber={settings.whatsappNumber} />
           ) : (
             <CatalogueEmpty
               whatsappNumber={settings.whatsappNumber}

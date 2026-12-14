@@ -4,6 +4,7 @@ import { cardSpecs } from "@/lib/catalog/card-specs";
 import { availabilityLabels, availabilityOf, conditionLabel, discountPercent, formatKes } from "@/lib/catalog/format";
 import type { ProductCardData } from "@/server/catalog";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
+import { CardActions } from "./card-actions";
 import { ProductImage } from "./product-image";
 import { QuickView } from "./quick-view";
 import { Rail } from "./rail";
@@ -17,7 +18,7 @@ import { Rail } from "./rail";
  * The whole card opens the product page; the heart saves it to the
  * wishlist without opening it.
  */
-export function ProductCard({ product, priority = false }: { product: ProductCardData; priority?: boolean }) {
+export function ProductCard({ product, priority = false, whatsappNumber }: { product: ProductCardData; priority?: boolean; whatsappNumber?: string }) {
   const availability = availabilityOf(product.stockQuantity);
   const discount = discountPercent(product.priceKes, product.compareAtPriceKes);
   const specs = cardSpecs(product);
@@ -120,17 +121,27 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
             {availabilityLabels[availability]}
           </p>
         </div>
+
+        <CardActions
+          productId={product.id}
+          slug={product.slug}
+          name={product.name}
+          priceKes={product.priceKes}
+          stockQuantity={product.stockQuantity}
+          href={href}
+          whatsappNumber={whatsappNumber}
+        />
       </div>
     </article>
   );
 }
 
-export function ProductGrid({ products }: { products: ProductCardData[] }) {
+export function ProductGrid({ products, whatsappNumber }: { products: ProductCardData[]; whatsappNumber?: string }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
       {products.map((p, i) => (
         <li key={p.id}>
-          <ProductCard product={p} priority={i < 4} />
+          <ProductCard product={p} priority={i < 4} whatsappNumber={whatsappNumber} />
         </li>
       ))}
     </ul>
@@ -138,7 +149,7 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
 }
 
 /** A sideways-scrolling row of cards (homepage, related products). */
-export function ProductRail({ products, label }: { products: ProductCardData[]; label: string }) {
+export function ProductRail({ products, label, whatsappNumber }: { products: ProductCardData[]; label: string; whatsappNumber?: string }) {
   return (
     <Rail
       label={label}
@@ -146,7 +157,7 @@ export function ProductRail({ products, label }: { products: ProductCardData[]; 
     >
       {products.map((p) => (
         <li key={p.id} className="min-w-0 py-1">
-          <ProductCard product={p} />
+          <ProductCard product={p} whatsappNumber={whatsappNumber} />
         </li>
       ))}
     </Rail>

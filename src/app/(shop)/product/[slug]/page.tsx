@@ -349,7 +349,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               You may also like
             </h2>
             <div className="mt-6">
-              <ProductRail products={related} label="Related products" />
+              <ProductRail products={related} label="Related products" whatsappNumber={settings.whatsappNumber} />
             </div>
           </section>
         ) : null}

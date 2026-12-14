@@ -24,10 +24,13 @@ export function Hero({
   settings,
   summaries,
   promotions,
+  laptopShowcase = [],
 }: {
   settings: StoreSettings;
   summaries: DepartmentSummary[];
   promotions: ActivePromotion[];
+  /** Up to 3 real laptop products for the banner's right-side photo group. */
+  laptopShowcase?: { image: { baseUrl?: string; publicId?: string; alt?: string } | null; name: string }[];
 }) {
   const { hero } = settings;
   const base = cloudinaryBaseUrl();
@@ -40,28 +43,16 @@ export function Hero({
   const slides: Slide[] = [
     {
       id: "main",
-      content: (
+      content: hero.imagePublicId && base ? (
         <SlideFrame
           title={hero.title}
           text={hero.text}
           actions={<SlideActions primary={hero.primary} secondary={hero.secondary} light />}
-          media={
-            hero.imagePublicId && base ? (
-              <BannerImage base={base} publicId={hero.imagePublicId} alt={hero.imageAlt} priority />
-            ) : fallbackProduct ? (
-              <ProductImage
-                baseUrl={fallbackProduct.image?.baseUrl}
-                publicId={fallbackProduct.image?.publicId}
-                alt={fallbackProduct.image?.alt ?? fallbackProduct.name}
-                sizes="100vw"
-                priority
-                kind={fallbackProduct.category.kind}
-                className="object-contain object-right p-8 sm:p-12"
-              />
-            ) : null
-          }
+          media={<BannerImage base={base} publicId={hero.imagePublicId} alt={hero.imageAlt} priority />}
           heading
         />
+      ) : (
+        <LightBanner hero={hero} showcase={laptopShowcase.length ? laptopShowcase : fallbackProduct ? [fallbackProduct] : []} />
       ),
     },
     ...promotions
@@ -88,6 +79,82 @@ export function Hero({
         {strip ? <PromoStrip promo={strip} /> : null}
       </Container>
     </section>
+  );
+}
+
+/**
+ * The approved mockup's main banner: a light blue-grey panel, a red/navy
+ * diagonal accent, bold heading and a red "Shop Laptops" button on the
+ * left, with up to 3 real laptop product photos on the right. Used when
+ * no banner photo has been set in Admin → Website (hero.imagePublicId);
+ * once one is set, that photo-behind-scrim banner (SlideFrame) is used
+ * instead, so this never overrides what the shop owner configured.
+ */
+function LightBanner({
+  hero,
+  showcase,
+}: {
+  hero: StoreSettings["hero"];
+  showcase: { image: { baseUrl?: string; publicId?: string; alt?: string } | null; name: string }[];
+}) {
+  return (
+    <div className="relative isolate flex min-h-[20rem] items-center overflow-hidden rounded-lg bg-brand-blue-soft sm:min-h-[22rem] lg:min-h-[24rem]">
+      {/* Diagonal red/navy accent, decorative only. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 hidden w-2/5 bg-brand-navy sm:block"
+        style={{ clipPath: "polygon(38% 0, 100% 0, 100% 100%, 8% 100%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 hidden w-2/5 bg-brand-red sm:block"
+        style={{ clipPath: "polygon(46% 0, 54% 0, 24% 100%, 16% 100%)" }}
+      />
+
+      <div className="relative px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-brand-red uppercase">
+          <span className="h-0.5 w-5 bg-brand-red" aria-hidden="true" />
+          Power. Productivity. Value.
+        </p>
+        <h1 className="font-wider mt-3 max-w-md text-[2rem] leading-[1.08] font-extrabold text-balance text-brand-navy sm:text-[2.6rem] lg:text-[2.9rem]">
+          {hero.title}
+        </h1>
+        {hero.text ? <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-muted sm:text-base">{hero.text}</p> : null}
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          {hero.primary ? (
+            <Link
+              prefetch
+              href={hero.primary.href}
+              className="inline-flex h-12 items-center gap-1.5 rounded-md bg-brand-red-solid px-6 font-semibold text-white hover:bg-brand-navy"
+            >
+              {hero.primary.label}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          ) : null}
+          {hero.secondary ? (
+            <Link prefetch href={hero.secondary.href} className="text-sm font-semibold text-brand-navy hover:underline">
+              {hero.secondary.label}
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      {showcase.length ? (
+        <div className="relative z-10 ml-auto hidden h-full shrink-0 items-center gap-0 pr-10 sm:flex lg:pr-16">
+          {showcase.slice(0, 3).map((p, i) => (
+            <span
+              key={i}
+              className={`relative block aspect-[4/3] w-32 overflow-hidden rounded-md bg-surface shadow-lift lg:w-44 ${i === 0 ? "" : "-ml-6 lg:-ml-8"}`}
+              style={{ zIndex: 3 - i, transform: `translateY(${i === 1 ? "-0.75rem" : "0.5rem"}) scale(${i === 1 ? 1.08 : 0.94})` }}
+            >
+              {p.image?.publicId ? (
+                <ProductImage baseUrl={p.image.baseUrl} publicId={p.image.publicId} alt={p.image.alt ?? p.name} sizes="12rem" className="p-3 mix-blend-multiply" />
+              ) : null}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
