@@ -1,4 +1,3 @@
-import Image, { type ImageLoaderProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductImage } from "@/components/catalog/product-image";
@@ -6,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { cloudinaryBaseUrl } from "@/lib/storage/cloudinary";
 import type { ActivePromotion, DepartmentSummary } from "@/server/catalog";
 import type { StoreSettings } from "@/server/store-settings";
+import { BannerImage } from "./banner-image";
 import { HeroCarousel, SlideActions, type Slide } from "./hero-carousel";
 
 /**
@@ -178,20 +178,6 @@ function SlideFrame({
         {actions}
       </div>
     </div>
-  );
-}
-
-function BannerImage({ base, publicId, alt, priority = false }: { base: string; publicId: string; alt: string; priority?: boolean }) {
-  return (
-    <Image
-      loader={({ width, quality }: ImageLoaderProps) => `${base}/f_auto,q_${quality ?? "auto"},c_fill,g_auto,w_${width},ar_16:7/${publicId}`}
-      src={publicId}
-      alt={alt}
-      fill
-      priority={priority}
-      sizes="100vw"
-      className="object-cover"
-    />
   );
 }
 
