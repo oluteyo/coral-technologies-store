@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ProductImage } from "@/components/catalog/product-image";
-import { kindIcons } from "@/components/catalog/kind-icons";
 import type { MenuDepartment } from "./menu-data";
 
 /**
@@ -76,7 +75,7 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
     <nav
       ref={navRef}
       aria-label="Departments"
-      className="relative border-t border-line bg-surface"
+      className="relative border-t border-line bg-white"
       onMouseLeave={closeSoon}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
@@ -94,22 +93,17 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
         </li>
         {departments.map((d) => {
           const expanded = open === d.slug;
-          const Icon = kindIcons[d.kind];
           return (
             <li key={d.slug} className="flex shrink-0 items-center" onMouseEnter={() => openSoon(d.slug)}>
               <Link
                 prefetch
                 href={d.href}
                 aria-current={pathname === d.href ? "page" : undefined}
-                className={`${chip(isActive(d.href))} lg:gap-1.5 lg:rounded-none lg:border-b-2 lg:bg-transparent lg:px-2 lg:py-3.5 xl:px-3 ${
-                  isActive(d.href) || expanded ? "lg:border-ink" : "lg:border-transparent"
+                className={`${chip(isActive(d.href))} lg:rounded-none lg:border-b-2 lg:bg-transparent lg:px-2 lg:py-3.5 xl:px-3 ${
+                  isActive(d.href) || expanded ? "lg:border-[#f26a1f] lg:text-[#d9480f]" : "lg:border-transparent"
                 }`}
               >
                 <span className="lg:hidden">{d.short}</span>
-                {/* text-ink-subtle (not text-brand-navy): the bar's bg-surface flips
-                    dark in dark mode, but brand-navy doesn't, so a fixed-dark icon
-                    would nearly disappear against a dark bar. */}
-                <Icon className="hidden size-4 text-ink-subtle lg:inline-block" aria-hidden="true" />
                 <span className="hidden lg:inline">{d.slug === "all-in-one" ? "All-in-One" : d.name}</span>
               </Link>
               <button

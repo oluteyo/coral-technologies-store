@@ -7,7 +7,11 @@ import Link from "next/link";
  * name is set in type beside it.
  */
 export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
-  const sub = tone === "light" ? "text-white" : "text-brand-blue";
+  // "light" is for a dark/coloured bar (the burgundy-orange header, the navy
+  // footer): both lines go white so the wordmark reads on any brand colour,
+  // instead of relying on brand-red, which would blend into an orange header.
+  const main = tone === "light" ? "text-white" : "text-brand-red";
+  const sub = tone === "light" ? "text-white/85" : "text-brand-blue";
   return (
     <Link prefetch
       href="/"
@@ -23,7 +27,7 @@ export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
         className="size-10 rounded-full bg-white sm:size-11"
       />
       <span className="flex flex-col leading-none">
-        <span className="font-logo text-lg font-extrabold text-brand-red sm:text-xl">
+        <span className={`font-logo text-lg font-extrabold sm:text-xl ${main}`}>
           CORAL
         </span>
         <span

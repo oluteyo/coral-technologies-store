@@ -19,11 +19,14 @@ export function MobileMenu({
   phoneE164,
   whatsappUrl,
   departments,
+  light = false,
 }: {
   phoneDisplay: string;
   phoneE164: string;
   whatsappUrl: string;
   departments: MenuDepartment[];
+  /** The trigger sits directly on the burgundy/orange header, so make it white there. */
+  light?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Tapping any link in the menu closes it as the new page opens.
@@ -36,7 +39,7 @@ export function MobileMenu({
       <button
         type="button"
         onClick={() => dialogRef.current?.showModal()}
-        className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-mist lg:hidden"
+        className={`flex size-11 items-center justify-center rounded-full lg:hidden ${light ? "text-white hover:bg-white/15" : "text-ink hover:bg-mist"}`}
         aria-label="Open menu"
       >
         <Menu className="size-6" aria-hidden="true" />

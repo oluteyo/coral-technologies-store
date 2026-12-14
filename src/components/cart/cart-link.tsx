@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
-import { badgeClass, HeaderIconLabel, headerIconClass } from "@/components/layout/header-icon";
+import { badgeClass, HeaderIconLabel, headerIconClass, headerIconClassLight } from "@/components/layout/header-icon";
 import { cartCount, useCart } from "@/lib/cart/store";
 
 /** Header cart icon with the number of items in the cart. */
-export function CartLink() {
+export function CartLink({ light = false }: { light?: boolean }) {
   const count = cartCount(useCart());
   return (
-    <Link href="/cart" className={headerIconClass} aria-label={count ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart, empty"}>
+    <Link href="/cart" className={light ? headerIconClassLight : headerIconClass} aria-label={count ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart, empty"}>
       <HeaderIconLabel
         icon={<ShoppingBag className="size-[1.35rem]" aria-hidden="true" />}
         label="Cart"

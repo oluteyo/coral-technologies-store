@@ -83,10 +83,10 @@ export function Hero({
 }
 
 /**
- * The approved mockup's main banner: a light blue-grey panel, a red/navy
- * diagonal accent, bold heading and a red "Shop Laptops" button on the
- * left, with up to 3 real laptop product photos on the right. Used when
- * no banner photo has been set in Admin → Website (hero.imagePublicId);
+ * The Intech reference's main banner: a dark burgundy-to-orange gradient, a
+ * "HOT DEALS" badge, bold white heading and an orange "Shop Laptops" button
+ * on the left, with up to 3 real laptop product photos on the right. Used
+ * when no banner photo has been set in Admin → Website (hero.imagePublicId);
  * once one is set, that photo-behind-scrim banner (SlideFrame) is used
  * instead, so this never overrides what the shop owner configured.
  */
@@ -98,46 +98,32 @@ function LightBanner({
   showcase: { image: { baseUrl?: string; publicId?: string; alt?: string } | null; name: string }[];
 }) {
   return (
-    // Colours below are hardcoded, not theme tokens: this banner is the mockup's
-    // fixed light panel and must look the same in dark mode too (several of the
-    // themed tokens it would otherwise use — brand-blue-soft, brand-navy as text,
-    // ink-muted, surface — swap to dark-mode values that collide with each other
-    // here, e.g. the panel background and heading text both becoming near-black).
-    <div className="relative isolate flex min-h-[20rem] items-center overflow-hidden rounded-lg bg-[#e6edfa] sm:min-h-[22rem] lg:min-h-[24rem]">
-      {/* Diagonal red/navy accent, decorative only. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 right-0 hidden w-2/5 bg-[#0a1f4d] sm:block"
-        style={{ clipPath: "polygon(38% 0, 100% 0, 100% 100%, 8% 100%)" }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 right-0 hidden w-2/5 bg-[#bd0908] sm:block"
-        style={{ clipPath: "polygon(46% 0, 54% 0, 24% 100%, 16% 100%)" }}
-      />
-
+    // Colours below are hardcoded, not theme tokens: this banner is the
+    // shop's own fixed brand gradient and must look the same in dark mode
+    // too (a themed token here could flip to a value that no longer
+    // contrasts against the fixed white heading/body text).
+    <div className="relative isolate flex min-h-[20rem] items-center overflow-hidden rounded-lg bg-[linear-gradient(115deg,#3a1118_0%,#8a130f_35%,#d9480f_75%,#f26a1f_100%)] sm:min-h-[22rem] lg:min-h-[24rem]">
       <div className="relative px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#bd0908] uppercase">
-          <span className="h-0.5 w-5 bg-[#bd0908]" aria-hidden="true" />
-          Power. Productivity. Value.
-        </p>
-        <h1 className="font-wider mt-3 max-w-md text-[2rem] leading-[1.08] font-extrabold text-balance text-[#0a1f4d] sm:text-[2.6rem] lg:text-[2.9rem]">
+        <span className="inline-flex items-center rounded bg-[#ffc426] px-2.5 py-1 text-[0.7rem] font-extrabold tracking-[0.08em] text-[#3a1118] uppercase">
+          Hot Deals
+        </span>
+        <h1 className="font-wider mt-4 max-w-md text-[2rem] leading-[1.08] font-extrabold text-balance text-white sm:text-[2.6rem] lg:text-[2.9rem]">
           {hero.title}
         </h1>
-        {hero.text ? <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#4b5160] sm:text-base">{hero.text}</p> : null}
+        {hero.text ? <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85 sm:text-base">{hero.text}</p> : null}
         <div className="mt-6 flex flex-wrap items-center gap-4">
           {hero.primary ? (
             <Link
               prefetch
               href={hero.primary.href}
-              className="inline-flex h-12 items-center gap-1.5 rounded-md bg-brand-red-solid px-6 font-semibold text-white hover:bg-[#0a1f4d]"
+              className="inline-flex h-12 items-center gap-1.5 rounded-md bg-[#f26a1f] px-6 font-semibold text-white hover:bg-[#d9480f]"
             >
               {hero.primary.label}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           ) : null}
           {hero.secondary ? (
-            <Link prefetch href={hero.secondary.href} className="text-sm font-semibold text-[#0a1f4d] hover:underline">
+            <Link prefetch href={hero.secondary.href} className="text-sm font-semibold text-white hover:underline">
               {hero.secondary.label}
             </Link>
           ) : null}

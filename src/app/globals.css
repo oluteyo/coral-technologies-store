@@ -53,6 +53,18 @@
   --color-brand-blue-solid: #06389b;
   --color-brand-red-solid: #bd0908;
 
+  /*
+   * Storefront brand chrome (top info strip, main header, category nav row,
+   * circular category icons, Flash Deals accent). Fixed, not theme tokens —
+   * this is the shop's own identity colour, like a real retailer's header,
+   * and stays the same whether the visitor's page is in light or dark mode.
+   */
+  --color-brand-burgundy: #3a1118;
+  --color-brand-burgundy-deep: #2a0c11;
+  --color-brand-orange: #f26a1f;
+  --color-brand-orange-deep: #d9480f;
+  --color-brand-orange-soft: #fdeee1;
+
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --breakpoint-xs: 26rem;

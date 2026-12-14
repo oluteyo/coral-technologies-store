@@ -55,7 +55,7 @@ export function FeaturedProducts({
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={`-mb-px border-b-2 pb-2 transition-colors ${
-                  tab === t.id ? "border-brand-red text-brand-red" : "border-transparent text-ink-muted hover:text-ink"
+                  tab === t.id ? "border-[#f26a1f] text-[#d9480f]" : "border-transparent text-ink-muted hover:text-ink"
                 }`}
               >
                 {t.label}
