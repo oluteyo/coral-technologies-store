@@ -16,10 +16,9 @@ export function SearchForm({
   className?: string;
   defaultValue?: string;
   /**
-   * "muted": the usual grey field, for a white/themed row. "light": a crisp
-   * white field with a solid orange search button, for sitting directly on
-   * the burgundy/orange header — fixed colours, since that header no longer
-   * follows the page's light/dark theme.
+   * "muted": the usual grey field, for a white row. "light": a crisp white
+   * field with a solid orange search button, for sitting directly on the
+   * burgundy/orange header.
    */
   tone?: "muted" | "light";
 }) {

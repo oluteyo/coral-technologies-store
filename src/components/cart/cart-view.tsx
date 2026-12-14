@@ -82,7 +82,7 @@ export function CartView() {
         <p className="mt-2 text-xs text-ink-muted">You choose store pickup or delivery at checkout. Prices and stock are checked again when you order.</p>
 
         {view.hasIssues ? (
-          <p role="alert" className="mt-4 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+          <p role="alert" className="mt-4 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
             <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
             Fix the highlighted items to continue.
           </p>
@@ -113,7 +113,7 @@ function CartItem({ row }: { row: CartRow }) {
   const max = product ? Math.min(10, product.stockQuantity) : 0;
 
   return (
-    <li className={`flex gap-3 p-3 sm:gap-4 sm:p-4 ${issue ? "bg-amber-50 dark:bg-amber-950/40" : ""}`}>
+    <li className={`flex gap-3 p-3 sm:gap-4 sm:p-4 ${issue ? "bg-amber-50" : ""}`}>
       <Link
         href={`/product/${line.slug}`}
         className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-line bg-mist sm:size-24"
@@ -172,9 +172,9 @@ function CartItem({ row }: { row: CartRow }) {
         </div>
 
         {issue === "unavailable" ? (
-          <p className="mt-1 text-sm text-amber-900 dark:text-amber-400">This item has been removed from sale. Remove it to continue.</p>
+          <p className="mt-1 text-sm text-amber-900">This item has been removed from sale. Remove it to continue.</p>
         ) : issue === "sold_out" ? (
-          <p className="mt-1 text-sm text-amber-900 dark:text-amber-400">Sold out. Remove it to continue.</p>
+          <p className="mt-1 text-sm text-amber-900">Sold out. Remove it to continue.</p>
         ) : null}
 
         {product && issue !== "sold_out" ? (
@@ -205,7 +205,7 @@ function CartItem({ row }: { row: CartRow }) {
                 <button
                   type="button"
                   onClick={() => cart.setQuantity(line.productId, product.stockQuantity)}
-                  className="text-sm font-semibold text-amber-900 underline dark:text-amber-400"
+                  className="text-sm font-semibold text-amber-900 underline"
                 >
                   Only {product.stockQuantity} in stock. Change to {product.stockQuantity}
                 </button>

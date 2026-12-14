@@ -98,11 +98,9 @@ function LightBanner({
   showcase: { image: { baseUrl?: string; publicId?: string; alt?: string } | null; name: string }[];
 }) {
   return (
-    // Colours below are hardcoded, not theme tokens: this banner is the
-    // shop's own fixed brand gradient and must look the same in dark mode
-    // too (a themed token here could flip to a value that no longer
-    // contrasts against the fixed white heading/body text). Height matches
-    // SlideFrame's (26/30rem) exactly: they sit in the same carousel row,
+    // Colours below are hardcoded: this banner is the shop's own fixed
+    // brand gradient. Height matches SlideFrame's (26/30rem) exactly: they
+    // sit in the same carousel row,
     // and a flex row stretches every slide wrapper to the tallest one — a
     // shorter slide here would leave a blank gap under its own content
     // once a promo slide (which uses SlideFrame) is in the mix.

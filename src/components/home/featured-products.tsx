@@ -41,8 +41,7 @@ export function FeaturedProducts({
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
           {/* text-ink (not text-brand-navy): this heading sits on the page's own
-              background, which flips dark, and brand-navy doesn't, so it would
-              go near-invisible in dark mode. */}
+              themed background, not a fixed one. */}
           <h2 id="featured-products-heading" className="font-wider text-2xl font-extrabold text-ink sm:text-3xl">
             Featured Products
           </h2>

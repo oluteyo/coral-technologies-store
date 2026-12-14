@@ -31,31 +31,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#06142f" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1e22" },
-  ],
+  themeColor: "#06142f",
 };
 
-// Sets light/dark before the page paints, so there's no flash of the wrong
-// theme. The storefront's default shopping experience is light, regardless
-// of the visitor's device setting — dark is available, but only once someone
-// has actually chosen it with the header's theme toggle (remembered after
-// that). Admin pages are left alone — the dashboard keeps its current look
-// either way.
-const themeScript = `(function(){try{
-  if (location.pathname.indexOf("/admin") === 0) return;
-  var saved = localStorage.getItem("coral-theme");
-  var theme = saved === "dark" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", theme);
-}catch(e){}})();`;
-
+// The storefront is light-only now — no dark theme, no device-preference
+// detection, no toggle. Nothing needs to run before paint to pick a theme.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-KE" className={`${archivo.variable} h-full antialiased`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

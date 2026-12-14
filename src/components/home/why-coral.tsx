@@ -36,9 +36,8 @@ export function WhyCoral() {
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <span>
-                  {/* Fixed colours, not text-ink/text-ink-muted: the card itself is
-                      pinned to bg-white per the reference, and those tokens would
-                      go near-white in dark mode and disappear against it. */}
+                  {/* Fixed colours matching the card's fixed bg-white, per the
+                      Intech reference. */}
                   <span className="block font-bold text-[#111318]">{title}</span>
                   <span className="mt-1 block text-sm text-[#4b5160]">{body}</span>
                 </span>

@@ -118,7 +118,7 @@ export function CheckoutForm({
     return (
       <div className="rounded-lg border border-line p-6">
         <p className="flex items-center gap-2 font-semibold text-ink">
-          <AlertTriangle className="size-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+          <AlertTriangle className="size-5 text-amber-700" aria-hidden="true" />
           {view.status === "error" ? "We couldn't load current prices for your cart." : "Some items in your cart need attention."}
         </p>
         <p className="mt-1 text-ink-muted">
@@ -399,7 +399,7 @@ export function CheckoutForm({
           </div>
 
           {formError ? (
-            <p role="alert" className="mt-5 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+            <p role="alert" className="mt-5 flex gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {formError}
             </p>

@@ -21,8 +21,7 @@ import { SearchForm } from "./search-form";
  * 2. the burgundy-to-orange main header: logo, a wide white search field,
  *    wishlist/account/cart;
  * 3. a plain white row of the eight departments below (MegaMenu).
- * The burgundy/orange/white here are the shop's fixed brand colours, not
- * theme tokens, so this chrome looks the same in light and dark mode.
+ * The burgundy/orange/white here are the shop's fixed brand colours.
  */
 export async function SiteHeader() {
   const [settings, summaries, media] = await Promise.all([getStoreSettings(), getDepartmentSummaries(), getDepartmentMedia()]);

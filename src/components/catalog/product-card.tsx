@@ -42,7 +42,7 @@ export function ProductCard({ product, priority = false, whatsappNumber }: { pro
         <div className="absolute top-2.5 left-2.5 flex max-w-[calc(100%-3.5rem)] flex-col items-start gap-1">
           {discount ? <span className="rounded bg-brand-red-solid px-1.5 py-0.5 text-[0.7rem] font-bold text-white">−{discount}%</span> : null}
           {product.isSample ? (
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.7rem] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">Sample listing</span>
+            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[0.7rem] font-semibold text-amber-900">Sample listing</span>
           ) : null}
         </div>
         {/* Above the card-wide link (z-10), so they act instead of opening the product. */}
@@ -107,12 +107,12 @@ export function ProductCard({ product, priority = false, whatsappNumber }: { pro
           ) : null}
           <p
             className={`mt-1 flex items-center gap-1.5 text-xs font-medium ${
-              availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700 dark:text-amber-400" : "text-whatsapp"
+              availability === "out_of_stock" ? "text-ink-subtle" : availability === "low_stock" ? "text-amber-700" : "text-whatsapp"
             }`}
           >
             <span
               aria-hidden="true"
-              className={`size-1.5 rounded-full ${availability === "out_of_stock" ? "bg-ink-subtle" : availability === "low_stock" ? "bg-amber-600 dark:bg-amber-400" : "bg-whatsapp"}`}
+              className={`size-1.5 rounded-full ${availability === "out_of_stock" ? "bg-ink-subtle" : availability === "low_stock" ? "bg-amber-600" : "bg-whatsapp"}`}
             />
             {availabilityLabels[availability]}
           </p>
