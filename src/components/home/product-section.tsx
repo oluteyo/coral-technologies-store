@@ -12,6 +12,7 @@ export function ProductSection({
   products,
   tone = "plain",
   whatsappNumber,
+  autoPlay,
 }: {
   id: string;
   title: string;
@@ -20,6 +21,7 @@ export function ProductSection({
   products: ProductCardData[];
   tone?: "plain" | "paper";
   whatsappNumber?: string;
+  autoPlay?: boolean;
 }) {
   if (products.length === 0) return null;
   return (
@@ -27,7 +29,7 @@ export function ProductSection({
       <Container>
         <SectionHeading id={id} title={title} description={description} link={link} />
         <div className="mt-5">
-          <ProductRail products={products} label={title} whatsappNumber={whatsappNumber} />
+          <ProductRail products={products} label={title} whatsappNumber={whatsappNumber} autoPlay={autoPlay} />
         </div>
       </Container>
     </section>

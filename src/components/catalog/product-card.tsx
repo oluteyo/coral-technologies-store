@@ -95,13 +95,9 @@ export function ProductCard({ product, priority = false, whatsappNumber }: { pro
           </ul>
         ) : null}
 
-        {warranty ? (
-          <p className="mt-1.5 flex items-center gap-1 text-xs text-ink-muted">
-            <ShieldCheck className="size-3.5 shrink-0 text-brand-blue" aria-hidden="true" />
-            <span className="truncate">{warranty}</span>
-          </p>
-        ) : null}
-
+        {/* Price/stock sits right under the specs now; the warranty line
+            (below) comes after it, closer to the buttons it's really
+            informing, instead of sitting above the price like a spec. */}
         <div className="mt-auto pt-2.5">
           <p className="tabular text-base font-extrabold text-ink sm:text-lg">{formatKes(product.priceKes)}</p>
           {saving && product.compareAtPriceKes ? (
@@ -120,6 +116,12 @@ export function ProductCard({ product, priority = false, whatsappNumber }: { pro
             />
             {availabilityLabels[availability]}
           </p>
+          {warranty ? (
+            <p className="mt-1 flex items-center gap-1 text-xs text-ink-muted">
+              <ShieldCheck className="size-3.5 shrink-0 text-brand-blue" aria-hidden="true" />
+              <span className="truncate">{warranty}</span>
+            </p>
+          ) : null}
         </div>
 
         <CardActions
@@ -149,10 +151,11 @@ export function ProductGrid({ products, whatsappNumber }: { products: ProductCar
 }
 
 /** A sideways-scrolling row of cards (homepage, related products). */
-export function ProductRail({ products, label, whatsappNumber }: { products: ProductCardData[]; label: string; whatsappNumber?: string }) {
+export function ProductRail({ products, label, whatsappNumber, autoPlay }: { products: ProductCardData[]; label: string; whatsappNumber?: string; autoPlay?: boolean }) {
   return (
     <Rail
       label={label}
+      autoPlay={autoPlay}
       className="-mx-4 auto-cols-[minmax(10.5rem,46%)] gap-3 px-4 pb-2 sm:gap-5 sm:mx-0 sm:auto-cols-[minmax(13rem,31%)] sm:gap-4 sm:px-0 lg:auto-cols-[calc((100%-3*1rem)/4)] xl:auto-cols-[calc((100%-4*1rem)/5)]"
     >
       {products.map((p) => (

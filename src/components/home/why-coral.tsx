@@ -15,7 +15,12 @@ const promises: { icon: LucideIcon; title: string; body: string; href?: string }
   { icon: Headset, title: "Customer Support", body: "Call or message us before and after you buy.", href: "/contact" },
 ];
 
-/** Trust section: four compact cards, each its own bordered box with a solid orange icon circle. */
+/**
+ * Trust section: four compact cards, each its own bordered box with a solid
+ * orange icon circle. The icon sits centred above its own title and body
+ * (not beside them) so a longer body line never pulls the icon down next to
+ * it — the card reads top-to-bottom: icon, then title, then body.
+ */
 export function WhyCoral() {
   return (
     <section aria-labelledby="why-heading" className="pt-10 sm:pt-14">
@@ -35,18 +40,18 @@ export function WhyCoral() {
                       pinned to bg-white per the reference, and those tokens would
                       go near-white in dark mode and disappear against it. */}
                   <span className="block font-bold text-[#111318]">{title}</span>
-                  <span className="mt-0.5 block text-sm text-[#4b5160]">{body}</span>
+                  <span className="mt-1 block text-sm text-[#4b5160]">{body}</span>
                 </span>
               </>
             );
             return (
-              <li key={title} className="rounded-xl border border-[#e3e4e8] bg-white p-4 shadow-card">
+              <li key={title} className="rounded-xl border border-[#e3e4e8] bg-white p-4 text-center shadow-card">
                 {href ? (
-                  <Link href={href} className="flex items-center gap-3 hover:underline">
+                  <Link href={href} className="flex flex-col items-center gap-2 hover:underline">
                     {content}
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-3">{content}</div>
+                  <div className="flex flex-col items-center gap-2">{content}</div>
                 )}
               </li>
             );

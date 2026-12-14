@@ -29,11 +29,17 @@ export function BrandShowcase({ summaries }: { summaries: DepartmentSummary[] })
             return (
               <div key={g.slug}>
                 <h3 className="text-sm font-semibold text-ink-subtle">{g.title}</h3>
-                <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-4">
+                {/* flex-wrap with a fixed tile width, not a fixed-column grid:
+                    a brand count that isn't a multiple of the column count
+                    (7 brands in 3 or 4 columns) left a grid's last row with
+                    an empty-looking gap next to a single stretched tile.
+                    Wrapping tiles left-align that last item at its normal
+                    size instead. */}
+                <ul className="mt-3 flex flex-wrap gap-2">
                   {d.brands.map((b) => {
                     const n = counts.find((c) => c.match === b.match)?.count ?? 0;
                     return (
-                      <li key={b.match}>
+                      <li key={b.match} className="w-[calc((100%-2*0.5rem)/3)] sm:w-[calc((100%-3*0.5rem)/4)]">
                         <Link
                           href={`${departmentHref(g.slug)}?brand=${b.match}`}
                           className="flex h-20 flex-col items-center justify-center rounded-lg bg-mist px-2 text-center transition-colors hover:bg-fog"

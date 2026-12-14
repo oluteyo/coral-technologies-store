@@ -52,13 +52,22 @@ export function CardActions({
   const whatsappUrl = whatsappNumber ? buildWhatsAppUrl(whatsappNumber, message) : null;
 
   return (
-    <div className="relative z-10 mt-2.5 flex items-stretch gap-1.5">
+    // min-w-0 on both buttons (not just the row) is what actually lets a flex
+    // child shrink below its text's natural width — without it, a narrow
+    // rail card (two cards per screen on a phone) forced the WhatsApp
+    // button to its full "WhatsApp"-label width and pushed both buttons
+    // past the card's edge, which is what made them look cut off/overlapping
+    // the next card. Both buttons now share the row evenly and truncate
+    // instead of overflowing, and the WhatsApp label only shows once a card
+    // is comfortably wide (sm) rather than at the viewport-based xs point,
+    // which was too close to a two-up mobile card's actual width.
+    <div className="relative z-10 mt-2.5 flex items-stretch gap-1.5 overflow-hidden">
       <button
         type="button"
         onClick={addToCart}
         disabled={soldOut || canAdd <= 0}
         aria-label={`Add ${name} to cart`}
-        className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-brand-blue-solid px-2 text-xs font-semibold text-white transition-colors hover:bg-brand-navy disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-brand-blue-solid px-2 text-xs font-semibold text-white transition-colors hover:bg-brand-navy disabled:cursor-not-allowed disabled:opacity-50"
       >
         <ShoppingCart className="size-3.5 shrink-0" aria-hidden="true" />
         <span className="truncate">{added ? "Added" : soldOut ? "Sold out" : "Add to Cart"}</span>
@@ -69,10 +78,10 @@ export function CardActions({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Ask about ${name} on WhatsApp`}
-          className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-whatsapp px-2.5 text-xs font-semibold text-whatsapp transition-colors hover:bg-whatsapp/10"
+          className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-whatsapp px-2 text-xs font-semibold text-whatsapp transition-colors hover:bg-whatsapp/10 sm:flex-initial sm:px-2.5"
         >
           <WhatsAppIcon className="size-3.5 shrink-0" />
-          <span className="hidden xs:inline">WhatsApp</span>
+          <span className="hidden truncate sm:inline">WhatsApp</span>
         </a>
       ) : null}
     </div>

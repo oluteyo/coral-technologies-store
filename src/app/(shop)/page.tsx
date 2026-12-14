@@ -14,11 +14,14 @@ import { getStoreSettings } from "@/server/store-settings";
 
 /**
  * Homepage, matching the approved Intech-reference structure: banner,
- * circular category shortcuts, trust cards, Flash Deals, Featured Products
- * (tabs), then everything else the shop already had — photo category tiles,
- * collections, accessories, seasonal promotions, brands, repairs, the
- * shop's address — so no existing functionality is lost. Anything without
- * real data behind it is left out automatically.
+ * circular category shortcuts, Flash Deals, Featured Products (tabs), then
+ * everything else the shop already had — photo category tiles, collections,
+ * accessories, seasonal promotions, brands, repairs, the shop's address —
+ * so no existing functionality is lost. The trust cards (Free Delivery,
+ * Genuine Products, etc.) sit lower, as a supporting strip ahead of the
+ * shop's address, rather than crowding the top of the page right above the
+ * shopping sections. Anything without real data behind it is left out
+ * automatically.
  */
 export default async function HomePage() {
   const [settings, rows, summaries, promotions, media] = await Promise.all([
@@ -38,7 +41,6 @@ export default async function HomePage() {
     <>
       <Hero settings={settings} summaries={summaries} promotions={promotions} laptopShowcase={laptopShowcase} />
       <CategoryShortcuts />
-      <WhyCoral />
 
       <ProductSection
         id="deals-heading"
@@ -47,6 +49,7 @@ export default async function HomePage() {
         products={rows.deals}
         link={{ href: "/deals", label: "All deals" }}
         whatsappNumber={settings.whatsappNumber}
+        autoPlay
       />
       <FeaturedProducts featured={rows.picked} bestSellers={rows.popular} latest={rows.latest} whatsappNumber={settings.whatsappNumber} />
 
@@ -57,6 +60,7 @@ export default async function HomePage() {
       {/* The first seasonal promotion sits beside the banner on large screens. */}
       <SeasonalPromotions promotions={strips} />
       <BrandShowcase summaries={summaries} />
+      <WhyCoral />
       <RepairsPromo whatsappNumber={settings.whatsappNumber} />
       <VisitUs settings={settings} />
     </>
