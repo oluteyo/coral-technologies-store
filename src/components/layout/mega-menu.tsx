@@ -106,7 +106,10 @@ function MenuBar({ departments, pathname }: { departments: MenuDepartment[]; pat
                 }`}
               >
                 <span className="lg:hidden">{d.short}</span>
-                <Icon className="hidden size-4 text-brand-navy lg:inline-block" aria-hidden="true" />
+                {/* text-ink-subtle (not text-brand-navy): the bar's bg-surface flips
+                    dark in dark mode, but brand-navy doesn't, so a fixed-dark icon
+                    would nearly disappear against a dark bar. */}
+                <Icon className="hidden size-4 text-ink-subtle lg:inline-block" aria-hidden="true" />
                 <span className="hidden lg:inline">{d.slug === "all-in-one" ? "All-in-One" : d.name}</span>
               </Link>
               <button

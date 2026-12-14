@@ -40,7 +40,10 @@ export function FeaturedProducts({
     <section aria-labelledby="featured-products-heading" className="pt-12 sm:pt-16">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="featured-products-heading" className="font-wider text-2xl font-extrabold text-brand-navy sm:text-3xl">
+          {/* text-ink (not text-brand-navy): this heading sits on the page's own
+              background, which flips dark, and brand-navy doesn't, so it would
+              go near-invisible in dark mode. */}
+          <h2 id="featured-products-heading" className="font-wider text-2xl font-extrabold text-ink sm:text-3xl">
             Featured Products
           </h2>
           <div role="tablist" aria-label="Product collection" className="flex gap-5 border-b border-line text-sm font-semibold">

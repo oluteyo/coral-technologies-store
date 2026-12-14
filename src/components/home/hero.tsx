@@ -98,41 +98,46 @@ function LightBanner({
   showcase: { image: { baseUrl?: string; publicId?: string; alt?: string } | null; name: string }[];
 }) {
   return (
-    <div className="relative isolate flex min-h-[20rem] items-center overflow-hidden rounded-lg bg-brand-blue-soft sm:min-h-[22rem] lg:min-h-[24rem]">
+    // Colours below are hardcoded, not theme tokens: this banner is the mockup's
+    // fixed light panel and must look the same in dark mode too (several of the
+    // themed tokens it would otherwise use — brand-blue-soft, brand-navy as text,
+    // ink-muted, surface — swap to dark-mode values that collide with each other
+    // here, e.g. the panel background and heading text both becoming near-black).
+    <div className="relative isolate flex min-h-[20rem] items-center overflow-hidden rounded-lg bg-[#e6edfa] sm:min-h-[22rem] lg:min-h-[24rem]">
       {/* Diagonal red/navy accent, decorative only. */}
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 hidden w-2/5 bg-brand-navy sm:block"
+        className="absolute inset-y-0 right-0 hidden w-2/5 bg-[#0a1f4d] sm:block"
         style={{ clipPath: "polygon(38% 0, 100% 0, 100% 100%, 8% 100%)" }}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 hidden w-2/5 bg-brand-red sm:block"
+        className="absolute inset-y-0 right-0 hidden w-2/5 bg-[#bd0908] sm:block"
         style={{ clipPath: "polygon(46% 0, 54% 0, 24% 100%, 16% 100%)" }}
       />
 
       <div className="relative px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-brand-red uppercase">
-          <span className="h-0.5 w-5 bg-brand-red" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#bd0908] uppercase">
+          <span className="h-0.5 w-5 bg-[#bd0908]" aria-hidden="true" />
           Power. Productivity. Value.
         </p>
-        <h1 className="font-wider mt-3 max-w-md text-[2rem] leading-[1.08] font-extrabold text-balance text-brand-navy sm:text-[2.6rem] lg:text-[2.9rem]">
+        <h1 className="font-wider mt-3 max-w-md text-[2rem] leading-[1.08] font-extrabold text-balance text-[#0a1f4d] sm:text-[2.6rem] lg:text-[2.9rem]">
           {hero.title}
         </h1>
-        {hero.text ? <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-muted sm:text-base">{hero.text}</p> : null}
+        {hero.text ? <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#4b5160] sm:text-base">{hero.text}</p> : null}
         <div className="mt-6 flex flex-wrap items-center gap-4">
           {hero.primary ? (
             <Link
               prefetch
               href={hero.primary.href}
-              className="inline-flex h-12 items-center gap-1.5 rounded-md bg-brand-red-solid px-6 font-semibold text-white hover:bg-brand-navy"
+              className="inline-flex h-12 items-center gap-1.5 rounded-md bg-brand-red-solid px-6 font-semibold text-white hover:bg-[#0a1f4d]"
             >
               {hero.primary.label}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           ) : null}
           {hero.secondary ? (
-            <Link prefetch href={hero.secondary.href} className="text-sm font-semibold text-brand-navy hover:underline">
+            <Link prefetch href={hero.secondary.href} className="text-sm font-semibold text-[#0a1f4d] hover:underline">
               {hero.secondary.label}
             </Link>
           ) : null}
@@ -144,7 +149,7 @@ function LightBanner({
           {showcase.slice(0, 3).map((p, i) => (
             <span
               key={i}
-              className={`relative block aspect-[4/3] w-32 overflow-hidden rounded-md bg-surface shadow-lift lg:w-44 ${i === 0 ? "" : "-ml-6 lg:-ml-8"}`}
+              className={`relative block aspect-[4/3] w-32 overflow-hidden rounded-md bg-white shadow-lift lg:w-44 ${i === 0 ? "" : "-ml-6 lg:-ml-8"}`}
               style={{ zIndex: 3 - i, transform: `translateY(${i === 1 ? "-0.75rem" : "0.5rem"}) scale(${i === 1 ? 1.08 : 0.94})` }}
             >
               {p.image?.publicId ? (

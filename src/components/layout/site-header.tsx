@@ -25,7 +25,7 @@ export async function SiteHeader() {
   const [settings, summaries, media] = await Promise.all([getStoreSettings(), getDepartmentSummaries(), getDepartmentMedia()]);
   const menu = buildMenu(summaries, media);
   const whatsappUrl = buildWhatsAppUrl(settings.whatsappNumber, "Hello Coral Technologies, I have a question.");
-  const navLink = "font-medium text-ink-muted hover:text-brand-navy";
+  const navLink = "font-medium text-ink-muted hover:text-ink";
 
   return (
     <header className="z-40 bg-surface md:sticky md:top-0 shadow-[0_1px_0_var(--color-line)]">
@@ -52,8 +52,8 @@ export async function SiteHeader() {
         <SearchForm id="header-search" className="hidden flex-1 md:block" />
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <a href={`tel:${settings.phoneE164}`} className="hidden items-center gap-1.5 text-sm text-ink-muted hover:text-brand-navy xl:flex">
-            <Phone className="size-4 text-brand-navy" aria-hidden="true" />
+          <a href={`tel:${settings.phoneE164}`} className="hidden items-center gap-1.5 text-sm text-ink-muted hover:text-ink xl:flex">
+            <Phone className="size-4 text-ink-subtle" aria-hidden="true" />
             <span>Call Us: <span className="font-semibold text-ink">{settings.phoneDisplay}</span></span>
           </a>
           <span className="hidden h-5 w-px bg-line xl:block" aria-hidden="true" />
@@ -90,7 +90,7 @@ export async function SiteHeader() {
       {/* Contact row on phones (the mockup shows Call/WhatsApp directly under the search field). */}
       <Container className="flex items-center gap-4 pb-3 text-xs text-ink-muted sm:hidden">
         <a href={`tel:${settings.phoneE164}`} className="flex items-center gap-1.5">
-          <Phone className="size-3.5 text-brand-navy" aria-hidden="true" />
+          <Phone className="size-3.5 text-ink-subtle" aria-hidden="true" />
           Call Us: <span className="font-semibold text-ink">{settings.phoneDisplay}</span>
         </a>
         <span className="h-4 w-px bg-line" aria-hidden="true" />
