@@ -101,8 +101,12 @@ function LightBanner({
     // Colours below are hardcoded, not theme tokens: this banner is the
     // shop's own fixed brand gradient and must look the same in dark mode
     // too (a themed token here could flip to a value that no longer
-    // contrasts against the fixed white heading/body text).
-    <div className="relative isolate flex min-h-[20rem] items-center overflow-hidden rounded-lg bg-[linear-gradient(115deg,#3a1118_0%,#8a130f_35%,#d9480f_75%,#f26a1f_100%)] sm:min-h-[22rem] lg:min-h-[24rem]">
+    // contrasts against the fixed white heading/body text). Height matches
+    // SlideFrame's (26/30rem) exactly: they sit in the same carousel row,
+    // and a flex row stretches every slide wrapper to the tallest one — a
+    // shorter slide here would leave a blank gap under its own content
+    // once a promo slide (which uses SlideFrame) is in the mix.
+    <div className="relative isolate flex min-h-[26rem] items-center overflow-hidden rounded-lg bg-[linear-gradient(115deg,#3a1118_0%,#8a130f_35%,#d9480f_75%,#f26a1f_100%)] sm:min-h-[30rem]">
       <div className="relative px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
         <span className="inline-flex items-center rounded bg-[#ffc426] px-2.5 py-1 text-[0.7rem] font-extrabold tracking-[0.08em] text-[#3a1118] uppercase">
           Hot Deals
